@@ -110,6 +110,8 @@ MAPPED_LABEL_COLUMN: str = "Label_mapped"
 # cell as a number. Lives here rather than in train.py so the dashboard can
 # read it without importing the training stack.
 NON_SCALAR_METRIC_KEYS: tuple[str, ...] = (
+    "warnings",
+    "fit_warnings",
     "best_params",
     "cv_f1_macro_scores",
     "reportable_classes",

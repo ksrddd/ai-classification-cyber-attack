@@ -1,0 +1,149 @@
+{
+  "bundle_version": "1",
+  "files": {
+    "catboost.joblib": {
+      "sha256": "b0a2bd638a12fd06dfbea53ed9b8aa5c3594b4fd48bcecff79395f3753c379c6",
+      "size": 3150136
+    },
+    "catboost_confusion_matrix.png": {
+      "sha256": "a6b0be854cfa0c1782a27ae2177cee7a5a95146d7e1bbbb712f1fe7683cf3038",
+      "size": 84356
+    },
+    "catboost_metrics.json": {
+      "sha256": "aa008eb1110d9e1c042c2912eb812245c6ecaf10d11d00abfc1621cb672d8e31",
+      "size": 5411
+    },
+    "catboost_per_class.csv": {
+      "sha256": "052ae2a1b7fd36dbe2d808a9af299122a8c1813a09402aeb87ff12a303acabeb",
+      "size": 477
+    },
+    "feature_columns.json": {
+      "sha256": "c4e51244bb638a5d7c886d75dbcc01b639c30eb174589fd7833d817e797309be",
+      "size": 1749
+    },
+    "label_encoder.joblib": {
+      "sha256": "cb910a0df37e51e139ca0c66d8173e8e78a4bc5c87794495b7dfc39945b5fff1",
+      "size": 567
+    },
+    "lightgbm.joblib": {
+      "sha256": "132a8f08f156241dd7ef8297302851b5f6552eea0b055254982c60b971409d75",
+      "size": 20551346
+    },
+    "lightgbm_confusion_matrix.png": {
+      "sha256": "9ebbcf6610181e120f7bc5fbb92a8f71ca80433cc7147c7989df7d1701e87801",
+      "size": 85446
+    },
+    "lightgbm_metrics.json": {
+      "sha256": "027635ac1ad3a3ac189798f0ff466d06f63dd168ed834d68aa5832c008876128",
+      "size": 5329
+    },
+    "lightgbm_per_class.csv": {
+      "sha256": "a05e36c06cfecd51e41716da7b04d2dfb8cf7a57378c3c110cc7bd30bb0dcd9f",
+      "size": 462
+    },
+    "logistic_regression.joblib": {
+      "sha256": "0fd8cfa7d9c90faf736f1c25dcd1a21340dc534f17d58e213c081a17ec136a2c",
+      "size": 14581
+    },
+    "logistic_regression_confusion_matrix.png": {
+      "sha256": "aeb82e008cdbd2b41d6a4664ce16257d9ab11937db5d3077e28fb19b1a1a7e31",
+      "size": 90407
+    },
+    "logistic_regression_metrics.json": {
+      "sha256": "ff8f4c4a6a5ea23832f59a297886b2cf993440eaf3e181ce515a7e16034a00dc",
+      "size": 5520
+    },
+    "logistic_regression_per_class.csv": {
+      "sha256": "e8739f7d91d713f5c257f54a6cc96beaaaf5e31cf5594c07c332c6abbf1589e9",
+      "size": 484
+    },
+    "metrics.json": {
+      "sha256": "01f929b77638805d6a5fe761a3ef9ea6a27eb2456407bf5a4f76f94d8c942932",
+      "size": 45579
+    },
+    "mlp.joblib": {
+      "sha256": "e4bf2aa60cfdeb2034bab546caca659a4529824a1913e4823dd468bab18ce46f",
+      "size": 761057
+    },
+    "mlp_confusion_matrix.png": {
+      "sha256": "d57653dc550ea7ad0f4a5a8103ca167fe2b17717a826a148fc3c7b84cfc31b90",
+      "size": 88901
+    },
+    "mlp_metrics.json": {
+      "sha256": "a0d2d2b729d6ce31a864b2a612109f7aab456ef512aa4f797d6d7177384218a1",
+      "size": 5605
+    },
+    "mlp_per_class.csv": {
+      "sha256": "8700c454b7c7eae93c5be19b6d67e5e71869f26ec781e6031d7398ed85cd1dfd",
+      "size": 490
+    },
+    "random_forest.joblib": {
+      "sha256": "a29d859c6d2ba5759be3f5d9f8d409fc5fed21669ea7f588fabbbf27f48f7087",
+      "size": 229602262
+    },
+    "random_forest_confusion_matrix.png": {
+      "sha256": "22584c1078491379dc3b779d2360a4c298b6aaa50f798789ddb8373d6c2ca54d",
+      "size": 85763
+    },
+    "random_forest_metrics.json": {
+      "sha256": "8361fdf74fa82a72259995ec879b773f6f6fb18284123fcce7f47a028179342d",
+      "size": 5434
+    },
+    "random_forest_per_class.csv": {
+      "sha256": "9b13c9adea6c2a090d0072fd358a0e8e853392ad3d501b5f3906143757fec0cf",
+      "size": 480
+    },
+    "report.md": {
+      "sha256": "1eed81122a8175ef9bc73a7f1e0755804f0c1bd85e8cd8679deb024dfa344dcb",
+      "size": 18744
+    },
+    "stacking.joblib": {
+      "sha256": "f2b5c6b0ca15e06a4ac9c60931f3e3cd6c8013bfbaa1a27725321ab27e2c11ec",
+      "size": 112297176
+    },
+    "stacking_confusion_matrix.png": {
+      "sha256": "02d609945b1bb8d0e20a896204f456d2cb69a886dd86ebf9b6f75d1834084dce",
+      "size": 85793
+    },
+    "stacking_metrics.json": {
+      "sha256": "4650ea4be4d61649e2a142ce48e71105063302085f1258cbe41d98390bd7de2b",
+      "size": 5355
+    },
+    "stacking_per_class.csv": {
+      "sha256": "6b253b890e846724a6f340b1456145ee16a70f46bbd1bf7c6194db6fa7bdbdc0",
+      "size": 480
+    },
+    "xgboost.joblib": {
+      "sha256": "c181cd670ba278773592108f4ebc061c5bbae35d2b111ee991d9bc29800aaf53",
+      "size": 7789562
+    },
+    "xgboost_confusion_matrix.png": {
+      "sha256": "7e9e0116485312258ce67a2257b21979d799484a3596394a6ad8546f617b15a8",
+      "size": 84966
+    },
+    "xgboost_metrics.json": {
+      "sha256": "84637e1704875cc5d8e1ff662d7ec1ca9b6e519bcef78653d5b631b78764c7c9",
+      "size": 5300
+    },
+    "xgboost_per_class.csv": {
+      "sha256": "5205b5572694d086f1369c8fd70ece422bd2e59081e29cfe13c26641570ebf85",
+      "size": 473
+    }
+  },
+  "metadata": {
+    "class_names": [
+      "BENIGN",
+      "Bot",
+      "Brute Force",
+      "DDoS",
+      "DoS",
+      "Heartbleed",
+      "Infiltration",
+      "PortScan",
+      "Web Attack"
+    ],
+    "split_protocol": "cicids2017_temporal_v1"
+  },
+  "run_id": "cicids2017_seed44",
+  "schema_version": "1"
+}

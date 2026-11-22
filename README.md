@@ -430,6 +430,22 @@ python main.py --stage dashboard
 python main.py --stage predict --input path/to/my_traffic.csv --output predictions.csv --model rf
 ```
 
+เพิ่มการทดลอง CICIDS2017 ด้วย seed 41, 43–45 โดยแยก bundle แต่ละ seed (PowerShell):
+
+```powershell
+foreach ($trainingSeed in @(41, 43, 44, 45)) {
+    python main.py --stage train --model all --preset 32gb --accelerator gpu `
+        --seed $trainingSeed --run-name "cicids2017_seed$trainingSeed"
+    if ($LASTEXITCODE -ne 0) { throw "Training failed for seed $trainingSeed" }
+}
+```
+
+ใช้ environment ที่ติดตั้ง dependencies ของโปรเจกต์แล้ว และเลือก `--accelerator cpu`
+หากต้องการใช้ CPU ทุกโมเดล แต่ละ seed ใช้ chronological 70/30 และ locked test ชุดเดิม;
+seed เปลี่ยน RNG ของโมเดล, CV, HP search และ train-only sampling เท่านั้น ผลลัพธ์และ
+checkpoint บันทึก seed ไว้แล้ว จึงไม่ reuse โมเดลข้าม seed สามารถรันคำสั่งเดิมเพื่อ resume ได้
+โดยไม่ต้องใส่ `--force` และไม่ promote run ใหม่อัตโนมัติ
+
 ตัวเลือกเสริมทั่วไปสำหรับการเทรนโมเดล:
 
 ```bash
@@ -643,6 +659,7 @@ python main.py --stage promote --run-name thesis_local
 | `--model` | `all`, `rf`, `xgb`, `lgbm`, `cat`, `nn`, `lr`, `stacking` (or canonical names) | `all` | Which model(s) |
 | `--config` | path | `src/config/config.yaml` | Override config path |
 | `--run-name` | string | `latest` | Immutable output bundle name under `results/` |
+| `--seed` | integer in `[0, 2**32 - 1]` | `RANDOM_STATE` (42) | Training/CV/sampling seed; explicit seed without a run name uses `latest_seed<seed>` |
 | `--split-manifest` | path | canonical temporal manifest | Chronological split manifest; `train.py` rejects any manifest whose `version` isn't a temporal one |
 | `--profile` | `dev`, `overnight` | `dev` | Resource/tuning profile |
 | `--accelerator` | `cpu`, `gpu` | `cpu` | Select CPU or supported NVIDIA GPU path |
@@ -1048,7 +1065,7 @@ record จึงลากยาวเลยหน้าต่างโจมต�
 
 ### Key architectural rules · กติกาสถาปัตยกรรม
 
-1. **Single `RANDOM_STATE = 42`** ทุก seed (numpy, sklearn, xgboost, ...) ใช้ค่าเดียวกัน
+1. **Seed ต่อ run** ค่าเริ่มต้นจาก `RANDOM_STATE = 42`; ระบุ `--seed` เพื่อทดลอง seed อื่น ทุก RNG ใน training path ใช้ seed ของ run เดียวกัน
 2. **Scaler อยู่ใน sklearn Pipeline** → fit ใหม่ทุก fold ของ CV → ไม่มี data leakage
 3. **Config-driven** — paths, hyperparameters, class lists อยู่ใน `config.yaml` หมด
 4. **Locked test ไม่เข้า train/CV** เด็ดขาด — แต่**บนโปรโตคอล 2017 ไม่ใช้ GroupKFold ตาม source**

@@ -92,6 +92,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--split-manifest", type=Path, default=None,
                         help="Chronological split manifest (default: "
                              "configs/splits/cicids2017_temporal_70_30.json)")
+    parser.add_argument("--seed", type=int, default=None,
+                        help="Training random seed (default: RANDOM_STATE). An explicit "
+                             "seed without --run-name writes results/latest_seed<seed>.")
     parser.add_argument("--profile", choices=("dev", "overnight"), default="dev",
                         help="Training resource profile")
     parser.add_argument("--accelerator", choices=("cpu", "gpu"), default="cpu",
@@ -215,7 +218,11 @@ def main(argv: list[str] | None = None) -> int:
 def _run_latest_train(args: argparse.Namespace) -> int:
     from train import main as train_main
 
-    train_args: list[str] = ["--run-name", args.run_name or "latest"]
+    train_args: list[str] = []
+    if args.run_name:
+        train_args.extend(["--run-name", args.run_name])
+    if args.seed is not None:
+        train_args.extend(["--seed", str(args.seed)])
     manifest = args.split_manifest or DEFAULT_SPLIT_MANIFEST
     train_args.extend(["--split-manifest", str(manifest)])
     if args.model != "all":

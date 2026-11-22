@@ -126,3 +126,13 @@ CLAUDE.md
 # the Figma file itself (the design as real layers). Keep them locally if you
 # still want the html.to.design import path; they just don't need pushing.
 docs/design/figma-export/overview-*.html
+/.codex
+AGENTS.md
+
+# Retired UNSW experiment outputs are kept locally, outside the project scope.
+/results/unsw_nb15/
+
+# Local document and presentation scratch files.
+/tmp/
+/.canva-import-*/
+/.chart-data-*/

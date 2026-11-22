@@ -86,6 +86,7 @@ from xgboost import XGBClassifier
 from src.artifacts.bundle import build_bundle_manifest, write_bundle_manifest
 from src.artifacts.paths import result_run_dir
 from src.artifacts.publish import load_ranking_policy, rank_models
+from src.config.constants import RANDOM_STATE
 from src.data.temporal_split import (
     is_temporal_manifest,
     load_temporal_manifest,
@@ -118,7 +119,7 @@ CONFIG: dict[str, Any] = {
     "schema_drop_columns": ("Protocol",),
 
     # -- Reproducibility -------------------------------------------------
-    "random_state":       42,
+    "random_state":       RANDOM_STATE,
 
     # -- Composite subsampling (Layer 1) ---------------------------------
     # Classes with <= rare_threshold rows: keep ALL.
@@ -1654,7 +1655,7 @@ def measure_inference_cost(
     *,
     batch_size: int = 1_000,
     repeats: int = 30,
-    random_state: int = 42,
+    random_state: int = RANDOM_STATE,
     force_cpu: bool = True,
 ) -> dict[str, float]:
     """Per-batch prediction latency and throughput for one fitted pipeline.
@@ -2408,7 +2409,7 @@ def write_report(results: list[EvalResult], outdir: Path, cfg: dict[str, Any],
 def parse_args(argv: list[str]) -> dict[str, Any]:
     """Tiny arg-parser for training experiments."""
     args = {"smoke": False, "force": False, "models": None,
-            "run_name": None, "preset": None, "refresh_cache": False,
+            "run_name": None, "seed": None, "preset": None, "refresh_cache": False,
             "refresh_plots": False,
             "skip_hp": False, "primary_metric": None,
             "reuse_best_params": False,
@@ -2449,6 +2450,14 @@ def parse_args(argv: list[str]) -> dict[str, Any]:
                 args["models"] = canonical
         elif tok == "--run-name":
             args["run_name"] = next(it)
+        elif tok == "--seed":
+            try:
+                value = int(next(it))
+            except (ValueError, StopIteration) as exc:
+                raise SystemExit("--seed requires an integer in [0, 2**32 - 1]") from exc
+            if not 0 <= value < 2**32:
+                raise SystemExit("--seed must be in [0, 2**32 - 1]")
+            args["seed"] = value
         elif tok == "--split-manifest":
             args["split_manifest"] = Path(next(it)).resolve()
         elif tok == "--accelerator":
@@ -2537,7 +2546,7 @@ def parse_args(argv: list[str]) -> dict[str, Any]:
                   "[--preset 8gb|16gb|32gb|full] "
                   "[--models rf,xgb,lgbm,cat,nn,lr,stack|all] "
                   "[--skip-cv] [--skip-label-shuffle] "
-                  "[--run-name NAME] [--split-manifest PATH]")
+                  "[--run-name NAME] [--seed INTEGER] [--split-manifest PATH]")
             sys.exit(0)
         else:
             raise SystemExit(f"unknown argument: {tok}")
@@ -2566,6 +2575,10 @@ def main(argv: list[str] | None = None) -> int:
         cfg["models"] = args["models"]
     if args["run_name"]:
         cfg["run_name"] = args["run_name"]
+    if args["seed"] is not None:
+        cfg["random_state"] = args["seed"]
+        if not args["run_name"]:
+            cfg["run_name"] = f"{cfg['run_name']}_seed{args['seed']}"
     if args["split_manifest"]:
         cfg["split_manifest"] = args["split_manifest"]
     if args["skip_hp"]:
