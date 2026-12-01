@@ -19,5 +19,7 @@ categorical_cols: []
 min_class_rows: 10
 drop_duplicates: false
 notes: >
-  Largest dataset here. Dropped columns are never loaded, which keeps the
-  text columns (IPs, flow IDs, timestamps) out of RAM entirely.
+  Largest dataset here (Thursday-22-02 alone is 6,071,153 rows). Checked
+  2026-12-01 on that whole file: "Web Attack - Brute Force/XSS/SQL - Attempted"
+  match the rule and become BENIGN. Dropped columns are never loaded, which
+  keeps the text columns (IPs, flow IDs, timestamps) out of RAM entirely.

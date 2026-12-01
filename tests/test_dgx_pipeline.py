@@ -334,3 +334,97 @@ def test_extract_verifies_bagit_sha1(tmp_path):
     _make_zip(zip_path, {"bag/data/NF-BoT-IoT-v3.csv": payload + b"tampered",
                          "bag/manifest-sha1.txt": f"{good}  data/NF-BoT-IoT-v3.csv\n".encode()})
     assert ex.main(args + ["--force"]) == 1
+
+
+# ----------------------------------------------------------------------
+# Fixes from the 2026-12-01 recheck
+# ----------------------------------------------------------------------
+def test_mixed_number_blank_column_becomes_float_and_caches(tmp_path, monkeypatch):
+    """UNSW-NB15's ct_ftp_cmd holds '0', '1' and ' ': Parquet refused it."""
+    data_dir = tmp_path / "d"
+    data_dir.mkdir()
+    n = 60
+    lines = ["v,ct_ftp_cmd,name,cls"]
+    for i in range(n):
+        cmd = " " if i % 3 else str(i % 2)
+        lines.append(f"{i},{cmd},host{i % 7},{'a' if i < n // 2 else 'b'}")
+    (data_dir / "f.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    spec_path = _write_spec(tmp_path / "s.yaml", data_dir, files=["f.csv"], label_col="cls",
+                            label_fillna=None, drop_cols=[], categorical_cols=[])
+    monkeypatch.setattr(train_dataset, "CACHE_DIR", tmp_path / "cache")
+    data, report = train_dataset.load_cached(load_spec(spec_path), rebuild=False)
+    assert data["ct_ftp_cmd"].dtype == np.float32
+    assert data["ct_ftp_cmd"].isna().sum() == sum(1 for i in range(n) if i % 3)
+    assert report["coerced_to_numeric"] == ["ct_ftp_cmd"]
+    assert pd.api.types.is_string_dtype(data["name"])          # real text stays text
+    assert (tmp_path / "cache" / "toy_clean.parquet").is_file()  # the cache was written
+    again, _ = train_dataset.load_cached(load_spec(spec_path), rebuild=False)
+    pd.testing.assert_frame_equal(data, again, check_dtype=False)
+
+
+def test_categorical_with_missing_values_does_not_crash():
+    from dgx.generic_preprocessor import MISSING, GenericPreprocessor
+
+    X = pd.DataFrame({"proto": ["tcp", None, "udp", "tcp", np.nan, "udp"] * 5,
+                      "x": np.arange(30, dtype=float)})
+    pre = GenericPreprocessor(categorical_cols=["proto"]).fit(X)
+    assert MISSING in pre.category_maps["proto"]
+    out = pre.transform(pd.DataFrame({"proto": [None, "icmp"], "x": [1.0, 2.0]}))
+    assert out.shape == (2, 2) and np.isfinite(out).all()
+
+
+def test_numeric_share_ignores_blanks_and_dashes():
+    from dgx.datasets_spec import numeric_share
+
+    assert numeric_share(pd.Series([" ", " ", "-", "3", "4"])) == 1.0
+    assert numeric_share(pd.Series(["10.0.0.1", "10.0.0.2", "5"])) < 0.5
+    assert numeric_share(pd.Series(["", "-", None])) == 1.0
+
+
+def test_visible_gpu_ids_keeps_real_ids(monkeypatch):
+    from dgx.common import visible_gpu_ids
+
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "3,5")
+    assert visible_gpu_ids() == ["3", "5"]
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "2,-1,4")
+    assert visible_gpu_ids() == ["2"]          # CUDA stops at the first invalid id
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "")
+    assert visible_gpu_ids() == []
+
+
+def test_preflight_tests_each_gpu_in_its_own_process(monkeypatch):
+    import subprocess
+
+    from dgx import preflight
+
+    seen = []
+
+    def fake_run(cmd, cwd, env, capture_output, text, timeout):
+        seen.append(env["CUDA_VISIBLE_DEVICES"])
+        payload = {"checks": {"xgboost_cuda_fit": {"passed": True, "detail": "ok"},
+                              "catboost_gpu_fit": {"passed": True, "detail": "ok"}}}
+        return subprocess.CompletedProcess(cmd, 0, "RESULT " + json.dumps(payload), "")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    checks = preflight.check_gpu_fit(["4", "7"])
+    assert seen == ["4", "7"]
+    assert [c.name for c in checks] == ["gpu4:xgboost_cuda_fit", "gpu4:catboost_gpu_fit",
+                                        "gpu7:xgboost_cuda_fit", "gpu7:catboost_gpu_fit"]
+    assert all(c.status == "PASS" for c in checks)
+
+
+def test_sigterm_becomes_keyboard_interrupt_and_status_says_interrupted(tmp_path):
+    import signal
+
+    from dgx.common import install_sigterm_handler, run_status
+
+    previous = signal.getsignal(signal.SIGTERM)
+    try:
+        install_sigterm_handler()
+        status_file = tmp_path / "run_status.json"
+        with pytest.raises(KeyboardInterrupt):
+            with run_status(status_file):
+                signal.raise_signal(signal.SIGTERM)
+        assert json.loads(status_file.read_text(encoding="utf-8"))["state"] == "interrupted"
+    finally:
+        signal.signal(signal.SIGTERM, previous)

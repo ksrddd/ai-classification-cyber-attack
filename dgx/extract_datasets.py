@@ -46,7 +46,7 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
-from dgx.common import DgxError, free_disk_gb, setup_logging
+from dgx.common import DgxError, free_disk_gb, install_sigterm_handler, setup_logging
 
 logger = logging.getLogger("dgx.extract")
 
@@ -267,6 +267,7 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
 
     setup_logging()
+    install_sigterm_handler()
     if args.list:
         print(f"\n {'KEY':<22} {'KIND':<5} {'USED BY':<38} SOURCE")
         for item in PLAN:

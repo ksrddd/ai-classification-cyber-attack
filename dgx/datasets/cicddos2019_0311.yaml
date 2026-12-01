@@ -17,4 +17,6 @@ categorical_cols: []
 min_class_rows: 10
 drop_duplicates: false
 notes: >
-  See cicddos2019_0112.yaml.
+  Labels seen in the first 400k rows of each file (2026-12-01): BENIGN, LDAP,
+  MSSQL, NetBIOS, Portmap, Syn, UDP, UDPLag. Spelled differently from day 1
+  ("UDP-lag", "DrDoS_LDAP"), so the days are not merged. See cicddos2019_0112.yaml.

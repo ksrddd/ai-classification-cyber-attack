@@ -2,6 +2,8 @@
 # One job per line; '#' starts a comment. Each job gets one GPU.
 #   export IDS_DATA=/data/ids            (where dgx.extract_datasets put the data)
 #   bash dgx/run_all.sh dgx/jobs.txt
+# RAM: the jobs marked [BIG] load tens of millions of rows each. Put them in a
+# separate file and run that with MAX_PARALLEL=2 (see dgx/README.md, RAM).
 
 # --- CSE-CIC-IDS2018 original, every row (reads csv_original directly) -------
 dgx.train_ids2018_full --raw-dir /data/Dataset/02_CSE-CIC-IDS2018/csv_original --split stratified --accelerator gpu --resume
@@ -12,13 +14,16 @@ dgx.train_dataset --spec dgx/datasets/cicids2017_full.yaml --accelerator gpu --r
 
 # --- CNS2022 improved versions ("- Attempted" -> BENIGN) ---------------------
 dgx.train_dataset --spec dgx/datasets/cicids2017_improved.yaml --accelerator gpu --resume
+# [BIG] next line
 dgx.train_dataset --spec dgx/datasets/cicids2018_improved.yaml --accelerator gpu --resume --models xgboost lightgbm catboost random_forest logistic_regression
 
 # --- CIC-DDoS2019 (very large: start without mlp / stacking) -----------------
+# [BIG] next line
 dgx.train_dataset --spec dgx/datasets/cicddos2019_0112.yaml --accelerator gpu --resume --models xgboost lightgbm catboost random_forest logistic_regression
 dgx.train_dataset --spec dgx/datasets/cicddos2019_0311.yaml --accelerator gpu --resume --models xgboost lightgbm catboost random_forest logistic_regression
 
 # --- CICIoT2023 ---------------------------------------------------------------
+# [BIG] next line
 dgx.train_dataset --spec dgx/datasets/ciciot2023.yaml --accelerator gpu --resume --models xgboost lightgbm catboost random_forest logistic_regression
 
 # --- UQ NetFlow v3 (same 53 features across all four) -------------------------

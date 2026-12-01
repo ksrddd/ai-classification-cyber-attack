@@ -20,6 +20,10 @@ min_class_rows: 10
 drop_duplicates: false
 notes: >
   The two capture days are separate specs on purpose: their attack sets
-  differ and the label spelling across days has not been checked. 'Inbound'
-  is kept as a feature; check its importance before trusting the scores.
-  TFTP.csv alone is 9.3 GB.
+  differ and so does the label spelling (checked 2026-12-01: day 1 writes
+  "UDP-lag", "DrDoS_LDAP", "DrDoS_MSSQL"; day 2 writes "UDPLag", "LDAP",
+  "MSSQL"). Labels seen in the first 400k rows of each day-1 file: BENIGN,
+  DrDoS_DNS, DrDoS_LDAP, DrDoS_MSSQL, DrDoS_NTP, DrDoS_NetBIOS, DrDoS_SNMP,
+  DrDoS_SSDP, DrDoS_UDP, Syn, TFTP, UDP-lag, WebDDoS. 'Inbound' is kept as a
+  feature; check its importance before trusting the scores. TFTP.csv alone
+  is 9.3 GB.

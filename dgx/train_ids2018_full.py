@@ -28,7 +28,15 @@ from pathlib import Path
 
 import numpy as np
 
-from dgx.common import DGX_MODELS, DGX_RESULTS, DgxError, file_lock, run_status, setup_logging
+from dgx.common import (
+    DGX_MODELS,
+    DGX_RESULTS,
+    DgxError,
+    file_lock,
+    install_sigterm_handler,
+    run_status,
+    setup_logging,
+)
 
 logger = logging.getLogger("dgx.ids2018_full")
 
@@ -201,6 +209,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _entry() -> int:
+    install_sigterm_handler()
     try:
         return main()
     except KeyboardInterrupt:

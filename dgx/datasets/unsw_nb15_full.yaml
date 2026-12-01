@@ -1,4 +1,5 @@
-# UNSW-NB15, the four raw CSVs (2,540,044 rows). They have NO header row.
+# UNSW-NB15, the four raw CSVs: 2,540,047 rows counted 2026-12-01 (700,001 x 3
+# + 440,044; the dataset page says 2,540,044). They have NO header row.
 # Drive: Dataset/06_UNSW-NB15/UNSW-NB15_CSV-Files_and_ReadMe.zip
 #        -> ${IDS_DATA}/unsw_nb15/CSV Files/UNSW-NB15_1.csv ... _4.csv
 # Column names: NUSW-NB15_features.csv in the same zip (checked 2026-12-01).

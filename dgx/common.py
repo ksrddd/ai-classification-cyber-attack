@@ -126,12 +126,22 @@ def free_disk_gb(path: Path) -> float:
 
 
 def visible_gpu_ids() -> list[str]:
-    """GPU ids as this process sees them, honouring CUDA_VISIBLE_DEVICES."""
+    """GPUs this process may use, as values for CUDA_VISIBLE_DEVICES.
+
+    With CUDA_VISIBLE_DEVICES set (by Slurm, or by run_all.sh) these are its
+    entries, which may be indices or GPU UUIDs; otherwise nvidia-smi's
+    indices. Inside a process CUDA renumbers the visible cards from 0, so the
+    n-th entry here is device ``n`` for XGBoost and CatBoost.
+    """
     env = os.environ.get("CUDA_VISIBLE_DEVICES")
     if env is not None:
-        ids = [g.strip() for g in env.split(",") if g.strip() and g.strip() != "-1"]
-        # Inside the process, CUDA renumbers the visible devices from 0.
-        return [str(i) for i in range(len(ids))]
+        ids: list[str] = []
+        for entry in env.split(","):
+            entry = entry.strip()
+            if not entry or entry == "-1":
+                break  # CUDA stops enumerating at the first invalid entry
+            ids.append(entry)
+        return ids
     import subprocess
 
     try:
@@ -239,6 +249,29 @@ def file_lock(path: Path, timeout_s: float = 6 * 3600) -> Iterator[None]:
             fcntl.flock(handle, fcntl.LOCK_UN)
     finally:
         handle.close()
+
+
+def install_sigterm_handler() -> None:
+    """Make SIGTERM end a run the way Ctrl+C does.
+
+    run_all.sh stops its jobs with SIGTERM (a background job ignores SIGINT,
+    and Python then never installs its Ctrl+C handler), and Slurm sends
+    SIGTERM at the time limit. Raised as KeyboardInterrupt, the signal makes
+    the job record 'interrupted' in run_status.json and keep the models it
+    already finished, instead of vanishing without a status.
+    """
+    import signal
+
+    if not hasattr(signal, "SIGTERM"):
+        return
+
+    def _handler(signum: int, _frame: Any) -> None:
+        raise KeyboardInterrupt(f"received signal {signum}")
+
+    try:
+        signal.signal(signal.SIGTERM, _handler)
+    except ValueError:  # not the main thread: leave the default behaviour
+        pass
 
 
 def verify_gpu_or_raise(accelerator: str, gpu_devices: str) -> None:

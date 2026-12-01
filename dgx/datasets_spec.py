@@ -239,6 +239,48 @@ def _shrink(df: pd.DataFrame, keep_text: set[str]) -> pd.DataFrame:
     return df
 
 
+def numeric_share(values: pd.Series) -> float:
+    """Share of *informative* entries that parse as numbers.
+
+    Blanks and '-' are how these exports write "not applicable" (UNSW-NB15's
+    ct_ftp_cmd is mostly ' '), so they are left out of the vote.
+    """
+    text = values.astype("string").str.strip()
+    informative = text[text.notna() & ~text.isin(["", "-"])]
+    if informative.empty:
+        return 1.0
+    return float(pd.to_numeric(informative.astype(object), errors="coerce").notna().mean())
+
+
+def _settle_text_columns(data: pd.DataFrame, keep_text: set[str]) -> list[str]:
+    """Give every remaining text column one definite type, in place.
+
+    pandas reads a column holding numbers *and* blanks as object with a mix
+    of int and str. Left like that, Parquet refuses to cache it, and the same
+    column means different things before and after a cache round trip. A
+    mostly-numeric column becomes float32 (blanks -> NaN, filled later with
+    the training median); real text becomes the string dtype, for the
+    preprocessor to encode or drop by name. Returns the columns made numeric.
+    """
+    coerced: list[str] = []
+    for col in data.columns:
+        if col in keep_text:
+            continue
+        s = data[col]
+        if not (s.dtype == object or pd.api.types.is_string_dtype(s)):
+            continue
+        sample = s.sample(n=min(len(s), 200_000), random_state=0) if len(s) else s
+        if numeric_share(sample) >= 0.5:
+            text = s.astype("string").str.strip().astype(object)
+            data[col] = pd.to_numeric(text, errors="coerce").astype(np.float32)
+            coerced.append(col)
+        else:
+            data[col] = s.astype("string")
+    if coerced:
+        logger.info("Mixed number/blank columns read as numbers: %s", coerced)
+    return coerced
+
+
 def clean_labels(y: pd.Series, spec: DatasetSpec) -> tuple[pd.Series, dict[str, int]]:
     """Fill, strip, normalise dashes, apply rules, then aliases.
 
@@ -348,6 +390,7 @@ def load_dataset(spec: DatasetSpec) -> tuple[pd.DataFrame, dict[str, Any]]:
     report["dropped_columns"] = sorted(seen_drop)
 
     data[spec.label_col], report["label_rule_changes"] = clean_labels(data[spec.label_col], spec)
+    report["coerced_to_numeric"] = _settle_text_columns(data, keep_text)
 
     if spec.drop_labels:
         mask = data[spec.label_col].isin(spec.drop_labels)

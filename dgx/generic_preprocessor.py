@@ -18,11 +18,13 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
+from dgx.datasets_spec import numeric_share
 from src.ids2018.preprocessing import Ids2018Preprocessor
 
 logger = logging.getLogger("dgx.preprocess")
 
 UNSEEN = -1
+MISSING = "<missing>"
 
 
 @dataclass
@@ -42,17 +44,28 @@ class GenericPreprocessor:
         base = [] if self.numeric is None else self.numeric.dropped_columns
         return sorted(set(base) | set(self.ignored_text_cols))
 
+    @staticmethod
+    def _category_text(values: pd.Series) -> pd.Series:
+        """One spelling per category, with missing values as their own category.
+
+        A nullable string dtype keeps NaN distinct from text on every pandas
+        version; ``astype(str)`` does not (pandas 3 leaves NaN as NaN, and
+        sorting a mix of NaN and strings then raises).
+        """
+        return values.astype("string").str.strip().str.lower().fillna(MISSING)
+
     def _encode(self, X: pd.DataFrame) -> pd.DataFrame:
         out = X.copy()
         for col, mapping in self.category_maps.items():
-            values = out[col].astype(str).str.strip().str.lower()
+            values = self._category_text(out[col])
             out[col] = values.map(mapping).fillna(UNSEEN).astype(np.int32)
         return out.drop(columns=[c for c in self.ignored_text_cols if c in out.columns])
 
     def fit(self, X: pd.DataFrame) -> GenericPreprocessor:
+        self.category_maps = {}
         for col in self.categorical_cols:
-            values = X[col].astype(str).str.strip().str.lower()
-            cats = sorted(values.unique())
+            values = self._category_text(X[col])
+            cats = sorted(str(v) for v in values.unique())
             self.category_maps[col] = {c: i for i, c in enumerate(cats)}
             logger.info("Categorical %-12s -> %d categories", col, len(cats))
 
@@ -64,12 +77,15 @@ class GenericPreprocessor:
             if c not in self.categorical_cols
             and (X[c].dtype == object or pd.api.types.is_string_dtype(X[c]))
         ]
+        self.ignored_text_cols = []
         if text_like:
-            numeric_share = {
-                c: float(pd.to_numeric(X[c].head(10_000), errors="coerce").notna().mean())
-                for c in text_like
-            }
-            self.ignored_text_cols = [c for c, share in numeric_share.items() if share < 0.5]
+            # Decide on a seeded random sample, not the first rows: CIC files are
+            # ordered by time, so the head can be one attack's traffic only.
+            sample_idx = (
+                X.sample(n=min(len(X), 200_000), random_state=0).index if len(X) else X.index
+            )
+            share = {c: numeric_share(X.loc[sample_idx, c]) for c in text_like}
+            self.ignored_text_cols = [c for c, v in share.items() if v < 0.5]
             if self.ignored_text_cols:
                 logger.warning(
                     "Text columns not listed in categorical_cols are DROPPED: %s. "

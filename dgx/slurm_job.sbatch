@@ -13,7 +13,7 @@ cd "${SLURM_SUBMIT_DIR:-.}"
 # Activate the environment (edit to match how it was created).
 source "$(conda info --base)/etc/profile.d/conda.sh" && conda activate ids
 
-# Slurm sets CUDA_VISIBLE_DEVICES to the GPUs it granted, e.g. "2,5,6,7".
-export GPUS="${CUDA_VISIBLE_DEVICES:-0}"
-unset CUDA_VISIBLE_DEVICES   # run_all.sh assigns one per job itself
+# Slurm sets CUDA_VISIBLE_DEVICES to the GPUs it granted; run_all.sh uses
+# exactly those (one per job) and cuts CPU slices from the cores Slurm gave.
+export IDS_DATA="${IDS_DATA:-/data/ids}"   # where dgx.extract_datasets put the data
 bash dgx/run_all.sh dgx/jobs.txt

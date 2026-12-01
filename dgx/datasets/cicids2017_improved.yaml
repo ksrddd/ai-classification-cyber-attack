@@ -29,5 +29,7 @@ categorical_cols: []
 min_class_rows: 10
 drop_duplicates: false
 notes: >
-  Rows rewritten by the Attempted rule are counted in metadata.json
-  (data_report.label_rule_changes).
+  Checked 2026-12-01 on all 2,099,976 rows: 11 "<attack> - Attempted" labels
+  (11,979 rows) become BENIGN, leaving 16 classes; "Infiltration - Portscan"
+  is a real class and is not touched. Every rewrite is counted in
+  metadata.json (data_report.label_rule_changes).

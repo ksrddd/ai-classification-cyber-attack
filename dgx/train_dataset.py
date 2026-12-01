@@ -34,6 +34,7 @@ from dgx.common import (
     PROJECT_ROOT,
     DgxError,
     file_lock,
+    install_sigterm_handler,
     run_status,
     setup_logging,
     verify_gpu_or_raise,
@@ -101,14 +102,20 @@ def _run_tag(spec: DatasetSpec, args: argparse.Namespace) -> str:
 # ----------------------------------------------------------------------
 # Cleaned-data cache
 # ----------------------------------------------------------------------
+# Bump whenever load_dataset / clean_labels change what they produce, so a
+# cache written by older loading code is rebuilt instead of silently reused.
+LOADER_VERSION = "3"
+
+
 def _fingerprint(spec: DatasetSpec) -> str:
-    """Changes whenever the spec text or any raw file (size / mtime) changes."""
-    h = hashlib.sha256()
+    """Changes with the loader version, the spec text, or any raw file's
+    path / size / mtime (so --data-dir pointing elsewhere is a new cache)."""
+    h = hashlib.sha256(f"loader-v{LOADER_VERSION}".encode())
     if spec.source is not None:
         h.update(spec.source.read_bytes())
     for f in resolve_files(spec):
         st = f.stat()
-        h.update(f"{f.name}:{st.st_size}:{int(st.st_mtime)}".encode())
+        h.update(f"{f.resolve()}:{st.st_size}:{int(st.st_mtime)}".encode())
     return h.hexdigest()[:16]
 
 
@@ -283,6 +290,7 @@ def run(args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    install_sigterm_handler()
     try:
         return run(args)
     except DgxError as exc:

@@ -137,15 +137,37 @@ def check_hardware(min_ram_gb: float, need_gpu: bool) -> list[Check]:
     return checks
 
 
+_GPU_PROBE = (
+    "import json; from src.training.gpu import run_gpu_acceptance; "
+    "print('RESULT ' + json.dumps(run_gpu_acceptance('0'), default=str))"
+)
+
+
 def check_gpu_fit(gpu_ids: list[str]) -> list[Check]:
-    """Prove XGBoost and CatBoost can actually fit on every visible card."""
-    from src.training.gpu import run_gpu_acceptance
+    """Prove XGBoost and CatBoost can actually fit on every visible card.
+
+    Each card is tested in its own process with CUDA_VISIBLE_DEVICES set to
+    that card alone. In-process, the shared probe's XGBoost check always lands
+    on device 0, so looping over ids would have tested the first card N times.
+    """
+    import json
+    import os
+    import subprocess
 
     checks: list[Check] = []
     for gid in gpu_ids:
+        env = {**os.environ, "CUDA_VISIBLE_DEVICES": gid}
         try:
-            result = run_gpu_acceptance(gid)
-        except Exception as exc:  # noqa: BLE001
+            proc = subprocess.run(
+                [sys.executable, "-c", _GPU_PROBE], cwd=PROJECT_ROOT, env=env,
+                capture_output=True, text=True, timeout=600,
+            )
+            line = next((ln for ln in proc.stdout.splitlines() if ln.startswith("RESULT ")), None)
+            if line is None:
+                tail = (proc.stderr or proc.stdout).strip().splitlines()[-1:] or ["no output"]
+                raise RuntimeError(f"probe exited {proc.returncode}: {tail[0][:200]}")
+            result = json.loads(line[len("RESULT "):])
+        except Exception as exc:  # noqa: BLE001 - every failure is a FAIL line
             checks.append(Check(f"gpu{gid}:fit", "FAIL", f"{type(exc).__name__}: {exc}"))
             continue
         for name, outcome in result["checks"].items():

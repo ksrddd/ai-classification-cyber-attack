@@ -16,6 +16,7 @@
 #   MAX_PARALLEL=4     jobs at once                  (default: number of GPUs)
 #   PYTHON=python3     interpreter                   (default: python)
 #   SKIP_PREFLIGHT=1   skip the readiness check      (default: run it)
+#   PREFLIGHT_MIN_RAM_GB=64  free RAM preflight requires (default: 32)
 
 set -uo pipefail
 
@@ -38,6 +39,10 @@ mapfile -t JOBS < <(sed -e 's/#.*$//' -e 's/[[:space:]]*$//' "$JOBS_FILE" | grep
 # ---- GPUs -----------------------------------------------------------------
 if [[ -n "${GPUS:-}" ]]; then
   IFS=',' read -r -a GPU_LIST <<< "$GPUS"
+elif [[ -n "${CUDA_VISIBLE_DEVICES:-}" ]]; then
+  # Already restricted (Slurm sets this to the GPUs it granted): use only those.
+  # nvidia-smi would list every card in the machine, including other users'.
+  IFS=',' read -r -a GPU_LIST <<< "$CUDA_VISIBLE_DEVICES"
 elif command -v nvidia-smi >/dev/null; then
   mapfile -t GPU_LIST < <(nvidia-smi --query-gpu=index --format=csv,noheader | tr -d ' ')
 else
@@ -56,10 +61,21 @@ if (( ${#GPU_LIST[@]} > 0 && SLOTS > ${#GPU_LIST[@]} )); then
 fi
 
 # ---- CPU slices -----------------------------------------------------------
-TOTAL_CPUS=$(nproc)
-PER_JOB=$(( TOTAL_CPUS / SLOTS ))
+# The CPUs this shell may use. Under Slurm or a container cpuset they need not
+# be 0..N-1 (e.g. 64-127), so slices are cut from this list, never from 0..N-1:
+# `taskset -c 0-7` on a job confined to 64-127 fails immediately.
+read -r -a CPU_LIST <<< "$("$PYTHON" -c 'import os
+cpus = sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else range(os.cpu_count() or 1)
+print(" ".join(map(str, cpus)))' 2>/dev/null)"
+(( ${#CPU_LIST[@]} > 0 )) || mapfile -t CPU_LIST < <(seq 0 $(( $(nproc) - 1 )))
+PER_JOB=$(( ${#CPU_LIST[@]} / SLOTS ))
 (( PER_JOB >= 1 )) || PER_JOB=1
 HAVE_TASKSET=0; command -v taskset >/dev/null && HAVE_TASKSET=1
+cpu_slice() {  # comma list of the CPUs for slot $1
+  local start=$(( $1 * PER_JOB )) out
+  out=$(IFS=,; echo "${CPU_LIST[*]:start:PER_JOB}")
+  echo "${out:-${CPU_LIST[0]}}"
+}
 
 # ---- preflight ------------------------------------------------------------
 STAMP="$(date +%Y%m%d_%H%M%S)"
@@ -67,8 +83,24 @@ LOG_DIR="logs/dgx/$STAMP"
 mkdir -p "$LOG_DIR" || die "cannot create $LOG_DIR"
 
 if [[ "${SKIP_PREFLIGHT:-0}" != "1" ]]; then
-  PF_ARGS=(--min-ram-gb 32)
+  PF_ARGS=(--min-ram-gb "${PREFLIGHT_MIN_RAM_GB:-32}")
   (( NEEDS_GPU )) || PF_ARGS+=(--cpu-only)
+  # Check every dataset the jobs will read, so a missing extraction fails
+  # here and not hours later. Jobs with --data-dir are skipped: preflight
+  # would look in the spec's default folder instead of theirs.
+  declare -A SEEN_SPEC=()
+  RAW_DIR_ADDED=0
+  for job in "${JOBS[@]}"; do
+    read -r -a toks <<< "$job"
+    [[ " ${toks[*]} " == *" --data-dir "* ]] && continue
+    for (( t = 0; t < ${#toks[@]} - 1; t++ )); do
+      if [[ "${toks[t]}" == "--spec" && -z "${SEEN_SPEC[${toks[t+1]}]:-}" ]]; then
+        SEEN_SPEC[${toks[t+1]}]=1; PF_ARGS+=(--dataset "${toks[t+1]}")
+      elif [[ "${toks[t]}" == "--raw-dir" ]] && (( ! RAW_DIR_ADDED )); then
+        RAW_DIR_ADDED=1; PF_ARGS+=(--ids2018-dir "${toks[t+1]}")
+      fi
+    done
+  done
   echo "Running preflight (SKIP_PREFLIGHT=1 to skip) ..."
   if ! "$PYTHON" -m dgx.preflight "${PF_ARGS[@]}" 2>&1 | tee "$LOG_DIR/preflight.log"; then
     die "preflight failed -- see $LOG_DIR/preflight.log"
@@ -88,7 +120,9 @@ for (( s = 0; s < SLOTS; s++ )); do FREE_SLOTS+=("$s"); done
 
 on_interrupt() {
   echo; echo "Interrupted -- stopping running jobs (finished models stay saved; rerun with --resume)"
-  for pid in "${!PID_SLOT[@]}"; do kill -INT "$pid" 2>/dev/null; done
+  # SIGTERM, not SIGINT: a background job starts with SIGINT ignored, so
+  # Python would never see it. The DGX scripts turn SIGTERM into a clean stop.
+  for pid in "${!PID_SLOT[@]}"; do kill -TERM "$pid" 2>/dev/null; done
   wait
   exit 130
 }
@@ -121,12 +155,12 @@ for j in "${!JOBS[@]}"; do
   module="${argv[0]}"
   log="$LOG_DIR/job$((j + 1))_${module##*.}.log"
 
-  first=$(( slot * PER_JOB )); last=$(( first + PER_JOB - 1 ))
+  cpus=$(cpu_slice "$slot")
   prefix=()
-  (( HAVE_TASKSET )) && prefix=(taskset -c "${first}-${last}")
+  (( HAVE_TASKSET )) && prefix=(taskset -c "$cpus")
   gpu="${GPU_LIST[$slot]:-}"
 
-  echo "$(date +%H:%M:%S)  job$((j + 1)) start | GPU ${gpu:-none} | CPUs ${first}-${last} | $job"
+  echo "$(date +%H:%M:%S)  job$((j + 1)) start | GPU ${gpu:-none} | CPUs ${cpus} | $job"
   (
     export CUDA_VISIBLE_DEVICES="${gpu}"
     export OMP_NUM_THREADS="$PER_JOB" MKL_NUM_THREADS="$PER_JOB" OPENBLAS_NUM_THREADS="$PER_JOB"
