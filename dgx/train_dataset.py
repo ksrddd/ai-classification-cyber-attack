@@ -87,11 +87,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def _run_tag(spec: DatasetSpec, args: argparse.Namespace) -> str:
+    # No suffix for all rows: "unsw_nb15" + "_full" would read as the separate
+    # unsw_nb15_full spec (the raw files). A subsample is tagged by its size.
     tag = spec.name
     if args.max_rows:
         tag += f"_{args.max_rows // 1000}k" if args.max_rows % 1000 == 0 else f"_{args.max_rows}"
-    else:
-        tag += "_full"
     if args.tune:
         tag += "_tuned"
     if args.seed != 42:
