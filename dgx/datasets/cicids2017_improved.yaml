@@ -1,0 +1,33 @@
+# CIC-IDS2017 improved (Engelen / Liu et al., CNS 2022): same PCAPs, fixed
+# CICFlowMeter, relabelled. 5 day files: monday ... friday.csv
+# Drive: Dataset/01_CICIDS2017/csv_improved_CNS2022/CICIDS2017_improved.zip
+#        -> ${IDS_DATA}/cicids2017_improved
+# Header checked 2026-12-01: id, Flow ID, Src IP, Src Port, Dst IP, Dst Port,
+# Protocol, Timestamp, Flow Duration, ... , Total TCP Flow Time, Label,
+# Attempted Category
+name: cicids2017_improved
+data_dir: ${IDS_DATA}/cicids2017_improved
+files:
+  - "**/monday.csv"
+  - "**/tuesday.csv"
+  - "**/wednesday.csv"
+  - "**/thursday.csv"
+  - "**/friday.csv"
+label_col: Label
+# The authors: a flow labelled "<attack> - Attempted" carried no attack
+# payload and must not be its own class; when unsure, count it as Benign.
+label_rules:
+  - match: '.*-\s*attempted\s*'
+    to: BENIGN
+label_aliases: {}
+drop_labels: []
+# id: row number. Flow ID / IPs / ports / Timestamp: identifiers and capture
+# time (memorise the lab). Attempted Category: derived from the label itself.
+drop_cols: [id, "Flow ID", "Src IP", "Src Port", "Dst IP", "Dst Port", Timestamp,
+  "Attempted Category"]
+categorical_cols: []
+min_class_rows: 10
+drop_duplicates: false
+notes: >
+  Rows rewritten by the Attempted rule are counted in metadata.json
+  (data_report.label_rule_changes).

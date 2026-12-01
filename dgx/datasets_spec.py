@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import glob
 import logging
+import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -21,11 +23,18 @@ from dgx.common import PROJECT_ROOT, DgxError
 
 logger = logging.getLogger("dgx.dataset")
 
-_ENCODINGS = ("utf-8", "utf-8-sig", "cp1252", "latin-1")
+# utf-8-sig first: it reads plain UTF-8 too, and strips the byte-order mark
+# that UNSW-NB15 and ToN_IoT put before their first column name. Read as plain
+# utf-8, that column would be called "\ufeffid" and escape drop_cols.
+_ENCODINGS = ("utf-8-sig", "cp1252", "latin-1")
+# Files that sit next to the data but are not data.
+_IGNORED_NAMES = re.compile(r"^(\.~lock\..*#|desktop\.ini)$", re.IGNORECASE)
+# Where the extracted datasets live; specs refer to it as ${IDS_DATA}.
+DEFAULT_DATA_ROOT = PROJECT_ROOT / "data" / "external"
 _KNOWN_KEYS = {
     "name", "data_dir", "files", "label_col", "label_fillna", "label_aliases",
     "drop_labels", "drop_cols", "categorical_cols", "column_names",
-    "strip_column_names", "min_class_rows", "drop_duplicates", "notes",
+    "strip_column_names", "min_class_rows", "drop_duplicates", "notes", "label_rules",
 }
 
 
@@ -37,6 +46,7 @@ class DatasetSpec:
     label_col: str
     label_fillna: str | None = None
     label_aliases: dict[str, str] = field(default_factory=dict)
+    label_rules: list[tuple[re.Pattern[str], str]] = field(default_factory=list)
     drop_labels: list[str] = field(default_factory=list)
     drop_cols: list[str] = field(default_factory=list)
     categorical_cols: list[str] = field(default_factory=list)
@@ -81,7 +91,19 @@ def load_spec(path: Path, data_dir_override: Path | None = None) -> DatasetSpec:
     if not isinstance(aliases, dict):
         raise DgxError(f"{path}: 'label_aliases' must be a mapping")
 
-    data_dir = data_dir_override or Path(str(raw.get("data_dir") or "."))
+    rules: list[tuple[re.Pattern[str], str]] = []
+    for i, rule in enumerate(raw.get("label_rules") or []):
+        if not isinstance(rule, dict) or set(rule) != {"match", "to"}:
+            raise DgxError(f"{path}: label_rules[{i}] must have exactly the keys 'match' and 'to'")
+        try:
+            rules.append((re.compile(str(rule["match"]), re.IGNORECASE), str(rule["to"])))
+        except re.error as exc:
+            raise DgxError(f"{path}: label_rules[{i}] is not a valid regex ({exc})") from exc
+
+    if data_dir_override is not None:
+        data_dir = data_dir_override
+    else:
+        data_dir = Path(expand_data_dir(str(raw.get("data_dir") or "."), path))
     if not data_dir.is_absolute():
         data_dir = PROJECT_ROOT / data_dir
 
@@ -100,6 +122,7 @@ def load_spec(path: Path, data_dir_override: Path | None = None) -> DatasetSpec:
         label_col=str(raw["label_col"]),
         label_fillna=raw.get("label_fillna"),
         label_aliases={str(k).strip().lower(): str(v) for k, v in aliases.items()},
+        label_rules=rules,
         drop_labels=[str(x) for x in raw.get("drop_labels") or []],
         drop_cols=[str(x) for x in raw.get("drop_cols") or []],
         categorical_cols=[str(x) for x in raw.get("categorical_cols") or []],
@@ -111,13 +134,34 @@ def load_spec(path: Path, data_dir_override: Path | None = None) -> DatasetSpec:
     )
 
 
+def expand_data_dir(text: str, spec_path: Path | None = None) -> str:
+    """Expand ${IDS_DATA} (default data/external) and any other ${VAR}."""
+    env = dict(os.environ)
+    env.setdefault("IDS_DATA", str(DEFAULT_DATA_ROOT))
+    expanded = re.sub(r"\$\{(\w+)\}", lambda m: env.get(m.group(1), m.group(0)), text)
+    left = re.findall(r"\$\{(\w+)\}", expanded)
+    if left:
+        raise DgxError(f"{spec_path}: environment variable(s) {left} in data_dir are not set")
+    return expanded
+
+
 def resolve_files(spec: DatasetSpec) -> list[Path]:
-    """Expand the globs in deterministic order. Fails if any pattern is empty."""
+    """Expand the globs in deterministic order. Fails if any pattern is empty.
+
+    ``**`` matches any depth, so a spec can name a file without knowing the
+    folder a zip happened to put it in.
+    """
     if not spec.data_dir.is_dir():
-        raise DgxError(f"{spec.name}: data_dir {spec.data_dir} does not exist (use --data-dir)")
+        raise DgxError(
+            f"{spec.name}: data_dir {spec.data_dir} does not exist. Extract the data "
+            "(python -m dgx.extract_datasets), set IDS_DATA, or pass --data-dir"
+        )
     found: list[Path] = []
     for pattern in spec.files:
-        matches = sorted(Path(p) for p in glob.glob(str(spec.data_dir / pattern)))
+        matches = sorted(
+            Path(p) for p in glob.glob(str(spec.data_dir / pattern), recursive=True)
+            if Path(p).is_file() and not _IGNORED_NAMES.match(Path(p).name)
+        )
         if not matches:
             raise DgxError(f"{spec.name}: no file matches {pattern!r} in {spec.data_dir}")
         found.extend(m for m in matches if m not in found)
@@ -128,10 +172,22 @@ def resolve_files(spec: DatasetSpec) -> list[Path]:
 
 
 # ----------------------------------------------------------------------
-def _read_csv(path: Path, spec: DatasetSpec, nrows: int | None = None) -> pd.DataFrame:
+def _norm_col(name: object, strip: bool) -> str:
+    text = str(name).replace("\ufeff", "")
+    return text.strip() if strip else text
+
+
+def _read_csv(
+    path: Path, spec: DatasetSpec, nrows: int | None = None, skip: set[str] | None = None
+) -> pd.DataFrame:
     kwargs: dict[str, Any] = {"low_memory": False, "nrows": nrows}
     if spec.column_names:
         kwargs.update(header=None, names=spec.column_names)
+    if skip:
+        # Columns in drop_cols are never loaded. On CIC-DDoS2019 and the
+        # improved IDS2018 that is several GB of text (IPs, flow IDs,
+        # timestamps) that would only be read to be thrown away.
+        kwargs["usecols"] = lambda c: _norm_col(c, spec.strip_column_names) not in skip
     last_error: Exception | None = None
     for enc in _ENCODINGS:
         try:
@@ -142,10 +198,12 @@ def _read_csv(path: Path, spec: DatasetSpec, nrows: int | None = None) -> pd.Dat
     raise DgxError(f"{path.name}: could not decode with {_ENCODINGS}: {last_error}")
 
 
-def _read_one(path: Path, spec: DatasetSpec, nrows: int | None = None) -> pd.DataFrame:
+def _read_one(
+    path: Path, spec: DatasetSpec, nrows: int | None = None, skip: set[str] | None = None
+) -> pd.DataFrame:
     try:
         if path.suffix.lower() == ".csv":
-            df = _read_csv(path, spec, nrows)
+            df = _read_csv(path, spec, nrows, skip)
         else:
             df = pd.read_parquet(path)
             if nrows is not None:
@@ -154,8 +212,9 @@ def _read_one(path: Path, spec: DatasetSpec, nrows: int | None = None) -> pd.Dat
         raise
     except Exception as exc:  # noqa: BLE001 - name the file that broke
         raise DgxError(f"cannot read {path}: {type(exc).__name__}: {exc}") from exc
-    if spec.strip_column_names:
-        df.columns = [str(c).strip() for c in df.columns]
+    df.columns = [_norm_col(c, spec.strip_column_names) for c in df.columns]
+    if skip:
+        df = df.drop(columns=[c for c in df.columns if c in skip])
     return df
 
 
@@ -180,17 +239,17 @@ def _shrink(df: pd.DataFrame, keep_text: set[str]) -> pd.DataFrame:
     return df
 
 
-def clean_labels(y: pd.Series, spec: DatasetSpec) -> pd.Series:
-    """Fill, strip and alias the label exactly as the spec says.
+def clean_labels(y: pd.Series, spec: DatasetSpec) -> tuple[pd.Series, dict[str, int]]:
+    """Fill, strip, normalise dashes, apply rules, then aliases.
 
-    Missing labels are found explicitly (NaN, empty, 'nan', 'None') rather
-    than through ``astype(str)``: pandas 2 turns NaN into the text 'nan' but
+    Returns the labels and how many rows each label rule rewrote, so the
+    report can state exactly how many "- Attempted" flows became Benign.
+
+    Missing labels are detected on a nullable string dtype rather than
+    through ``astype(str)``: pandas 2 turns NaN into the text 'nan' while
     pandas 3 keeps it missing, and a missing label must never reach training.
     """
-    text = y.astype("object").where(y.notna(), None)
-    text = pd.Series(
-        [None if v is None else str(v).strip() for v in text], index=y.index, dtype="object"
-    )
+    text = y.astype("string").str.strip()
     missing = text.isna() | text.isin(["", "nan", "NaN", "None"])
     if missing.any():
         if spec.label_fillna is None:
@@ -198,14 +257,31 @@ def clean_labels(y: pd.Series, spec: DatasetSpec) -> pd.Series:
                 f"{spec.name}: {int(missing.sum()):,} rows have an empty label. Set "
                 "label_fillna in the spec (e.g. 'Normal') if empty means normal traffic."
             )
-        text[missing] = str(spec.label_fillna)
-    # CIC-IDS2017 ships "Web Attack � XSS" (a broken dash); other exports
+        text = text.mask(missing, str(spec.label_fillna))
+    # CIC-IDS2017 ships "Web Attack \ufffd XSS" (a broken dash); other exports
     # use en/em dashes. All become a plain '-' so one spelling reaches training.
-    text = text.str.replace(r"[–—�]", "-", regex=True)
+    text = text.str.replace("[\u2013\u2014\ufffd]", "-", regex=True)
+
+    # Rules work on the distinct labels (a few dozen), not on every row.
+    rule_counts: dict[str, int] = {}
+    if spec.label_rules:
+        counts = text.value_counts()
+        mapping: dict[str, str] = {}
+        for label in counts.index:
+            for pattern, target in spec.label_rules:
+                if pattern.fullmatch(str(label)):
+                    mapping[str(label)] = target
+                    rule_counts[f"{label} -> {target}"] = int(counts[label])
+                    break
+        if mapping:
+            text = text.replace(mapping)
+            for change, n in rule_counts.items():
+                logger.info("label rule: %-50s %12s rows", change, f"{n:,}")
+
     if spec.label_aliases:
         mapped = text.str.lower().map(spec.label_aliases)
         text = mapped.where(mapped.notna(), text)
-    return text.astype(str)
+    return text.astype(str), rule_counts
 
 
 def load_dataset(spec: DatasetSpec) -> tuple[pd.DataFrame, dict[str, Any]]:
@@ -217,11 +293,20 @@ def load_dataset(spec: DatasetSpec) -> tuple[pd.DataFrame, dict[str, Any]]:
     """
     files = resolve_files(spec)
     keep_text = {spec.label_col, *spec.categorical_cols}
+    if spec.label_col in spec.drop_cols:
+        raise DgxError(f"{spec.name}: the label column is listed in drop_cols")
+    overlap = sorted(set(spec.categorical_cols) & set(spec.drop_cols))
+    if overlap:
+        raise DgxError(f"{spec.name}: {overlap} listed in both categorical_cols and drop_cols")
+    skip = set(spec.drop_cols)
+    seen_drop: set[str] = set()
     frames: list[pd.DataFrame] = []
     rows_per_file: dict[str, int] = {}
 
     for path in files:
-        df = _read_one(path, spec)
+        header = peek_columns(spec, path)
+        seen_drop |= skip & set(header)
+        df = _read_one(path, spec, skip=skip)
         if spec.label_col not in df.columns:
             raise DgxError(
                 f"{path.name}: label column {spec.label_col!r} not found. "
@@ -232,7 +317,7 @@ def load_dataset(spec: DatasetSpec) -> tuple[pd.DataFrame, dict[str, Any]]:
         embedded = df[spec.label_col].astype(str).str.strip() == spec.label_col
         if embedded.any():
             df = df.loc[~embedded]
-        rows_per_file[path.name] = len(df)
+        rows_per_file[str(path.relative_to(spec.data_dir))] = len(df)
         frames.append(_shrink(df, keep_text))
         logger.info("  read %-40s %12s rows", path.name, f"{len(df):,}")
 
@@ -254,18 +339,15 @@ def load_dataset(spec: DatasetSpec) -> tuple[pd.DataFrame, dict[str, Any]]:
         "columns_not_in_every_file": dropped_schema,
     }
 
-    missing_drop = [c for c in spec.drop_cols if c not in data.columns]
+    missing_drop = [c for c in spec.drop_cols if c not in seen_drop]
     if missing_drop:
-        logger.warning("drop_cols not present (ignored): %s", missing_drop)
+        logger.warning("drop_cols not present in any file (ignored): %s", missing_drop)
     missing_cat = [c for c in spec.categorical_cols if c not in data.columns]
     if missing_cat:
         raise DgxError(f"{spec.name}: categorical_cols not in the data: {missing_cat}")
-    if spec.label_col in spec.drop_cols:
-        raise DgxError(f"{spec.name}: the label column is listed in drop_cols")
-    data = data.drop(columns=[c for c in spec.drop_cols if c in data.columns])
-    report["dropped_columns"] = [c for c in spec.drop_cols if c not in missing_drop]
+    report["dropped_columns"] = sorted(seen_drop)
 
-    data[spec.label_col] = clean_labels(data[spec.label_col], spec)
+    data[spec.label_col], report["label_rule_changes"] = clean_labels(data[spec.label_col], spec)
 
     if spec.drop_labels:
         mask = data[spec.label_col].isin(spec.drop_labels)

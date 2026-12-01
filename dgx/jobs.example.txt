@@ -1,11 +1,33 @@
-# Copy to dgx/jobs.txt and edit the paths. One job per line; '#' starts a comment.
-# bash dgx/run_all.sh dgx/jobs.txt  -> runs one job per GPU in parallel.
+# Copy to dgx/jobs.txt, edit the paths, delete what you do not want to run.
+# One job per line; '#' starts a comment. Each job gets one GPU.
+#   export IDS_DATA=/data/ids            (where dgx.extract_datasets put the data)
+#   bash dgx/run_all.sh dgx/jobs.txt
 
-# IDS2018, every row, both split protocols (each on its own GPU)
-dgx.train_ids2018_full --raw-dir /data/CSE-CIC-IDS2018 --split stratified --accelerator gpu --resume
-dgx.train_ids2018_full --raw-dir /data/CSE-CIC-IDS2018 --split temporal --min-test-per-class 1 --accelerator gpu --resume
+# --- CSE-CIC-IDS2018 original, every row (reads csv_original directly) -------
+dgx.train_ids2018_full --raw-dir /data/Dataset/02_CSE-CIC-IDS2018/csv_original --split stratified --accelerator gpu --resume
+dgx.train_ids2018_full --raw-dir /data/Dataset/02_CSE-CIC-IDS2018/csv_original --split temporal --min-test-per-class 1 --accelerator gpu --resume
 
-# New datasets
-dgx.train_dataset --spec dgx/datasets/unsw_nb15.yaml --data-dir /data/UNSW-NB15 --accelerator gpu --resume
-dgx.train_dataset --spec dgx/datasets/unsw_nb15_full.yaml --data-dir /data/UNSW-NB15-raw --accelerator gpu --resume
-dgx.train_dataset --spec dgx/datasets/cicids2017_full.yaml --data-dir /data/CIC-IDS2017 --accelerator gpu --resume
+# --- CIC-IDS2017 original, every row -----------------------------------------
+dgx.train_dataset --spec dgx/datasets/cicids2017_full.yaml --accelerator gpu --resume
+
+# --- CNS2022 improved versions ("- Attempted" -> BENIGN) ---------------------
+dgx.train_dataset --spec dgx/datasets/cicids2017_improved.yaml --accelerator gpu --resume
+dgx.train_dataset --spec dgx/datasets/cicids2018_improved.yaml --accelerator gpu --resume --models xgboost lightgbm catboost random_forest logistic_regression
+
+# --- CIC-DDoS2019 (very large: start without mlp / stacking) -----------------
+dgx.train_dataset --spec dgx/datasets/cicddos2019_0112.yaml --accelerator gpu --resume --models xgboost lightgbm catboost random_forest logistic_regression
+dgx.train_dataset --spec dgx/datasets/cicddos2019_0311.yaml --accelerator gpu --resume --models xgboost lightgbm catboost random_forest logistic_regression
+
+# --- CICIoT2023 ---------------------------------------------------------------
+dgx.train_dataset --spec dgx/datasets/ciciot2023.yaml --accelerator gpu --resume --models xgboost lightgbm catboost random_forest logistic_regression
+
+# --- UQ NetFlow v3 (same 53 features across all four) -------------------------
+dgx.train_dataset --spec dgx/datasets/nf_unsw_nb15_v3.yaml --accelerator gpu --resume
+dgx.train_dataset --spec dgx/datasets/nf_ton_iot_v3.yaml --accelerator gpu --resume
+dgx.train_dataset --spec dgx/datasets/nf_bot_iot_v3.yaml --accelerator gpu --resume
+dgx.train_dataset --spec dgx/datasets/nf_cicids2018_v3.yaml --accelerator gpu --resume
+
+# --- UNSW-NB15 and TON_IoT (own feature sets) ---------------------------------
+dgx.train_dataset --spec dgx/datasets/unsw_nb15.yaml --accelerator gpu --resume
+dgx.train_dataset --spec dgx/datasets/unsw_nb15_full.yaml --accelerator gpu --resume
+dgx.train_dataset --spec dgx/datasets/ton_iot_network.yaml --accelerator gpu --resume

@@ -1,0 +1,25 @@
+# UQ NetFlow v3: NF-UNSW-NB15-v3.csv
+# Drive: Dataset/05_UQ_NetFlow_v3/NF-UNSW-NB15-v3.zip  ->  ${IDS_DATA}/nf_v3/unsw_nb15
+# (inside the zip: <hash>_NFV3DATA-A11964_A11964/data/NF-UNSW-NB15-v3.csv)
+# Header checked 2026-12-01: FLOW_START_MILLISECONDS, FLOW_END_MILLISECONDS,
+# IPV4_SRC_ADDR, L4_SRC_PORT, IPV4_DST_ADDR, L4_DST_PORT, PROTOCOL, L7_PROTO,
+# IN_BYTES, ... , DST_TO_SRC_IAT_STDDEV, Label, Attack
+# The four NF-v3 datasets share these 53 features, so they are the ones that
+# can be compared across datasets.
+name: nf_unsw_nb15_v3
+data_dir: ${IDS_DATA}/nf_v3/unsw_nb15
+files:
+  - "**/NF-UNSW-NB15-v3.csv"
+# 'Attack' holds the class name; 'Label' is the binary 0/1 flag.
+label_col: Attack
+label_aliases: {}
+drop_labels: []
+# Label: the target in another form. IPs / ports / flow start-end times:
+# identifiers and capture time. DNS_QUERY_ID: a random transaction id.
+drop_cols: [Label, IPV4_SRC_ADDR, IPV4_DST_ADDR, L4_SRC_PORT, L4_DST_PORT,
+  FLOW_START_MILLISECONDS, FLOW_END_MILLISECONDS, DNS_QUERY_ID]
+categorical_cols: []
+min_class_rows: 10
+drop_duplicates: false
+notes: >
+  Licence: research use, no commercial use (see SOURCE.md on the Drive).

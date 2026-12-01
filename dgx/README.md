@@ -5,6 +5,7 @@
 
 | ไฟล์ | ใช้ทำอะไร |
 |---|---|
+| `extract_datasets.py` | แตก zip จากโฟลเดอร์ Dataset ใน Drive ให้อยู่ในโครงสร้างที่ YAML ใช้ |
 | `preflight.py` | ตรวจเครื่องก่อนรัน เช่น Python, ไลบรารี, GPU, RAM, ดิสก์ และไฟล์ข้อมูล |
 | `train_ids2018_full.py` | เทรน IDS2018 ด้วยข้อมูลทุกแถว (16,232,943 แถว) แทนการสุ่ม 300k/500k |
 | `train_dataset.py` | เทรน dataset ใหม่ที่อธิบายไว้ในไฟล์ YAML |
@@ -28,46 +29,76 @@ pip install -r dgx/requirements-dgx.txt
 
 ไลบรารี xgboost และ catboost บน Linux มี CUDA มาในตัวแล้ว ขอแค่เครื่องลง NVIDIA driver ไว้ก็พอ
 
-## 2. ย้ายข้อมูลขึ้นเครื่อง
+## 2. ย้ายข้อมูลขึ้นเครื่อง แล้วแตก zip
 
-| Dataset | ไฟล์ที่ต้องมี | ขนาด |
-|---|---|---|
-| CSE-CIC-IDS2018 | CSV รายวัน 10 ไฟล์ (02-14 ถึง 03-02) | ~6.4 GB |
-| UNSW-NB15 (ชุดแบ่งให้แล้ว) | `UNSW_NB15_training-set.csv`, `UNSW_NB15_testing-set.csv` | ~0.1 GB |
-| UNSW-NB15 (ไฟล์ดิบเต็ม) | `UNSW-NB15_1.csv` ... `_4.csv` | ~0.6 GB |
-| CIC-IDS2017 | MachineLearningCVE ครบ 8 ไฟล์ | ~0.8 GB |
+**2.1 คัดลอกโฟลเดอร์ `Dataset` จาก Google Drive ไปไว้บน DGX** เช่นที่ `/data/Dataset`
+(ข้างในต้องมีโฟลเดอร์ `01_CICIDS2017`, `02_CSE-CIC-IDS2018`, ... `07_ToN_IoT`)
+ไม่ต้องคัดลอก `_drive_export_parts` กับ `_trash_check`
 
 ```bash
-rsync -avP /path/on/laptop/CSE-CIC-IDS2018/ user@dgx:/data/CSE-CIC-IDS2018/
+# ตัวอย่าง: ส่งจากเครื่องที่ซิงก์ Drive อยู่
+rsync -avP --exclude '_drive_export_parts' --exclude '_trash_check' \
+    "/path/to/Dataset/" user@dgx:/data/Dataset/
 ```
+
+**2.2 แตก zip ให้อยู่ในโครงสร้างที่ YAML ใช้**
+
+```bash
+python -m dgx.extract_datasets --list                                   # ดูว่ามีอะไรบ้าง
+python -m dgx.extract_datasets --src /data/Dataset --dest /data/ids --dry-run   # ดูขนาด + พื้นที่ดิสก์
+python -m dgx.extract_datasets --src /data/Dataset --dest /data/ids --verify    # แตกจริง
+export IDS_DATA=/data/ids        # ใส่ใน ~/.bashrc ด้วย YAML ทุกไฟล์อ่านค่านี้
+```
+
+- **ดิสก์:** ถ้าพื้นที่ไม่พอจะหยุดก่อนเริ่มแตก ทุกชุดรวมกันใช้ประมาณ 95 GB
+- **รันซ้ำได้:** ชุดที่แตกเสร็จแล้วจะถูกข้าม ชุดที่ค้างกลางทางจะแตกใหม่ตั้งแต่ต้น
+- **แตกบางชุดได้:** ใช้ `--only nf_unsw_nb15_v3 ton_iot`
+- **ตรวจไฟล์เสีย:** ตรวจ CRC ของทุกไฟล์ใน zip ระหว่างแตกอยู่แล้ว ส่วน `--verify` ตรวจ SHA-1 ของชุด NF-v3 เพิ่มให้ด้วย
+- **IDS2018 ต้นฉบับไม่ต้องแตก:** `train_ids2018_full` อ่านจาก `/data/Dataset/02_CSE-CIC-IDS2018/csv_original` ได้ตรง ๆ
+
+### Dataset ที่รองรับ
+
+| YAML | Dataset | label | หมายเหตุ |
+|---|---|---|---|
+| *(ใช้ `train_ids2018_full`)* | CSE-CIC-IDS2018 ต้นฉบับ | `Label` | ทุกแถว 16.2 ล้าน |
+| `cicids2017_full` | CIC-IDS2017 ต้นฉบับ | `Label` | ทุกแถว 2.83 ล้าน |
+| `cicids2017_improved` | CIC-IDS2017 CNS2022 | `Label` | `... - Attempted` แปลงเป็น BENIGN |
+| `cicids2018_improved` | CSE-CIC-IDS2018 CNS2022 | `Label` | ใหญ่สุด (~36 GB) แปลง Attempted เหมือนกัน |
+| `cicddos2019_0112` / `_0311` | CIC-DDoS2019 แยกวัน | `Label` | ~22 GB / ~8.7 GB |
+| `ciciot2023` | CICIoT2023 (MERGED) | `Label` | 39 feature ของตัวเอง |
+| `nf_*_v3` (4 ไฟล์) | UQ NetFlow v3 | `Attack` | 53 feature ชุดเดียวกัน ใช้เทียบข้าม dataset ได้ |
+| `unsw_nb15` / `unsw_nb15_full` | UNSW-NB15 | `attack_cat` | ชุดแบ่งแล้ว / ไฟล์ดิบ 2.54 ล้านแถว |
+| `ton_iot_network` | TON_IoT network | `type` | feature ของ Zeek มีคอลัมน์ข้อความหลายตัว |
+
+หัวคอลัมน์ในทุก YAML คัดมาจากไฟล์จริงใน zip (ตรวจเมื่อ 2026-12-01) ส่วนคอลัมน์ที่ตัดออกจะไม่ถูกโหลดเข้า RAM ตั้งแต่ตอนอ่านไฟล์
 
 ## 3. ตรวจเครื่องก่อนรัน (ห้ามข้าม)
 
 ```bash
 python -m dgx.preflight \
-    --ids2018-dir /data/CSE-CIC-IDS2018 \
-    --dataset dgx/datasets/unsw_nb15.yaml
+    --ids2018-dir /data/Dataset/02_CSE-CIC-IDS2018/csv_original \
+    --dataset dgx/datasets/nf_unsw_nb15_v3.yaml \
+    --dataset dgx/datasets/cicids2017_improved.yaml
 ```
 
 ถ้าบรรทัดสุดท้ายขึ้น `READY` ก็เริ่มรันได้ ถ้ามีบรรทัด `[FAIL]` ให้แก้ตามคำแนะนำที่อยู่ใต้บรรทัดนั้นก่อน
 
-ถ้าบรรทัด `spec:...` ขึ้น FAIL ว่าหา `data_dir` ไม่เจอ ก็ไม่ต้องแก้ YAML
-ให้ใส่ path จริงตอนรันด้วย `--data-dir` แทน
+ถ้าบรรทัด `spec:...` ขึ้น FAIL ว่าหา `data_dir` ไม่เจอ ให้เช็กว่ารัน `export IDS_DATA=...` แล้ว
+และแตก zip ของชุดนั้นแล้ว (ข้อ 2.2) ถ้าข้อมูลอยู่ที่อื่น ใส่ `--data-dir` ตอนรันได้
 
 ## 4. ลองรันชุดเล็กก่อน
 
 ```bash
 # ไม่เทรน ดูแค่ว่าอ่านข้อมูล แบ่ง 70/30 และ preprocess ผ่านไหม
-python -m dgx.train_dataset --spec dgx/datasets/unsw_nb15.yaml \
-    --data-dir /data/UNSW-NB15 --dry-run
+python -m dgx.train_dataset --spec dgx/datasets/nf_unsw_nb15_v3.yaml --dry-run
 
 # ดูว่า IDS2018 แบบเต็มจะได้กี่แถว และจะรันคำสั่งอะไร
-python -m dgx.train_ids2018_full --raw-dir /data/CSE-CIC-IDS2018 --plan-only
+python -m dgx.train_ids2018_full \
+    --raw-dir /data/Dataset/02_CSE-CIC-IDS2018/csv_original --plan-only
 
 # เทรนจริงแบบเร็ว: 100k แถว 2 โมเดล บน GPU
-python -m dgx.train_dataset --spec dgx/datasets/unsw_nb15.yaml \
-    --data-dir /data/UNSW-NB15 --max-rows 100000 \
-    --models xgboost catboost --accelerator gpu
+python -m dgx.train_dataset --spec dgx/datasets/nf_unsw_nb15_v3.yaml \
+    --max-rows 100000 --models xgboost catboost --accelerator gpu
 ```
 
 ## 5. รันจริงหลายงานพร้อมกัน
@@ -109,6 +140,7 @@ models/dgx/<ชื่อรัน>/       โมเดลที่บันท�
 
 1. คัดลอก `datasets/template.yaml` แล้วเปลี่ยนชื่อ
 2. ใส่ข้อมูลในไฟล์: `files`, `label_col`, `drop_cols` (คอลัมน์ IP, port, timestamp และ label แบบ 0/1 ที่ซ้ำกับคำตอบ) และ `categorical_cols` (คอลัมน์ข้อความที่จะเก็บไว้)
+   ถ้าต้องแปลง label ตามรูปแบบ ใช้ `label_rules` (regex) ทุกแถวที่ถูกแปลงจะถูกนับและบันทึกไว้ใน `metadata.json`
 3. ตรวจด้วย `python -m dgx.preflight --cpu-only --dataset <yaml>`
 4. รันด้วย `--dry-run` ก่อน แล้วดู log ว่าตัดคอลัมน์ไหนไปบ้าง และเหลือกี่คลาส
 

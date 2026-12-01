@@ -1,0 +1,20 @@
+# CIC-DDoS2019, day 2 (11 Mar, the paper's test day): 7 CSVs, ~8.7 GB.
+# Drive: Dataset/03_CIC-DDoS2019/CIC-DDoS2019_CSV-03-11.zip
+#        -> ${IDS_DATA}/cicddos2019/03-11/*.csv
+# The zip also holds ".~lock.UDPLag.csv#", a LibreOffice lock file; the
+# loader ignores it (and *.csv does not match it anyway).
+# Header checked 2026-12-01 (Portmap.csv): identical to day 1.
+name: cicddos2019_0311
+data_dir: ${IDS_DATA}/cicddos2019
+files:
+  - "**/03-11/*.csv"
+label_col: Label
+label_aliases: {}
+drop_labels: []
+drop_cols: ["Unnamed: 0", "Flow ID", "Source IP", "Source Port", "Destination IP",
+  "Destination Port", Timestamp, SimillarHTTP]
+categorical_cols: []
+min_class_rows: 10
+drop_duplicates: false
+notes: >
+  See cicddos2019_0112.yaml.

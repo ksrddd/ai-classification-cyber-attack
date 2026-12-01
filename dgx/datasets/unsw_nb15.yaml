@@ -1,12 +1,14 @@
-# UNSW-NB15, official partition files (175,341 + 82,332 rows).
-# Both files are merged and re-split 70/30 stratified, the project's protocol.
-# Download: https://research.unsw.edu.au/projects/unsw-nb15-dataset
-#   -> "Training and Testing Sets" folder.
+# UNSW-NB15, official partition files (175,341 + 82,332 rows), merged and
+# re-split 70/30 stratified, the project's protocol.
+# Drive: Dataset/06_UNSW-NB15/UNSW-NB15_CSV-Files_and_ReadMe.zip
+#        -> ${IDS_DATA}/unsw_nb15/CSV Files/Training and Testing Sets/
+# Header checked 2026-12-01: id, dur, proto, service, state, ..., attack_cat,
+# label  (the file starts with a byte-order mark; the loader removes it).
 name: unsw_nb15
-data_dir: data/unsw_nb15
+data_dir: ${IDS_DATA}/unsw_nb15
 files:
-  - "UNSW_NB15_training-set.csv"
-  - "UNSW_NB15_testing-set.csv"
+  - "**/UNSW_NB15_training-set.csv"
+  - "**/UNSW_NB15_testing-set.csv"
 label_col: attack_cat
 label_fillna: Normal
 label_aliases:
@@ -18,5 +20,4 @@ categorical_cols: [proto, service, state]
 min_class_rows: 10
 drop_duplicates: false
 notes: >
-  10 classes: Normal + 9 attack categories. The binary 'label' column is
-  dropped because it is the target in another form.
+  10 classes: Normal + 9 attack categories.

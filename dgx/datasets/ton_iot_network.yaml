@@ -1,0 +1,30 @@
+# TON_IoT, network train/test set (train_test_network.csv, ~30 MB).
+# Drive: Dataset/07_ToN_IoT/ToN_IoT_Train_Test_datasets_and_ReadMe.zip
+#        -> ${IDS_DATA}/ton_iot/Train_Test_datasets/Train_Test_Network_dataset/
+# Header checked 2026-12-01: src_ip, src_port, dst_ip, dst_port, proto, service,
+# duration, src_bytes, dst_bytes, conn_state, ..., weird_notice, label, type
+# (starts with a byte-order mark; the loader removes it). '-' marks "not used".
+# Example labels seen in 'type': backdoor.
+name: ton_iot_network
+data_dir: ${IDS_DATA}/ton_iot
+files:
+  - "**/train_test_network.csv"
+# 'type' is the class (normal, backdoor, ddos, ...); 'label' is binary 0/1.
+label_col: type
+label_aliases: {}
+drop_labels: []
+# label: the target in another form. IPs / ports: identifiers.
+# dns_query, ssl_subject, ssl_issuer, http_uri, http_user_agent: free text
+# with thousands of values that name hosts in the lab.
+drop_cols: [label, src_ip, src_port, dst_ip, dst_port, dns_query, ssl_subject,
+  ssl_issuer, http_uri, http_user_agent]
+# Short text fields with few values: kept, encoded on the training split.
+categorical_cols: [proto, service, conn_state, dns_AA, dns_RD, dns_RA,
+  dns_rejected, ssl_version, ssl_cipher, ssl_resumed, ssl_established,
+  http_trans_depth, http_method, http_version, http_orig_mime_types,
+  http_resp_mime_types, weird_name, weird_addl, weird_notice]
+min_class_rows: 10
+drop_duplicates: false
+notes: >
+  Own feature set (Zeek). For a NetFlow version comparable with the other
+  NF-v3 datasets use nf_ton_iot_v3.yaml.

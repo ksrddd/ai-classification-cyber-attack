@@ -1,0 +1,25 @@
+# CIC-DDoS2019, day 1 (12 Jan, the paper's training day): 11 CSVs, ~22 GB.
+# Drive: Dataset/03_CIC-DDoS2019/CIC-DDoS2019_CSV-01-12.zip
+#        -> ${IDS_DATA}/cicddos2019/01-12/*.csv
+# Header checked 2026-12-01 (UDPLag.csv): "Unnamed: 0, Flow ID, Source IP,
+# Source Port, Destination IP, Destination Port, Protocol, Timestamp, ...,
+# SimillarHTTP, Inbound, Label" (leading spaces stripped by the loader).
+# Example labels seen: BENIGN, UDP-lag.
+name: cicddos2019_0112
+data_dir: ${IDS_DATA}/cicddos2019
+files:
+  - "**/01-12/*.csv"
+label_col: Label
+label_aliases: {}
+drop_labels: []
+# Unnamed: 0 is a row index. SimillarHTTP is free text.
+drop_cols: ["Unnamed: 0", "Flow ID", "Source IP", "Source Port", "Destination IP",
+  "Destination Port", Timestamp, SimillarHTTP]
+categorical_cols: []
+min_class_rows: 10
+drop_duplicates: false
+notes: >
+  The two capture days are separate specs on purpose: their attack sets
+  differ and the label spelling across days has not been checked. 'Inbound'
+  is kept as a feature; check its importance before trusting the scores.
+  TFTP.csv alone is 9.3 GB.

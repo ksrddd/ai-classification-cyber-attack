@@ -176,3 +176,161 @@ def test_passthrough_parsing():
     assert _passthrough_values(argv, "--models") == ["xgboost", "lightgbm"]
     assert _passthrough_values(argv, "--tune") == []
     assert _passthrough_values(argv, "--seed") is None
+
+
+# ----------------------------------------------------------------------
+# Label rules, BOM headers, ${IDS_DATA}, columns skipped at read time
+# ----------------------------------------------------------------------
+def test_attempted_rule_maps_to_benign_and_is_counted(tmp_path):
+    data_dir = tmp_path / "d"
+    data_dir.mkdir()
+    rows = (["BENIGN"] * 30 + ["DoS Hulk"] * 20 + ["DoS Hulk - Attempted"] * 7
+            + ["Web Attack – XSS - Attempted"] * 4 + ["Infiltration"] * 12)
+    pd.DataFrame({"x": np.arange(len(rows)), "Attempted Category": -1,
+                  "Label": rows}).to_csv(data_dir / "day.csv", index=False)
+    spec = _write_spec(
+        tmp_path / "s.yaml", data_dir, files=["*.csv"], label_col="Label",
+        label_fillna=None, drop_cols=["Attempted Category"], categorical_cols=[],
+        label_rules=[{"match": r".*-\s*attempted\s*", "to": "BENIGN"}],
+    )
+    data, report = load_dataset(load_spec(spec))
+    assert data["Label"].value_counts().to_dict() == {
+        "BENIGN": 41, "DoS Hulk": 20, "Infiltration": 12}
+    assert sum(report["label_rule_changes"].values()) == 11
+    assert "Attempted Category" not in data.columns
+
+
+@pytest.mark.parametrize("rule, message", [
+    ({"match": "x"}, "exactly the keys"),
+    ({"match": "(", "to": "B"}, "not a valid regex"),
+])
+def test_bad_label_rules_are_refused(tmp_path, rule, message):
+    data_dir = tmp_path / "data"
+    _write_dataset(data_dir, n=200)
+    spec = _write_spec(tmp_path / "s.yaml", data_dir, label_rules=[rule])
+    with pytest.raises(DgxError, match=message):
+        load_spec(spec)
+
+
+def test_bom_header_does_not_hide_a_dropped_column(tmp_path):
+    data_dir = tmp_path / "d"
+    data_dir.mkdir()
+    frame = pd.DataFrame({"id": range(40), "v": np.arange(40.0),
+                          "cls": ["a"] * 20 + ["b"] * 20})
+    (data_dir / "f.csv").write_bytes(b"\xef\xbb\xbf" + frame.to_csv(index=False).encode())
+    spec = _write_spec(tmp_path / "s.yaml", data_dir, files=["f.csv"], label_col="cls",
+                       label_fillna=None, drop_cols=["id"], categorical_cols=[])
+    data, report = load_dataset(load_spec(spec))
+    assert list(data.columns) == ["v", "cls"]
+    assert report["dropped_columns"] == ["id"]
+
+
+def test_ids_data_variable_and_recursive_glob(tmp_path, monkeypatch):
+    nested = tmp_path / "root" / "nf" / "hash123" / "data"
+    nested.mkdir(parents=True)
+    pd.DataFrame({"v": range(30), "Attack": ["Benign"] * 15 + ["DoS"] * 15}).to_csv(
+        nested / "NF-X-v3.csv", index=False)
+    monkeypatch.setenv("IDS_DATA", str(tmp_path / "root"))
+    spec = _write_spec(tmp_path / "s.yaml", "${IDS_DATA}/nf", files=["**/NF-X-v3.csv"],
+                       label_col="Attack", label_fillna=None, drop_cols=[],
+                       categorical_cols=[])
+    data, _ = load_dataset(load_spec(spec))
+    assert len(data) == 30
+
+
+def test_unset_variable_in_data_dir_is_reported(tmp_path, monkeypatch):
+    monkeypatch.delenv("NOT_SET_ANYWHERE", raising=False)
+    spec = _write_spec(tmp_path / "s.yaml", "${NOT_SET_ANYWHERE}/x")
+    with pytest.raises(DgxError, match="NOT_SET_ANYWHERE"):
+        load_spec(spec)
+
+
+def test_label_in_drop_cols_is_refused(tmp_path):
+    data_dir = tmp_path / "data"
+    _write_dataset(data_dir, n=200)
+    spec = _write_spec(tmp_path / "s.yaml", data_dir, drop_cols=["attack_cat"])
+    with pytest.raises(DgxError, match="label column"):
+        load_dataset(load_spec(spec))
+
+
+def test_every_shipped_spec_parses(monkeypatch, tmp_path):
+    monkeypatch.setenv("IDS_DATA", str(tmp_path))
+    specs = sorted(Path("dgx/datasets").glob("*.yaml"))
+    assert len(specs) >= 13
+    for path in specs:
+        spec = load_spec(path)
+        assert spec.label_col not in spec.drop_cols, path.name
+        assert not set(spec.categorical_cols) & set(spec.drop_cols), path.name
+
+
+# ----------------------------------------------------------------------
+# Zip extraction
+# ----------------------------------------------------------------------
+def _make_zip(path: Path, members: dict[str, bytes]) -> None:
+    import zipfile
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(path, "w") as zf:
+        for name, data in members.items():
+            zf.writestr(name, data)
+
+
+def test_extract_flattens_skips_junk_and_is_idempotent(tmp_path, monkeypatch):
+    from dgx import extract_datasets as ex
+
+    src, dest = tmp_path / "Dataset", tmp_path / "out"
+    _make_zip(src / "03_CIC-DDoS2019" / "CIC-DDoS2019_CSV-03-11.zip", {
+        "03-11/Portmap.csv": b"a,Label\n1,BENIGN\n",
+        "03-11/.~lock.UDPLag.csv#": b"lock",
+    })
+    args = ["--src", str(src), "--dest", str(dest), "--only", "cicddos2019_0311"]
+    assert ex.main(args) == 0
+    out = dest / "cicddos2019" / "03-11"
+    assert (out / "Portmap.csv").is_file()
+    assert not (out / ".~lock.UDPLag.csv#").exists()
+    assert (out / ex.MARKER).is_file()
+    assert not list(dest.rglob(".partial_*"))
+
+    # Second run: already done, nothing is touched.
+    stamp = (out / "Portmap.csv").stat().st_mtime_ns
+    assert ex.main(args) == 0
+    assert (out / "Portmap.csv").stat().st_mtime_ns == stamp
+
+
+def test_extract_refuses_path_traversal(tmp_path):
+    from dgx import extract_datasets as ex
+
+    src, dest = tmp_path / "Dataset", tmp_path / "out"
+    _make_zip(src / "07_ToN_IoT" / "ToN_IoT_Train_Test_datasets_and_ReadMe.zip",
+              {"../../evil.csv": b"x"})
+    assert ex.main(["--src", str(src), "--dest", str(dest), "--only", "ton_iot"]) == 1
+    assert not (tmp_path / "evil.csv").exists()
+    assert not (dest / "ton_iot").exists()
+
+
+def test_extract_missing_source_with_only_is_a_setup_error(tmp_path):
+    from dgx import extract_datasets as ex
+
+    (tmp_path / "Dataset").mkdir()
+    assert ex.main(["--src", str(tmp_path / "Dataset"), "--dest", str(tmp_path / "o"),
+                    "--only", "ciciot2023"]) == 2
+
+
+def test_extract_verifies_bagit_sha1(tmp_path):
+    import hashlib
+
+    from dgx import extract_datasets as ex
+
+    payload = b"FLOW,Label,Attack\n1,0,Benign\n"
+    good = hashlib.sha1(payload).hexdigest()
+    src, dest = tmp_path / "Dataset", tmp_path / "out"
+    zip_path = src / "05_UQ_NetFlow_v3" / "NF-BoT-IoT-v3.zip"
+    _make_zip(zip_path, {"bag/data/NF-BoT-IoT-v3.csv": payload,
+                         "bag/manifest-sha1.txt": f"{good}  data/NF-BoT-IoT-v3.csv\n".encode()})
+    args = ["--src", str(src), "--dest", str(dest), "--only", "nf_bot_iot_v3", "--verify"]
+    assert ex.main(args) == 0
+
+    zip_path.unlink()
+    _make_zip(zip_path, {"bag/data/NF-BoT-IoT-v3.csv": payload + b"tampered",
+                         "bag/manifest-sha1.txt": f"{good}  data/NF-BoT-IoT-v3.csv\n".encode()})
+    assert ex.main(args + ["--force"]) == 1

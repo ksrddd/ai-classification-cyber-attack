@@ -1,0 +1,22 @@
+# CICIoT2023, merged version: Merged01.csv ... Merged63.csv (~9.3 GB).
+# Drive: Dataset/04_CICIoT2023/CICIoT2023_MERGED_CSV.zip
+#        -> ${IDS_DATA}/ciciot2023/MERGED_CSV/
+# Header checked 2026-12-01: Header_Length, Protocol Type, Time_To_Live, Rate,
+# ..., IAT, Number, Variance, Label  (39 features + Label, all numeric).
+# Example labels seen: DDOS-PSHACK_FLOOD, MIRAI-GREIP_FLOOD.
+# Not used: CICIoT2023_CSV.zip (the same data split per class folder).
+name: ciciot2023
+data_dir: ${IDS_DATA}/ciciot2023
+files:
+  - "**/Merged*.csv"
+label_col: Label
+label_aliases: {}
+drop_labels: []
+# No IPs, ports or timestamps in this export.
+drop_cols: []
+categorical_cols: []
+min_class_rows: 10
+drop_duplicates: false
+notes: >
+  Own feature set (not CICFlowMeter), so it cannot be mixed with the CIC
+  datasets for cross-dataset tests.

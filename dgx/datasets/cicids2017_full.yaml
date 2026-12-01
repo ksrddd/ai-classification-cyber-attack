@@ -1,21 +1,20 @@
-# CIC-IDS2017, all 8 MachineLearningCVE CSVs (about 2.83M rows), every row.
-# The project's own CICIDS2017 pipeline (src/) is not touched by this; this
-# spec only exists so the full 2017 corpus can run on the DGX the same way
-# as any other dataset.
+# CIC-IDS2017, MachineLearningCVE, all 8 CSVs (2,830,743 rows), every row.
+# Drive: Dataset/01_CICIDS2017/csv_original  ->  ${IDS_DATA}/cicids2017
+# Header checked 2026-12-01: " Destination Port, Flow Duration, ..., Label"
+# (leading spaces; the loader strips them).
 name: cicids2017_full
-data_dir: data/raw
+data_dir: ${IDS_DATA}/cicids2017
 files:
-  - "*.pcap_ISCX.csv"
+  - "**/*.pcap_ISCX.csv"
 label_col: Label
-# The web-attack labels contain a broken dash ("Web Attack � XSS");
-# the loader turns it into '-', giving "Web Attack - XSS".
+# Web-attack labels carry a broken dash ("Web Attack � XSS"); the loader
+# turns it into '-', giving "Web Attack - XSS".
 label_aliases: {}
 drop_labels: []
-# Destination Port is dropped for the same reason IDS2018 drops Dst Port.
+# Same reason IDS2018 drops Dst Port: it encodes the lab setup.
 drop_cols: ["Destination Port"]
 categorical_cols: []
 min_class_rows: 10
 drop_duplicates: false
 notes: >
-  Column names have leading spaces in the raw files; they are stripped.
-  Heartbleed (11 rows) and Infiltration (36) survive min_class_rows: 10.
+  Smallest classes: Heartbleed 11, Infiltration 36, Web Attack - Sql Injection 21.

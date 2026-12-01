@@ -1,10 +1,11 @@
-# UNSW-NB15, the four raw CSVs (about 2.54M rows). They have NO header row.
-# Download: https://research.unsw.edu.au/projects/unsw-nb15-dataset
-#   -> "CSV Files": UNSW-NB15_1.csv ... UNSW-NB15_4.csv
+# UNSW-NB15, the four raw CSVs (2,540,044 rows). They have NO header row.
+# Drive: Dataset/06_UNSW-NB15/UNSW-NB15_CSV-Files_and_ReadMe.zip
+#        -> ${IDS_DATA}/unsw_nb15/CSV Files/UNSW-NB15_1.csv ... _4.csv
+# Column names: NUSW-NB15_features.csv in the same zip (checked 2026-12-01).
 name: unsw_nb15_full
-data_dir: data/unsw_nb15_full
+data_dir: ${IDS_DATA}/unsw_nb15
 files:
-  - "UNSW-NB15_[1-4].csv"
+  - "**/UNSW-NB15_[1-4].csv"
 label_col: attack_cat
 # Normal traffic has an empty attack_cat in the raw files.
 label_fillna: Normal
@@ -16,6 +17,7 @@ drop_labels: []
 # binary 0/1 flag -- the target in another form.
 drop_cols: [srcip, sport, dstip, dsport, Stime, Ltime, Label]
 categorical_cols: [proto, state, service]
+# features.csv spells #44 "ct_src_ ltm" (stray space); written without it here.
 column_names: [srcip, sport, dstip, dsport, proto, state, dur, sbytes, dbytes,
   sttl, dttl, sloss, dloss, service, Sload, Dload, Spkts, Dpkts, swin, dwin,
   stcpb, dtcpb, smeansz, dmeansz, trans_depth, res_bdy_len, Sjit, Djit, Stime,
@@ -26,4 +28,4 @@ column_names: [srcip, sport, dstip, dsport, proto, state, dur, sbytes, dbytes,
 min_class_rows: 10
 drop_duplicates: false
 notes: >
-  49 columns per the UNSW-NB15_features.csv shipped with the dataset.
+  Labels in the raw files carry stray spaces (" Fuzzers"); the loader strips them.

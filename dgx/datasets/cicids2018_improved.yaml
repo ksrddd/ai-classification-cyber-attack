@@ -1,0 +1,23 @@
+# CSE-CIC-IDS2018 improved (CNS 2022). 10 day files, ~36 GB uncompressed.
+# Drive: Dataset/02_CSE-CIC-IDS2018/csv_improved_CNS2022/CSECICIDS2018_improved.zip
+#        -> ${IDS_DATA}/cicids2018_improved
+# File names: Wednesday-14-02-2018.csv ... Friday-02-03-2018.csv
+# Header checked 2026-12-01: identical to cicids2017_improved.
+name: cicids2018_improved
+data_dir: ${IDS_DATA}/cicids2018_improved
+files:
+  - "**/*-2018.csv"
+label_col: Label
+label_rules:
+  - match: '.*-\s*attempted\s*'
+    to: BENIGN
+label_aliases: {}
+drop_labels: []
+drop_cols: [id, "Flow ID", "Src IP", "Src Port", "Dst IP", "Dst Port", Timestamp,
+  "Attempted Category"]
+categorical_cols: []
+min_class_rows: 10
+drop_duplicates: false
+notes: >
+  Largest dataset here. Dropped columns are never loaded, which keeps the
+  text columns (IPs, flow IDs, timestamps) out of RAM entirely.
