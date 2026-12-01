@@ -136,3 +136,9 @@ AGENTS.md
 /tmp/
 /.canva-import-*/
 /.chart-data-*/
+
+# DGX runs: local job list and per-run caches
+dgx/jobs.txt
+data/dgx/
+logs/dgx/
+results/dgx/preflight.json

@@ -1,0 +1,11 @@
+# Copy to dgx/jobs.txt and edit the paths. One job per line; '#' starts a comment.
+# bash dgx/run_all.sh dgx/jobs.txt  -> runs one job per GPU in parallel.
+
+# IDS2018, every row, both split protocols (each on its own GPU)
+dgx.train_ids2018_full --raw-dir /data/CSE-CIC-IDS2018 --split stratified --accelerator gpu --resume
+dgx.train_ids2018_full --raw-dir /data/CSE-CIC-IDS2018 --split temporal --min-test-per-class 1 --accelerator gpu --resume
+
+# New datasets
+dgx.train_dataset --spec dgx/datasets/unsw_nb15.yaml --data-dir /data/UNSW-NB15 --accelerator gpu --resume
+dgx.train_dataset --spec dgx/datasets/unsw_nb15_full.yaml --data-dir /data/UNSW-NB15-raw --accelerator gpu --resume
+dgx.train_dataset --spec dgx/datasets/cicids2017_full.yaml --data-dir /data/CIC-IDS2017 --accelerator gpu --resume

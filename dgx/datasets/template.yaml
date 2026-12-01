@@ -1,0 +1,50 @@
+# Template for a new dataset. Copy, rename (e.g. my_dataset.yaml), fill in.
+# Check it without training:
+#   python -m dgx.preflight --cpu-only --dataset dgx/datasets/my_dataset.yaml
+#   python -m dgx.train_dataset --spec dgx/datasets/my_dataset.yaml --dry-run
+
+# Used in folder names: letters, digits, '-' and '_' only.
+name: my_dataset
+
+# Folder that holds the files. Relative paths start at the repository root.
+# Override on the command line with --data-dir /path/on/dgx
+data_dir: data/my_dataset
+
+# One or more glob patterns inside data_dir (.csv or .parquet).
+files:
+  - "*.csv"
+
+# Column that holds the class name.
+label_col: Label
+
+# Value for empty labels (some datasets leave Normal traffic blank).
+# Leave out to fail loudly on empty labels instead.
+# label_fillna: Normal
+
+# Spelling fixes, matched case-insensitively after stripping spaces.
+label_aliases: {}
+#   "backdoors": "Backdoor"
+
+# Classes to remove entirely.
+drop_labels: []
+
+# Columns removed before training: identifiers (IPs, ports, flow IDs),
+# timestamps, and any second label column (a binary 0/1 'attack' flag would
+# leak the answer).
+drop_cols: []
+
+# Text columns to keep as features (ordinal-encoded on the training split).
+# Text columns not listed here or in drop_cols are dropped with a warning.
+categorical_cols: []
+
+# Only for CSVs without a header row: the column names, in order.
+# column_names: [a, b, c]
+
+# Classes with fewer rows than this are removed (minimum 2).
+min_class_rows: 10
+
+# Remove exact duplicate rows after cleaning.
+drop_duplicates: false
+
+notes: >
+  Where the data came from and anything unusual about it.

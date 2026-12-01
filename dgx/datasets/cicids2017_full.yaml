@@ -1,0 +1,21 @@
+# CIC-IDS2017, all 8 MachineLearningCVE CSVs (about 2.83M rows), every row.
+# The project's own CICIDS2017 pipeline (src/) is not touched by this; this
+# spec only exists so the full 2017 corpus can run on the DGX the same way
+# as any other dataset.
+name: cicids2017_full
+data_dir: data/raw
+files:
+  - "*.pcap_ISCX.csv"
+label_col: Label
+# The web-attack labels contain a broken dash ("Web Attack � XSS");
+# the loader turns it into '-', giving "Web Attack - XSS".
+label_aliases: {}
+drop_labels: []
+# Destination Port is dropped for the same reason IDS2018 drops Dst Port.
+drop_cols: ["Destination Port"]
+categorical_cols: []
+min_class_rows: 10
+drop_duplicates: false
+notes: >
+  Column names have leading spaces in the raw files; they are stripped.
+  Heartbleed (11 rows) and Infiltration (36) survive min_class_rows: 10.

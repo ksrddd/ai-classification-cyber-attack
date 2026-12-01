@@ -1,0 +1,178 @@
+"""End-to-end checks for the DGX entry points on a tiny synthetic dataset (CPU)."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from dgx import train_dataset
+from dgx.common import DgxError
+from dgx.datasets_spec import load_dataset, load_spec
+
+
+def _write_dataset(folder: Path, n: int = 1200, seed: int = 0) -> None:
+    rng = np.random.default_rng(seed)
+    labels = rng.choice(["Normal", "DoS", "Exploits", ""], size=n, p=[0.5, 0.2, 0.2, 0.1])
+    df = pd.DataFrame({
+        "id": np.arange(n),
+        "srcip": [f"10.0.0.{i % 250}" for i in range(n)],   # text, not declared
+        "proto": rng.choice(["tcp", "udp", "icmp"], size=n),
+        "dur": rng.exponential(1.0, size=n),
+        "sbytes": rng.integers(0, 10_000, size=n),
+        "rate": rng.normal(size=n),
+        "const": 1.0,
+        "attack_cat": labels,
+        "label": (labels != "Normal").astype(int),
+    })
+    # A signal the models can learn.
+    df.loc[df["attack_cat"] == "DoS", "rate"] += 4
+    df.loc[df["attack_cat"] == "Exploits", "dur"] += 5
+    df["rate"] = df["rate"].astype(object)
+    df.loc[3, "rate"] = "inf"
+    rare = df.iloc[:3].copy()
+    rare["attack_cat"] = "Worms"                      # below min_class_rows
+    half = n // 2
+    folder.mkdir(parents=True, exist_ok=True)
+    pd.concat([df.iloc[:half], rare]).to_csv(folder / "part1.csv", index=False)
+    # Second file: leading spaces in the header, like CIC exports.
+    second = df.iloc[half:].rename(columns=lambda c: f" {c}")
+    second.to_csv(folder / "part2.csv", index=False)
+
+
+def _write_spec(path: Path, data_dir: Path, **extra) -> Path:
+    import yaml
+
+    spec = {
+        "name": "toy",
+        "data_dir": str(data_dir),
+        "files": ["part*.csv"],
+        "label_col": "attack_cat",
+        "label_fillna": "Normal",
+        "drop_cols": ["id", "label"],
+        "categorical_cols": ["proto"],
+        "min_class_rows": 10,
+        **extra,
+    }
+    path.write_text(yaml.safe_dump(spec), encoding="utf-8")
+    return path
+
+
+@pytest.fixture()
+def toy(tmp_path, monkeypatch):
+    data_dir = tmp_path / "data"
+    _write_dataset(data_dir)
+    spec = _write_spec(tmp_path / "toy.yaml", data_dir)
+    monkeypatch.setattr(train_dataset, "CACHE_DIR", tmp_path / "cache")
+    return tmp_path, spec
+
+
+def test_load_dataset_cleans_as_specified(toy):
+    _, spec_path = toy
+    data, report = load_dataset(load_spec(spec_path))
+    assert set(data["attack_cat"]) == {"Normal", "DoS", "Exploits"}  # blanks filled, Worms dropped
+    assert report["classes_dropped_too_rare"] == {"Worms": 3}
+    assert "id" not in data.columns and "label" not in data.columns
+    assert "proto" in data.columns
+
+
+def test_train_runs_and_writes_artifacts(toy):
+    tmp, spec = toy
+    out, mdl = tmp / "out", tmp / "models"
+    code = train_dataset.main([
+        "--spec", str(spec), "--models", "logistic_regression", "lightgbm", "xgboost",
+        "--output-dir", str(out), "--models-dir", str(mdl),
+    ])
+    assert code == 0
+    for name in ("logistic_regression", "lightgbm", "xgboost"):
+        assert (out / name / "metrics.json").is_file()
+        assert (mdl / f"{name}.joblib").is_file()
+    meta = json.loads((mdl / "metadata.json").read_text(encoding="utf-8"))
+    assert meta["classes"] == ["DoS", "Exploits", "Normal"]
+    assert "srcip" in meta["dropped_columns"]                # undeclared text column
+    assert "const" in meta["dropped_columns"]                # constant on train
+    status = json.loads((out / "run_status.json").read_text(encoding="utf-8"))
+    assert status["state"] == "finished"
+    assert "toy" in (out / "model_comparison.md").read_text(encoding="utf-8").splitlines()[0]
+
+    # --resume skips finished models and still exits cleanly.
+    code = train_dataset.main([
+        "--spec", str(spec), "--models", "logistic_regression", "--resume",
+        "--output-dir", str(out), "--models-dir", str(mdl),
+    ])
+    assert code == 0
+
+
+def test_saved_preprocessor_scores_new_rows(toy):
+    import joblib
+
+    tmp, spec = toy
+    mdl = tmp / "models"
+    assert train_dataset.main([
+        "--spec", str(spec), "--models", "lightgbm",
+        "--output-dir", str(tmp / "out"), "--models-dir", str(mdl),
+    ]) == 0
+    pre = joblib.load(mdl / "preprocessor.joblib")
+    model = joblib.load(mdl / "lightgbm.joblib")
+    new = pd.DataFrame({"srcip": ["1.2.3.4"], "proto": ["sctp"], "dur": [0.1],
+                        "sbytes": [10], "rate": [0.0], "const": [1.0]})
+    pred = model.predict(pre.transform(new))                  # unseen 'sctp' -> -1, no crash
+    assert pred.shape == (1,)
+
+
+def test_dry_run_stops_before_training(toy):
+    tmp, spec = toy
+    out = tmp / "out"
+    assert train_dataset.main(["--spec", str(spec), "--dry-run", "--output-dir", str(out),
+                               "--models-dir", str(tmp / "m")]) == 0
+    assert not (out / "lightgbm").exists()
+    assert json.loads((out / "run_status.json").read_text())["state"] == "dry_run_ok"
+
+
+@pytest.mark.parametrize("extra, message", [
+    ({"drop_col": ["x"]}, "unknown key"),
+    ({"files": ["nothing*.csv"]}, "no file matches"),
+    ({"label_col": "missing"}, "label column"),
+    ({"categorical_cols": ["nope"]}, "categorical_cols not in the data"),
+    ({"min_class_rows": 1}, "min_class_rows"),
+])
+def test_bad_specs_fail_with_a_clear_message(tmp_path, extra, message):
+    data_dir = tmp_path / "data"
+    _write_dataset(data_dir, n=200)
+    spec = _write_spec(tmp_path / "bad.yaml", data_dir, **extra)
+    with pytest.raises(DgxError, match=message):
+        load_dataset(load_spec(spec))
+
+
+def test_bad_spec_exits_2(tmp_path, monkeypatch):
+    monkeypatch.setattr(train_dataset, "CACHE_DIR", tmp_path / "cache")
+    spec = _write_spec(tmp_path / "bad.yaml", tmp_path / "does_not_exist")
+    assert train_dataset.main(["--spec", str(spec), "--output-dir", str(tmp_path / "o")]) == 2
+
+
+def test_empty_label_without_fillna_is_refused(tmp_path):
+    data_dir = tmp_path / "data"
+    _write_dataset(data_dir, n=200)
+    spec = _write_spec(tmp_path / "s.yaml", data_dir, label_fillna=None)
+    with pytest.raises(DgxError, match="empty label"):
+        load_dataset(load_spec(spec))
+
+
+def test_ids2018_full_wrapper_rejects_owned_flags():
+    from dgx import train_ids2018_full
+
+    with pytest.raises(SystemExit):
+        train_ids2018_full.main(["--raw-dir", ".", "--sample-size", "5"])
+
+
+def test_passthrough_parsing():
+    from dgx.train_ids2018_full import _passthrough_values
+
+    argv = ["--split=temporal", "--models", "xgboost", "lightgbm", "--tune"]
+    assert _passthrough_values(argv, "--split") == ["temporal"]
+    assert _passthrough_values(argv, "--models") == ["xgboost", "lightgbm"]
+    assert _passthrough_values(argv, "--tune") == []
+    assert _passthrough_values(argv, "--seed") is None

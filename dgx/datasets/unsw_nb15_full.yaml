@@ -1,0 +1,29 @@
+# UNSW-NB15, the four raw CSVs (about 2.54M rows). They have NO header row.
+# Download: https://research.unsw.edu.au/projects/unsw-nb15-dataset
+#   -> "CSV Files": UNSW-NB15_1.csv ... UNSW-NB15_4.csv
+name: unsw_nb15_full
+data_dir: data/unsw_nb15_full
+files:
+  - "UNSW-NB15_[1-4].csv"
+label_col: attack_cat
+# Normal traffic has an empty attack_cat in the raw files.
+label_fillna: Normal
+label_aliases:
+  "backdoors": "Backdoor"
+drop_labels: []
+# Identifiers, ports and capture times would let the model memorise the lab
+# (same reason IDS2018 drops Src IP / Dst Port / Timestamp). Label is the
+# binary 0/1 flag -- the target in another form.
+drop_cols: [srcip, sport, dstip, dsport, Stime, Ltime, Label]
+categorical_cols: [proto, state, service]
+column_names: [srcip, sport, dstip, dsport, proto, state, dur, sbytes, dbytes,
+  sttl, dttl, sloss, dloss, service, Sload, Dload, Spkts, Dpkts, swin, dwin,
+  stcpb, dtcpb, smeansz, dmeansz, trans_depth, res_bdy_len, Sjit, Djit, Stime,
+  Ltime, Sintpkt, Dintpkt, tcprtt, synack, ackdat, is_sm_ips_ports,
+  ct_state_ttl, ct_flw_http_mthd, is_ftp_login, ct_ftp_cmd, ct_srv_src,
+  ct_srv_dst, ct_dst_ltm, ct_src_ltm, ct_src_dport_ltm, ct_dst_sport_ltm,
+  ct_dst_src_ltm, attack_cat, Label]
+min_class_rows: 10
+drop_duplicates: false
+notes: >
+  49 columns per the UNSW-NB15_features.csv shipped with the dataset.
