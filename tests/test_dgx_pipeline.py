@@ -168,6 +168,18 @@ def test_ids2018_full_wrapper_rejects_owned_flags():
         train_ids2018_full.main(["--raw-dir", ".", "--sample-size", "5"])
 
 
+def test_models_flag_is_passed_through_not_read_as_models_dir():
+    """Laptop test: argparse took --models as an abbreviation of --models-dir,
+    so the job saved into a folder named 'xgboost' and then failed."""
+    from dgx.train_ids2018_full import parse_args
+
+    args, rest = parse_args(
+        ["--raw-dir", ".", "--models-dir", "m", "--models", "xgboost", "lightgbm"]
+    )
+    assert args.models_dir == Path("m")
+    assert rest == ["--models", "xgboost", "lightgbm"]
+
+
 def test_passthrough_parsing():
     from dgx.train_ids2018_full import _passthrough_values
 
@@ -261,6 +273,36 @@ def test_every_shipped_spec_parses(monkeypatch, tmp_path):
         spec = load_spec(path)
         assert spec.label_col not in spec.drop_cols, path.name
         assert not set(spec.categorical_cols) & set(spec.drop_cols), path.name
+
+
+# The 34 labels seen in CICIoT2023 Merged01.csv (checked 2026-12-09).
+_CICIOT_34 = [
+    "DDOS-ICMP_FLOOD", "DDOS-UDP_FLOOD", "DDOS-TCP_FLOOD", "DDOS-PSHACK_FLOOD",
+    "DDOS-RSTFINFLOOD", "DDOS-SYN_FLOOD", "DDOS-SYNONYMOUSIP_FLOOD", "DOS-UDP_FLOOD",
+    "DOS-TCP_FLOOD", "DOS-SYN_FLOOD", "BENIGN", "MIRAI-GREETH_FLOOD", "MIRAI-UDPPLAIN",
+    "MIRAI-GREIP_FLOOD", "DDOS-ICMP_FRAGMENTATION", "VULNERABILITYSCAN",
+    "MITM-ARPSPOOFING", "DDOS-ACK_FRAGMENTATION", "DDOS-UDP_FRAGMENTATION",
+    "DNS_SPOOFING", "RECON-HOSTDISCOVERY", "RECON-OSSCAN", "RECON-PORTSCAN",
+    "DOS-HTTP_FLOOD", "DDOS-HTTP_FLOOD", "DDOS-SLOWLORIS", "DICTIONARYBRUTEFORCE",
+    "BROWSERHIJACKING", "SQLINJECTION", "COMMANDINJECTION", "XSS", "BACKDOOR_MALWARE",
+    "RECON-PINGSWEEP", "UPLOADING_ATTACK",
+]
+
+
+def test_ciciot2023_8class_groups_every_label(monkeypatch, tmp_path):
+    from dgx.datasets_spec import clean_labels
+
+    monkeypatch.setenv("IDS_DATA", str(tmp_path))
+    spec = load_spec(Path("dgx/datasets/ciciot2023_8class.yaml"))
+    grouped, _ = clean_labels(pd.Series(_CICIOT_34), spec)
+    mapping = dict(zip(_CICIOT_34, grouped))
+    assert set(grouped) == {"BENIGN", "DDoS", "DoS", "Mirai", "Recon", "Spoofing",
+                            "Web", "BruteForce"}
+    assert mapping["DDOS-SYN_FLOOD"] == "DDoS"
+    assert mapping["DOS-SYN_FLOOD"] == "DoS"
+    assert mapping["VULNERABILITYSCAN"] == "Recon"
+    assert mapping["DNS_SPOOFING"] == "Spoofing"
+    assert mapping["BACKDOOR_MALWARE"] == "Web"
 
 
 # ----------------------------------------------------------------------

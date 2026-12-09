@@ -1,0 +1,37 @@
+# CICIoT2023, merged version, with the 34 labels grouped into the 8 classes
+# of the dataset paper (Neto et al., Sensors 2023): Benign, DDoS, DoS, Mirai,
+# Recon, Spoofing, Web, BruteForce. Same files as ciciot2023.yaml (34 classes).
+# Labels checked 2026-12-09 on Merged01.csv: all 34 are covered by the rules
+# below, so none is left ungrouped.
+name: ciciot2023_8class
+data_dir: ${IDS_DATA}/ciciot2023
+files:
+  - "**/Merged*.csv"
+label_col: Label
+# Rules are tried in order on the whole label (case-insensitive); the first
+# match wins. 'ddos-...' does not match 'dos-.*' because the whole label must match.
+label_rules:
+  - match: 'ddos-.*'
+    to: DDoS
+  - match: 'dos-.*'
+    to: DoS
+  - match: 'mirai-.*'
+    to: Mirai
+  - match: 'recon-.*|vulnerabilityscan'
+    to: Recon
+  - match: 'mitm-arpspoofing|dns_spoofing'
+    to: Spoofing
+  - match: 'sqlinjection|commandinjection|xss|browserhijacking|backdoor_malware|uploading_attack'
+    to: Web
+  - match: 'dictionarybruteforce'
+    to: BruteForce
+label_aliases: {}
+drop_labels: []
+drop_cols: []
+categorical_cols: []
+min_class_rows: 10
+drop_duplicates: false
+notes: >
+  Default choice for the DGX runs. Grouping does not remove the overlap found
+  on the laptop test (19.4% of rows have the same features under a different
+  label, mostly DDoS vs DoS), because DDoS and DoS stay separate classes.

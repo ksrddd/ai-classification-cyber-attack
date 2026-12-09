@@ -68,7 +68,7 @@ def check_python() -> list[Check]:
     v = sys.version_info
     ok = v >= (3, 10)
     return [Check(
-        "python", "PASS" if ok else "FAIL", f"{v.major}.{v.minor}.{v.micro}",
+        "python", "PASS" if ok else "FAIL", f"{v.major}.{v.minor}.{v.micro} ({sys.executable})",
         "" if ok else "use Python 3.10-3.12 (conda create -n ids python=3.11)",
     )]
 
@@ -81,7 +81,7 @@ def check_packages() -> list[Check]:
         except Exception as exc:  # noqa: BLE001 - any import failure is a FAIL
             checks.append(Check(
                 f"pkg:{module}", "FAIL", f"cannot import ({type(exc).__name__}: {exc})",
-                "pip install -r dgx/requirements-dgx.txt",
+                "activate the project env, or pip install -r dgx/requirements-dgx.txt",
             ))
             continue
         version = getattr(mod, "__version__", "?")
@@ -196,9 +196,13 @@ def check_ids2018_dir(raw_dir: Path) -> list[Check]:
 
 
 def check_dataset_spec(spec_path: Path) -> list[Check]:
-    from dgx.datasets_spec import load_spec, resolve_files, peek_columns
-
     name = f"spec:{spec_path.name}"
+    try:
+        from dgx.datasets_spec import load_spec, peek_columns, resolve_files
+    except ImportError as exc:
+        # Seen on the laptop: run with a Python that is not the project env.
+        return [Check(name, "FAIL", f"cannot check, {type(exc).__name__}: {exc}",
+                      "this Python lacks the project packages: activate the env first")]
     try:
         spec = load_spec(spec_path)
         files = resolve_files(spec)

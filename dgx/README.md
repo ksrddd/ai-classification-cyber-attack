@@ -1,5 +1,7 @@
 # รันเทรนบน DGX A100
 
+> รันครั้งแรก: อ่าน [QUICKSTART.md](QUICKSTART.md) หน้าเดียวพอ หน้านี้เป็นคู่มือละเอียด
+
 โฟลเดอร์นี้ใช้รันเทรนบนเครื่อง DGX A100 ของอาจารย์ โดยไม่แก้โค้ดเทรนหลักใน `src/` เลย
 ผลลัพธ์ทั้งหมดจะไปอยู่ใน `results/dgx/` และ `models/dgx/` จึงไม่ทับผลเดิมของเพื่อนใน `results/ids2018/`
 
@@ -65,7 +67,8 @@ export IDS_DATA=/data/ids        # ใส่ใน ~/.bashrc ด้วย YAML �
 | `cicids2017_improved` | CIC-IDS2017 CNS2022 | `Label` | `... - Attempted` แปลงเป็น BENIGN |
 | `cicids2018_improved` | CSE-CIC-IDS2018 CNS2022 | `Label` | ใหญ่สุด (~36 GB) แปลง Attempted เหมือนกัน |
 | `cicddos2019_0112` / `_0311` | CIC-DDoS2019 แยกวัน | `Label` | ~22 GB / ~8.7 GB |
-| `ciciot2023` | CICIoT2023 (MERGED) | `Label` | 39 feature ของตัวเอง |
+| `ciciot2023_8class` | CICIoT2023 (MERGED) | `Label` | 39 feature ของตัวเอง รวม 34 label เป็น 8 กลุ่ม (ค่าเริ่มต้น) |
+| `ciciot2023` | CICIoT2023 (MERGED) | `Label` | ชุดเดียวกัน 34 คลาส |
 | `nf_*_v3` (4 ไฟล์) | UQ NetFlow v3 | `Attack` | 53 feature ชุดเดียวกัน ใช้เทียบข้าม dataset ได้ |
 | `unsw_nb15` / `unsw_nb15_full` | UNSW-NB15 | `attack_cat` | ชุดแบ่งแล้ว / ไฟล์ดิบ 2.54 ล้านแถว |
 | `ton_iot_network` | TON_IoT network | `type` | feature ของ Zeek มีคอลัมน์ข้อความหลายตัว |

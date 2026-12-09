@@ -142,3 +142,9 @@ dgx/jobs.txt
 data/dgx/
 logs/dgx/
 results/dgx/preflight.json
+# Datasets unpacked by dgx.extract_datasets (default --dest), and laptop
+# smoke tests of the DGX code: not results to report.
+data/external/
+results/dgx_laptop_test/
+models/dgx_laptop_test/
+results/dgx/_smoke_test/

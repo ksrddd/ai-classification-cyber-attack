@@ -129,12 +129,16 @@ def build_argv(args: argparse.Namespace, passthrough: list[str], n_rows: int) ->
     ]
 
 
-def main(argv: list[str] | None = None) -> int:
+def parse_args(argv: list[str] | None = None) -> tuple[argparse.Namespace, list[str]]:
+    """This wrapper's own flags, and the rest to pass to the shared trainer."""
     from src.ids2018.config import CHUNKSIZE, INDEX_CACHE
 
     p = argparse.ArgumentParser(
         prog="dgx.train_ids2018_full",
         description="IDS2018 on every usable row (other flags go to src.ids2018.train_ids2018)",
+        # Without this, argparse reads the trainer's --models as an
+        # abbreviation of --models-dir (found on the laptop test).
+        allow_abbrev=False,
     )
     p.add_argument("--raw-dir", type=Path, required=True, help="folder of the 10 daily CSVs")
     p.add_argument("--index-cache", type=Path, default=INDEX_CACHE)
@@ -147,6 +151,11 @@ def main(argv: list[str] | None = None) -> int:
     clash = sorted(_OWNED & {a.split("=")[0] for a in passthrough})
     if clash:
         p.error(f"{', '.join(clash)} is set by this wrapper; remove it")
+    return args, passthrough
+
+
+def main(argv: list[str] | None = None) -> int:
+    args, passthrough = parse_args(argv)
     if "--index-cache" not in passthrough:
         passthrough += ["--index-cache", str(args.index_cache)]
     if "--chunksize" not in passthrough:

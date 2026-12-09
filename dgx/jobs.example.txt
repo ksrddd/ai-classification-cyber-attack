@@ -22,9 +22,9 @@ dgx.train_dataset --spec dgx/datasets/cicids2018_improved.yaml --accelerator gpu
 dgx.train_dataset --spec dgx/datasets/cicddos2019_0112.yaml --accelerator gpu --resume --models xgboost lightgbm catboost random_forest logistic_regression
 dgx.train_dataset --spec dgx/datasets/cicddos2019_0311.yaml --accelerator gpu --resume --models xgboost lightgbm catboost random_forest logistic_regression
 
-# --- CICIoT2023 ---------------------------------------------------------------
+# --- CICIoT2023: 8 groups (default); 34 classes: ciciot2023.yaml ------------
 # [BIG] next line
-dgx.train_dataset --spec dgx/datasets/ciciot2023.yaml --accelerator gpu --resume --models xgboost lightgbm catboost random_forest logistic_regression
+dgx.train_dataset --spec dgx/datasets/ciciot2023_8class.yaml --accelerator gpu --resume --models xgboost lightgbm catboost random_forest logistic_regression
 
 # --- UQ NetFlow v3 (same 53 features across all four) -------------------------
 dgx.train_dataset --spec dgx/datasets/nf_unsw_nb15_v3.yaml --accelerator gpu --resume
