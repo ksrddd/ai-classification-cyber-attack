@@ -1,0 +1,377 @@
+dataset,candidate_feature,fitted_feature
+ids2017,Flow Duration,True
+ids2017,Total Fwd Packets,True
+ids2017,Total Backward Packets,True
+ids2017,Total Length of Fwd Packets,True
+ids2017,Total Length of Bwd Packets,True
+ids2017,Fwd Packet Length Max,True
+ids2017,Fwd Packet Length Min,True
+ids2017,Fwd Packet Length Mean,True
+ids2017,Fwd Packet Length Std,True
+ids2017,Bwd Packet Length Max,True
+ids2017,Bwd Packet Length Min,True
+ids2017,Bwd Packet Length Mean,True
+ids2017,Bwd Packet Length Std,True
+ids2017,Flow Bytes/s,True
+ids2017,Flow Packets/s,True
+ids2017,Flow IAT Mean,True
+ids2017,Flow IAT Std,True
+ids2017,Flow IAT Max,True
+ids2017,Flow IAT Min,True
+ids2017,Fwd IAT Total,True
+ids2017,Fwd IAT Mean,True
+ids2017,Fwd IAT Std,True
+ids2017,Fwd IAT Max,True
+ids2017,Fwd IAT Min,True
+ids2017,Bwd IAT Total,True
+ids2017,Bwd IAT Mean,True
+ids2017,Bwd IAT Std,True
+ids2017,Bwd IAT Max,True
+ids2017,Bwd IAT Min,True
+ids2017,Fwd PSH Flags,True
+ids2017,Bwd PSH Flags,False
+ids2017,Fwd URG Flags,True
+ids2017,Bwd URG Flags,False
+ids2017,Fwd Header Length,True
+ids2017,Bwd Header Length,True
+ids2017,Fwd Packets/s,True
+ids2017,Bwd Packets/s,True
+ids2017,Min Packet Length,True
+ids2017,Max Packet Length,True
+ids2017,Packet Length Mean,True
+ids2017,Packet Length Std,True
+ids2017,Packet Length Variance,True
+ids2017,FIN Flag Count,True
+ids2017,SYN Flag Count,True
+ids2017,RST Flag Count,True
+ids2017,PSH Flag Count,True
+ids2017,ACK Flag Count,True
+ids2017,URG Flag Count,True
+ids2017,CWE Flag Count,True
+ids2017,ECE Flag Count,True
+ids2017,Down/Up Ratio,True
+ids2017,Average Packet Size,True
+ids2017,Avg Fwd Segment Size,True
+ids2017,Avg Bwd Segment Size,True
+ids2017,Fwd Avg Bytes/Bulk,False
+ids2017,Fwd Avg Packets/Bulk,False
+ids2017,Fwd Avg Bulk Rate,False
+ids2017,Bwd Avg Bytes/Bulk,False
+ids2017,Bwd Avg Packets/Bulk,False
+ids2017,Bwd Avg Bulk Rate,False
+ids2017,Subflow Fwd Packets,True
+ids2017,Subflow Fwd Bytes,True
+ids2017,Subflow Bwd Packets,True
+ids2017,Subflow Bwd Bytes,True
+ids2017,Init_Win_bytes_forward,True
+ids2017,Init_Win_bytes_backward,True
+ids2017,act_data_pkt_fwd,True
+ids2017,min_seg_size_forward,True
+ids2017,Active Mean,True
+ids2017,Active Std,True
+ids2017,Active Max,True
+ids2017,Active Min,True
+ids2017,Idle Mean,True
+ids2017,Idle Std,True
+ids2017,Idle Max,True
+ids2017,Idle Min,True
+ids2018,Flow Duration,True
+ids2018,Total Fwd Packets,True
+ids2018,Total Backward Packets,True
+ids2018,Total Length of Fwd Packets,True
+ids2018,Total Length of Bwd Packets,True
+ids2018,Fwd Packet Length Max,True
+ids2018,Fwd Packet Length Min,True
+ids2018,Fwd Packet Length Mean,True
+ids2018,Fwd Packet Length Std,True
+ids2018,Bwd Packet Length Max,True
+ids2018,Bwd Packet Length Min,True
+ids2018,Bwd Packet Length Mean,True
+ids2018,Bwd Packet Length Std,True
+ids2018,Flow Bytes/s,True
+ids2018,Flow Packets/s,True
+ids2018,Flow IAT Mean,True
+ids2018,Flow IAT Std,True
+ids2018,Flow IAT Max,True
+ids2018,Flow IAT Min,True
+ids2018,Fwd IAT Total,True
+ids2018,Fwd IAT Mean,True
+ids2018,Fwd IAT Std,True
+ids2018,Fwd IAT Max,True
+ids2018,Fwd IAT Min,True
+ids2018,Bwd IAT Total,True
+ids2018,Bwd IAT Mean,True
+ids2018,Bwd IAT Std,True
+ids2018,Bwd IAT Max,True
+ids2018,Bwd IAT Min,True
+ids2018,Fwd PSH Flags,True
+ids2018,Bwd PSH Flags,False
+ids2018,Fwd URG Flags,True
+ids2018,Bwd URG Flags,False
+ids2018,Fwd Header Length,True
+ids2018,Bwd Header Length,True
+ids2018,Fwd Packets/s,True
+ids2018,Bwd Packets/s,True
+ids2018,Min Packet Length,True
+ids2018,Max Packet Length,True
+ids2018,Packet Length Mean,True
+ids2018,Packet Length Std,True
+ids2018,Packet Length Variance,True
+ids2018,FIN Flag Count,True
+ids2018,SYN Flag Count,True
+ids2018,RST Flag Count,True
+ids2018,PSH Flag Count,True
+ids2018,ACK Flag Count,True
+ids2018,URG Flag Count,True
+ids2018,CWE Flag Count,True
+ids2018,ECE Flag Count,True
+ids2018,Down/Up Ratio,True
+ids2018,Average Packet Size,True
+ids2018,Avg Fwd Segment Size,True
+ids2018,Avg Bwd Segment Size,True
+ids2018,Fwd Avg Bytes/Bulk,False
+ids2018,Fwd Avg Packets/Bulk,False
+ids2018,Fwd Avg Bulk Rate,False
+ids2018,Bwd Avg Bytes/Bulk,False
+ids2018,Bwd Avg Packets/Bulk,False
+ids2018,Bwd Avg Bulk Rate,False
+ids2018,Subflow Fwd Packets,True
+ids2018,Subflow Fwd Bytes,True
+ids2018,Subflow Bwd Packets,True
+ids2018,Subflow Bwd Bytes,True
+ids2018,Init_Win_bytes_forward,True
+ids2018,Init_Win_bytes_backward,True
+ids2018,act_data_pkt_fwd,True
+ids2018,min_seg_size_forward,True
+ids2018,Active Mean,True
+ids2018,Active Std,True
+ids2018,Active Max,True
+ids2018,Active Min,True
+ids2018,Idle Mean,True
+ids2018,Idle Std,True
+ids2018,Idle Max,True
+ids2018,Idle Min,True
+cic_unsw_nb15,Flow Duration,True
+cic_unsw_nb15,Total Fwd Packets,True
+cic_unsw_nb15,Total Backward Packets,True
+cic_unsw_nb15,Total Length of Fwd Packets,True
+cic_unsw_nb15,Total Length of Bwd Packets,True
+cic_unsw_nb15,Fwd Packet Length Max,True
+cic_unsw_nb15,Fwd Packet Length Min,True
+cic_unsw_nb15,Fwd Packet Length Mean,True
+cic_unsw_nb15,Fwd Packet Length Std,True
+cic_unsw_nb15,Bwd Packet Length Max,True
+cic_unsw_nb15,Bwd Packet Length Min,True
+cic_unsw_nb15,Bwd Packet Length Mean,True
+cic_unsw_nb15,Bwd Packet Length Std,True
+cic_unsw_nb15,Flow Bytes/s,True
+cic_unsw_nb15,Flow Packets/s,True
+cic_unsw_nb15,Flow IAT Mean,True
+cic_unsw_nb15,Flow IAT Std,True
+cic_unsw_nb15,Flow IAT Max,True
+cic_unsw_nb15,Flow IAT Min,True
+cic_unsw_nb15,Fwd IAT Total,True
+cic_unsw_nb15,Fwd IAT Mean,True
+cic_unsw_nb15,Fwd IAT Std,True
+cic_unsw_nb15,Fwd IAT Max,True
+cic_unsw_nb15,Fwd IAT Min,True
+cic_unsw_nb15,Bwd IAT Total,True
+cic_unsw_nb15,Bwd IAT Mean,True
+cic_unsw_nb15,Bwd IAT Std,True
+cic_unsw_nb15,Bwd IAT Max,True
+cic_unsw_nb15,Bwd IAT Min,True
+cic_unsw_nb15,Fwd PSH Flags,True
+cic_unsw_nb15,Bwd PSH Flags,False
+cic_unsw_nb15,Fwd URG Flags,False
+cic_unsw_nb15,Bwd URG Flags,False
+cic_unsw_nb15,Fwd Header Length,True
+cic_unsw_nb15,Bwd Header Length,True
+cic_unsw_nb15,Fwd Packets/s,True
+cic_unsw_nb15,Bwd Packets/s,True
+cic_unsw_nb15,Min Packet Length,True
+cic_unsw_nb15,Max Packet Length,True
+cic_unsw_nb15,Packet Length Mean,True
+cic_unsw_nb15,Packet Length Std,True
+cic_unsw_nb15,Packet Length Variance,True
+cic_unsw_nb15,FIN Flag Count,True
+cic_unsw_nb15,SYN Flag Count,True
+cic_unsw_nb15,RST Flag Count,True
+cic_unsw_nb15,PSH Flag Count,True
+cic_unsw_nb15,ACK Flag Count,True
+cic_unsw_nb15,URG Flag Count,False
+cic_unsw_nb15,CWE Flag Count,False
+cic_unsw_nb15,ECE Flag Count,False
+cic_unsw_nb15,Down/Up Ratio,True
+cic_unsw_nb15,Average Packet Size,True
+cic_unsw_nb15,Avg Fwd Segment Size,True
+cic_unsw_nb15,Avg Bwd Segment Size,True
+cic_unsw_nb15,Fwd Avg Bytes/Bulk,False
+cic_unsw_nb15,Fwd Avg Packets/Bulk,False
+cic_unsw_nb15,Fwd Avg Bulk Rate,False
+cic_unsw_nb15,Bwd Avg Bytes/Bulk,True
+cic_unsw_nb15,Bwd Avg Packets/Bulk,True
+cic_unsw_nb15,Bwd Avg Bulk Rate,True
+cic_unsw_nb15,Subflow Fwd Packets,True
+cic_unsw_nb15,Subflow Fwd Bytes,True
+cic_unsw_nb15,Subflow Bwd Packets,True
+cic_unsw_nb15,Subflow Bwd Bytes,True
+cic_unsw_nb15,Init_Win_bytes_forward,True
+cic_unsw_nb15,Init_Win_bytes_backward,True
+cic_unsw_nb15,act_data_pkt_fwd,True
+cic_unsw_nb15,min_seg_size_forward,True
+cic_unsw_nb15,Active Mean,True
+cic_unsw_nb15,Active Std,True
+cic_unsw_nb15,Active Max,True
+cic_unsw_nb15,Active Min,True
+cic_unsw_nb15,Idle Mean,True
+cic_unsw_nb15,Idle Std,True
+cic_unsw_nb15,Idle Max,True
+cic_unsw_nb15,Idle Min,True
+NF-BoT-IoT-v3,PROTOCOL,True
+NF-BoT-IoT-v3,IN_BYTES,True
+NF-BoT-IoT-v3,IN_PKTS,True
+NF-BoT-IoT-v3,OUT_BYTES,True
+NF-BoT-IoT-v3,OUT_PKTS,True
+NF-BoT-IoT-v3,TCP_FLAGS,True
+NF-BoT-IoT-v3,CLIENT_TCP_FLAGS,True
+NF-BoT-IoT-v3,SERVER_TCP_FLAGS,True
+NF-BoT-IoT-v3,FLOW_DURATION_MILLISECONDS,True
+NF-BoT-IoT-v3,DURATION_IN,True
+NF-BoT-IoT-v3,DURATION_OUT,True
+NF-BoT-IoT-v3,MIN_TTL,True
+NF-BoT-IoT-v3,MAX_TTL,True
+NF-BoT-IoT-v3,LONGEST_FLOW_PKT,True
+NF-BoT-IoT-v3,SHORTEST_FLOW_PKT,True
+NF-BoT-IoT-v3,MIN_IP_PKT_LEN,True
+NF-BoT-IoT-v3,MAX_IP_PKT_LEN,True
+NF-BoT-IoT-v3,SRC_TO_DST_SECOND_BYTES,True
+NF-BoT-IoT-v3,DST_TO_SRC_SECOND_BYTES,True
+NF-BoT-IoT-v3,RETRANSMITTED_IN_BYTES,True
+NF-BoT-IoT-v3,RETRANSMITTED_IN_PKTS,True
+NF-BoT-IoT-v3,RETRANSMITTED_OUT_BYTES,True
+NF-BoT-IoT-v3,RETRANSMITTED_OUT_PKTS,True
+NF-BoT-IoT-v3,SRC_TO_DST_AVG_THROUGHPUT,True
+NF-BoT-IoT-v3,DST_TO_SRC_AVG_THROUGHPUT,True
+NF-BoT-IoT-v3,NUM_PKTS_UP_TO_128_BYTES,True
+NF-BoT-IoT-v3,NUM_PKTS_128_TO_256_BYTES,True
+NF-BoT-IoT-v3,NUM_PKTS_256_TO_512_BYTES,True
+NF-BoT-IoT-v3,NUM_PKTS_512_TO_1024_BYTES,True
+NF-BoT-IoT-v3,NUM_PKTS_1024_TO_1514_BYTES,True
+NF-BoT-IoT-v3,TCP_WIN_MAX_IN,True
+NF-BoT-IoT-v3,TCP_WIN_MAX_OUT,True
+NF-BoT-IoT-v3,ICMP_TYPE,True
+NF-BoT-IoT-v3,ICMP_IPV4_TYPE,True
+NF-BoT-IoT-v3,DNS_QUERY_TYPE,True
+NF-BoT-IoT-v3,DNS_TTL_ANSWER,True
+NF-BoT-IoT-v3,FTP_COMMAND_RET_CODE,True
+NF-CSE-CIC-IDS2018-v3,PROTOCOL,True
+NF-CSE-CIC-IDS2018-v3,IN_BYTES,True
+NF-CSE-CIC-IDS2018-v3,IN_PKTS,True
+NF-CSE-CIC-IDS2018-v3,OUT_BYTES,True
+NF-CSE-CIC-IDS2018-v3,OUT_PKTS,True
+NF-CSE-CIC-IDS2018-v3,TCP_FLAGS,True
+NF-CSE-CIC-IDS2018-v3,CLIENT_TCP_FLAGS,True
+NF-CSE-CIC-IDS2018-v3,SERVER_TCP_FLAGS,True
+NF-CSE-CIC-IDS2018-v3,FLOW_DURATION_MILLISECONDS,True
+NF-CSE-CIC-IDS2018-v3,DURATION_IN,True
+NF-CSE-CIC-IDS2018-v3,DURATION_OUT,True
+NF-CSE-CIC-IDS2018-v3,MIN_TTL,True
+NF-CSE-CIC-IDS2018-v3,MAX_TTL,True
+NF-CSE-CIC-IDS2018-v3,LONGEST_FLOW_PKT,True
+NF-CSE-CIC-IDS2018-v3,SHORTEST_FLOW_PKT,True
+NF-CSE-CIC-IDS2018-v3,MIN_IP_PKT_LEN,True
+NF-CSE-CIC-IDS2018-v3,MAX_IP_PKT_LEN,True
+NF-CSE-CIC-IDS2018-v3,SRC_TO_DST_SECOND_BYTES,True
+NF-CSE-CIC-IDS2018-v3,DST_TO_SRC_SECOND_BYTES,True
+NF-CSE-CIC-IDS2018-v3,RETRANSMITTED_IN_BYTES,True
+NF-CSE-CIC-IDS2018-v3,RETRANSMITTED_IN_PKTS,True
+NF-CSE-CIC-IDS2018-v3,RETRANSMITTED_OUT_BYTES,True
+NF-CSE-CIC-IDS2018-v3,RETRANSMITTED_OUT_PKTS,True
+NF-CSE-CIC-IDS2018-v3,SRC_TO_DST_AVG_THROUGHPUT,True
+NF-CSE-CIC-IDS2018-v3,DST_TO_SRC_AVG_THROUGHPUT,True
+NF-CSE-CIC-IDS2018-v3,NUM_PKTS_UP_TO_128_BYTES,True
+NF-CSE-CIC-IDS2018-v3,NUM_PKTS_128_TO_256_BYTES,True
+NF-CSE-CIC-IDS2018-v3,NUM_PKTS_256_TO_512_BYTES,True
+NF-CSE-CIC-IDS2018-v3,NUM_PKTS_512_TO_1024_BYTES,True
+NF-CSE-CIC-IDS2018-v3,NUM_PKTS_1024_TO_1514_BYTES,True
+NF-CSE-CIC-IDS2018-v3,TCP_WIN_MAX_IN,True
+NF-CSE-CIC-IDS2018-v3,TCP_WIN_MAX_OUT,True
+NF-CSE-CIC-IDS2018-v3,ICMP_TYPE,True
+NF-CSE-CIC-IDS2018-v3,ICMP_IPV4_TYPE,True
+NF-CSE-CIC-IDS2018-v3,DNS_QUERY_TYPE,True
+NF-CSE-CIC-IDS2018-v3,DNS_TTL_ANSWER,True
+NF-CSE-CIC-IDS2018-v3,FTP_COMMAND_RET_CODE,False
+NF-ToN-IoT-v3,PROTOCOL,True
+NF-ToN-IoT-v3,IN_BYTES,True
+NF-ToN-IoT-v3,IN_PKTS,True
+NF-ToN-IoT-v3,OUT_BYTES,True
+NF-ToN-IoT-v3,OUT_PKTS,True
+NF-ToN-IoT-v3,TCP_FLAGS,True
+NF-ToN-IoT-v3,CLIENT_TCP_FLAGS,True
+NF-ToN-IoT-v3,SERVER_TCP_FLAGS,True
+NF-ToN-IoT-v3,FLOW_DURATION_MILLISECONDS,True
+NF-ToN-IoT-v3,DURATION_IN,True
+NF-ToN-IoT-v3,DURATION_OUT,True
+NF-ToN-IoT-v3,MIN_TTL,True
+NF-ToN-IoT-v3,MAX_TTL,True
+NF-ToN-IoT-v3,LONGEST_FLOW_PKT,True
+NF-ToN-IoT-v3,SHORTEST_FLOW_PKT,True
+NF-ToN-IoT-v3,MIN_IP_PKT_LEN,True
+NF-ToN-IoT-v3,MAX_IP_PKT_LEN,True
+NF-ToN-IoT-v3,SRC_TO_DST_SECOND_BYTES,True
+NF-ToN-IoT-v3,DST_TO_SRC_SECOND_BYTES,True
+NF-ToN-IoT-v3,RETRANSMITTED_IN_BYTES,True
+NF-ToN-IoT-v3,RETRANSMITTED_IN_PKTS,True
+NF-ToN-IoT-v3,RETRANSMITTED_OUT_BYTES,True
+NF-ToN-IoT-v3,RETRANSMITTED_OUT_PKTS,True
+NF-ToN-IoT-v3,SRC_TO_DST_AVG_THROUGHPUT,True
+NF-ToN-IoT-v3,DST_TO_SRC_AVG_THROUGHPUT,True
+NF-ToN-IoT-v3,NUM_PKTS_UP_TO_128_BYTES,True
+NF-ToN-IoT-v3,NUM_PKTS_128_TO_256_BYTES,True
+NF-ToN-IoT-v3,NUM_PKTS_256_TO_512_BYTES,True
+NF-ToN-IoT-v3,NUM_PKTS_512_TO_1024_BYTES,True
+NF-ToN-IoT-v3,NUM_PKTS_1024_TO_1514_BYTES,True
+NF-ToN-IoT-v3,TCP_WIN_MAX_IN,True
+NF-ToN-IoT-v3,TCP_WIN_MAX_OUT,True
+NF-ToN-IoT-v3,ICMP_TYPE,True
+NF-ToN-IoT-v3,ICMP_IPV4_TYPE,True
+NF-ToN-IoT-v3,DNS_QUERY_TYPE,True
+NF-ToN-IoT-v3,DNS_TTL_ANSWER,True
+NF-ToN-IoT-v3,FTP_COMMAND_RET_CODE,True
+NF-UNSW-NB15-v3,PROTOCOL,True
+NF-UNSW-NB15-v3,IN_BYTES,True
+NF-UNSW-NB15-v3,IN_PKTS,True
+NF-UNSW-NB15-v3,OUT_BYTES,True
+NF-UNSW-NB15-v3,OUT_PKTS,True
+NF-UNSW-NB15-v3,TCP_FLAGS,True
+NF-UNSW-NB15-v3,CLIENT_TCP_FLAGS,True
+NF-UNSW-NB15-v3,SERVER_TCP_FLAGS,True
+NF-UNSW-NB15-v3,FLOW_DURATION_MILLISECONDS,True
+NF-UNSW-NB15-v3,DURATION_IN,True
+NF-UNSW-NB15-v3,DURATION_OUT,True
+NF-UNSW-NB15-v3,MIN_TTL,True
+NF-UNSW-NB15-v3,MAX_TTL,True
+NF-UNSW-NB15-v3,LONGEST_FLOW_PKT,True
+NF-UNSW-NB15-v3,SHORTEST_FLOW_PKT,True
+NF-UNSW-NB15-v3,MIN_IP_PKT_LEN,True
+NF-UNSW-NB15-v3,MAX_IP_PKT_LEN,True
+NF-UNSW-NB15-v3,SRC_TO_DST_SECOND_BYTES,True
+NF-UNSW-NB15-v3,DST_TO_SRC_SECOND_BYTES,True
+NF-UNSW-NB15-v3,RETRANSMITTED_IN_BYTES,True
+NF-UNSW-NB15-v3,RETRANSMITTED_IN_PKTS,True
+NF-UNSW-NB15-v3,RETRANSMITTED_OUT_BYTES,True
+NF-UNSW-NB15-v3,RETRANSMITTED_OUT_PKTS,True
+NF-UNSW-NB15-v3,SRC_TO_DST_AVG_THROUGHPUT,True
+NF-UNSW-NB15-v3,DST_TO_SRC_AVG_THROUGHPUT,True
+NF-UNSW-NB15-v3,NUM_PKTS_UP_TO_128_BYTES,True
+NF-UNSW-NB15-v3,NUM_PKTS_128_TO_256_BYTES,True
+NF-UNSW-NB15-v3,NUM_PKTS_256_TO_512_BYTES,True
+NF-UNSW-NB15-v3,NUM_PKTS_512_TO_1024_BYTES,True
+NF-UNSW-NB15-v3,NUM_PKTS_1024_TO_1514_BYTES,True
+NF-UNSW-NB15-v3,TCP_WIN_MAX_IN,True
+NF-UNSW-NB15-v3,TCP_WIN_MAX_OUT,True
+NF-UNSW-NB15-v3,ICMP_TYPE,True
+NF-UNSW-NB15-v3,ICMP_IPV4_TYPE,True
+NF-UNSW-NB15-v3,DNS_QUERY_TYPE,True
+NF-UNSW-NB15-v3,DNS_TTL_ANSWER,True
+NF-UNSW-NB15-v3,FTP_COMMAND_RET_CODE,True

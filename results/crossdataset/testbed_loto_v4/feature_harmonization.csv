@@ -1,0 +1,467 @@
+dataset,source_column,canonical_column,unit,used,conversion,note
+ids2017,Destination Port,Destination Port,port number,False,identity,CICFlowMeter
+ids2017,Flow Duration,Flow Duration,microsecond,True,identity,CICFlowMeter
+ids2017,Total Fwd Packets,Total Fwd Packets,count or mean count,True,identity,CICFlowMeter
+ids2017,Total Backward Packets,Total Backward Packets,count or mean count,True,identity,CICFlowMeter
+ids2017,Total Length of Fwd Packets,Total Length of Fwd Packets,bytes,True,identity,CICFlowMeter
+ids2017,Total Length of Bwd Packets,Total Length of Bwd Packets,bytes,True,identity,CICFlowMeter
+ids2017,Fwd Packet Length Max,Fwd Packet Length Max,bytes,True,identity,CICFlowMeter
+ids2017,Fwd Packet Length Min,Fwd Packet Length Min,bytes,True,identity,CICFlowMeter
+ids2017,Fwd Packet Length Mean,Fwd Packet Length Mean,bytes,True,identity,CICFlowMeter
+ids2017,Fwd Packet Length Std,Fwd Packet Length Std,bytes,True,identity,CICFlowMeter
+ids2017,Bwd Packet Length Max,Bwd Packet Length Max,bytes,True,identity,CICFlowMeter
+ids2017,Bwd Packet Length Min,Bwd Packet Length Min,bytes,True,identity,CICFlowMeter
+ids2017,Bwd Packet Length Mean,Bwd Packet Length Mean,bytes,True,identity,CICFlowMeter
+ids2017,Bwd Packet Length Std,Bwd Packet Length Std,bytes,True,identity,CICFlowMeter
+ids2017,Flow Bytes/s,Flow Bytes/s,bytes/s,True,identity,CICFlowMeter
+ids2017,Flow Packets/s,Flow Packets/s,packets/s,True,identity,CICFlowMeter
+ids2017,Flow IAT Mean,Flow IAT Mean,microsecond,True,identity,CICFlowMeter
+ids2017,Flow IAT Std,Flow IAT Std,microsecond,True,identity,CICFlowMeter
+ids2017,Flow IAT Max,Flow IAT Max,microsecond,True,identity,CICFlowMeter
+ids2017,Flow IAT Min,Flow IAT Min,microsecond,True,identity,CICFlowMeter
+ids2017,Fwd IAT Total,Fwd IAT Total,microsecond,True,identity,CICFlowMeter
+ids2017,Fwd IAT Mean,Fwd IAT Mean,microsecond,True,identity,CICFlowMeter
+ids2017,Fwd IAT Std,Fwd IAT Std,microsecond,True,identity,CICFlowMeter
+ids2017,Fwd IAT Max,Fwd IAT Max,microsecond,True,identity,CICFlowMeter
+ids2017,Fwd IAT Min,Fwd IAT Min,microsecond,True,identity,CICFlowMeter
+ids2017,Bwd IAT Total,Bwd IAT Total,microsecond,True,identity,CICFlowMeter
+ids2017,Bwd IAT Mean,Bwd IAT Mean,microsecond,True,identity,CICFlowMeter
+ids2017,Bwd IAT Std,Bwd IAT Std,microsecond,True,identity,CICFlowMeter
+ids2017,Bwd IAT Max,Bwd IAT Max,microsecond,True,identity,CICFlowMeter
+ids2017,Bwd IAT Min,Bwd IAT Min,microsecond,True,identity,CICFlowMeter
+ids2017,Fwd PSH Flags,Fwd PSH Flags,count or mean count,True,identity,CICFlowMeter
+ids2017,Bwd PSH Flags,Bwd PSH Flags,count or mean count,True,identity,CICFlowMeter
+ids2017,Fwd URG Flags,Fwd URG Flags,count or mean count,True,identity,CICFlowMeter
+ids2017,Bwd URG Flags,Bwd URG Flags,count or mean count,True,identity,CICFlowMeter
+ids2017,Fwd Header Length,Fwd Header Length,bytes,True,identity,CICFlowMeter
+ids2017,Bwd Header Length,Bwd Header Length,bytes,True,identity,CICFlowMeter
+ids2017,Fwd Packets/s,Fwd Packets/s,packets/s,True,identity,CICFlowMeter
+ids2017,Bwd Packets/s,Bwd Packets/s,packets/s,True,identity,CICFlowMeter
+ids2017,Min Packet Length,Min Packet Length,bytes,True,identity,CICFlowMeter
+ids2017,Max Packet Length,Max Packet Length,bytes,True,identity,CICFlowMeter
+ids2017,Packet Length Mean,Packet Length Mean,bytes,True,identity,CICFlowMeter
+ids2017,Packet Length Std,Packet Length Std,bytes,True,identity,CICFlowMeter
+ids2017,Packet Length Variance,Packet Length Variance,bytes^2,True,identity,CICFlowMeter
+ids2017,FIN Flag Count,FIN Flag Count,count or mean count,True,identity,CICFlowMeter
+ids2017,SYN Flag Count,SYN Flag Count,count or mean count,True,identity,CICFlowMeter
+ids2017,RST Flag Count,RST Flag Count,count or mean count,True,identity,CICFlowMeter
+ids2017,PSH Flag Count,PSH Flag Count,count or mean count,True,identity,CICFlowMeter
+ids2017,ACK Flag Count,ACK Flag Count,count or mean count,True,identity,CICFlowMeter
+ids2017,URG Flag Count,URG Flag Count,count or mean count,True,identity,CICFlowMeter
+ids2017,CWE Flag Count,CWE Flag Count,count or mean count,True,identity,CICFlowMeter
+ids2017,ECE Flag Count,ECE Flag Count,count or mean count,True,identity,CICFlowMeter
+ids2017,Down/Up Ratio,Down/Up Ratio,ratio,True,identity,CICFlowMeter
+ids2017,Average Packet Size,Average Packet Size,bytes,True,identity,CICFlowMeter
+ids2017,Avg Fwd Segment Size,Avg Fwd Segment Size,bytes,True,identity,CICFlowMeter
+ids2017,Avg Bwd Segment Size,Avg Bwd Segment Size,bytes,True,identity,CICFlowMeter
+ids2017,Fwd Avg Bytes/Bulk,Fwd Avg Bytes/Bulk,bytes,True,identity,CICFlowMeter
+ids2017,Fwd Avg Packets/Bulk,Fwd Avg Packets/Bulk,count or mean count,True,identity,CICFlowMeter
+ids2017,Fwd Avg Bulk Rate,Fwd Avg Bulk Rate,bytes/s,True,identity,CICFlowMeter
+ids2017,Bwd Avg Bytes/Bulk,Bwd Avg Bytes/Bulk,bytes,True,identity,CICFlowMeter
+ids2017,Bwd Avg Packets/Bulk,Bwd Avg Packets/Bulk,count or mean count,True,identity,CICFlowMeter
+ids2017,Bwd Avg Bulk Rate,Bwd Avg Bulk Rate,bytes/s,True,identity,CICFlowMeter
+ids2017,Subflow Fwd Packets,Subflow Fwd Packets,count or mean count,True,identity,CICFlowMeter
+ids2017,Subflow Fwd Bytes,Subflow Fwd Bytes,bytes,True,identity,CICFlowMeter
+ids2017,Subflow Bwd Packets,Subflow Bwd Packets,count or mean count,True,identity,CICFlowMeter
+ids2017,Subflow Bwd Bytes,Subflow Bwd Bytes,bytes,True,identity,CICFlowMeter
+ids2017,Init_Win_bytes_forward,Init_Win_bytes_forward,bytes,True,identity,CICFlowMeter
+ids2017,Init_Win_bytes_backward,Init_Win_bytes_backward,bytes,True,identity,CICFlowMeter
+ids2017,act_data_pkt_fwd,act_data_pkt_fwd,count or mean count,True,identity,CICFlowMeter
+ids2017,min_seg_size_forward,min_seg_size_forward,bytes,True,identity,CICFlowMeter
+ids2017,Active Mean,Active Mean,microsecond,True,identity,CICFlowMeter
+ids2017,Active Std,Active Std,microsecond,True,identity,CICFlowMeter
+ids2017,Active Max,Active Max,microsecond,True,identity,CICFlowMeter
+ids2017,Active Min,Active Min,microsecond,True,identity,CICFlowMeter
+ids2017,Idle Mean,Idle Mean,microsecond,True,identity,CICFlowMeter
+ids2017,Idle Std,Idle Std,microsecond,True,identity,CICFlowMeter
+ids2017,Idle Max,Idle Max,microsecond,True,identity,CICFlowMeter
+ids2017,Idle Min,Idle Min,microsecond,True,identity,CICFlowMeter
+ids2018,Dst Port,Destination Port,port number,False,identity,CICFlowMeter
+ids2018,Flow Duration,Flow Duration,microsecond,True,identity,CICFlowMeter
+ids2018,Tot Fwd Pkts,Total Fwd Packets,count or mean count,True,identity,CICFlowMeter
+ids2018,Tot Bwd Pkts,Total Backward Packets,count or mean count,True,identity,CICFlowMeter
+ids2018,TotLen Fwd Pkts,Total Length of Fwd Packets,bytes,True,identity,CICFlowMeter
+ids2018,TotLen Bwd Pkts,Total Length of Bwd Packets,bytes,True,identity,CICFlowMeter
+ids2018,Fwd Pkt Len Max,Fwd Packet Length Max,bytes,True,identity,CICFlowMeter
+ids2018,Fwd Pkt Len Min,Fwd Packet Length Min,bytes,True,identity,CICFlowMeter
+ids2018,Fwd Pkt Len Mean,Fwd Packet Length Mean,bytes,True,identity,CICFlowMeter
+ids2018,Fwd Pkt Len Std,Fwd Packet Length Std,bytes,True,identity,CICFlowMeter
+ids2018,Bwd Pkt Len Max,Bwd Packet Length Max,bytes,True,identity,CICFlowMeter
+ids2018,Bwd Pkt Len Min,Bwd Packet Length Min,bytes,True,identity,CICFlowMeter
+ids2018,Bwd Pkt Len Mean,Bwd Packet Length Mean,bytes,True,identity,CICFlowMeter
+ids2018,Bwd Pkt Len Std,Bwd Packet Length Std,bytes,True,identity,CICFlowMeter
+ids2018,Flow Byts/s,Flow Bytes/s,bytes/s,True,identity,CICFlowMeter
+ids2018,Flow Pkts/s,Flow Packets/s,packets/s,True,identity,CICFlowMeter
+ids2018,Flow IAT Mean,Flow IAT Mean,microsecond,True,identity,CICFlowMeter
+ids2018,Flow IAT Std,Flow IAT Std,microsecond,True,identity,CICFlowMeter
+ids2018,Flow IAT Max,Flow IAT Max,microsecond,True,identity,CICFlowMeter
+ids2018,Flow IAT Min,Flow IAT Min,microsecond,True,identity,CICFlowMeter
+ids2018,Fwd IAT Tot,Fwd IAT Total,microsecond,True,identity,CICFlowMeter
+ids2018,Fwd IAT Mean,Fwd IAT Mean,microsecond,True,identity,CICFlowMeter
+ids2018,Fwd IAT Std,Fwd IAT Std,microsecond,True,identity,CICFlowMeter
+ids2018,Fwd IAT Max,Fwd IAT Max,microsecond,True,identity,CICFlowMeter
+ids2018,Fwd IAT Min,Fwd IAT Min,microsecond,True,identity,CICFlowMeter
+ids2018,Bwd IAT Tot,Bwd IAT Total,microsecond,True,identity,CICFlowMeter
+ids2018,Bwd IAT Mean,Bwd IAT Mean,microsecond,True,identity,CICFlowMeter
+ids2018,Bwd IAT Std,Bwd IAT Std,microsecond,True,identity,CICFlowMeter
+ids2018,Bwd IAT Max,Bwd IAT Max,microsecond,True,identity,CICFlowMeter
+ids2018,Bwd IAT Min,Bwd IAT Min,microsecond,True,identity,CICFlowMeter
+ids2018,Fwd PSH Flags,Fwd PSH Flags,count or mean count,True,identity,CICFlowMeter
+ids2018,Bwd PSH Flags,Bwd PSH Flags,count or mean count,True,identity,CICFlowMeter
+ids2018,Fwd URG Flags,Fwd URG Flags,count or mean count,True,identity,CICFlowMeter
+ids2018,Bwd URG Flags,Bwd URG Flags,count or mean count,True,identity,CICFlowMeter
+ids2018,Fwd Header Len,Fwd Header Length,bytes,True,identity,CICFlowMeter
+ids2018,Bwd Header Len,Bwd Header Length,bytes,True,identity,CICFlowMeter
+ids2018,Fwd Pkts/s,Fwd Packets/s,packets/s,True,identity,CICFlowMeter
+ids2018,Bwd Pkts/s,Bwd Packets/s,packets/s,True,identity,CICFlowMeter
+ids2018,Pkt Len Min,Min Packet Length,bytes,True,identity,CICFlowMeter
+ids2018,Pkt Len Max,Max Packet Length,bytes,True,identity,CICFlowMeter
+ids2018,Pkt Len Mean,Packet Length Mean,bytes,True,identity,CICFlowMeter
+ids2018,Pkt Len Std,Packet Length Std,bytes,True,identity,CICFlowMeter
+ids2018,Pkt Len Var,Packet Length Variance,bytes^2,True,identity,CICFlowMeter
+ids2018,FIN Flag Cnt,FIN Flag Count,count or mean count,True,identity,CICFlowMeter
+ids2018,SYN Flag Cnt,SYN Flag Count,count or mean count,True,identity,CICFlowMeter
+ids2018,RST Flag Cnt,RST Flag Count,count or mean count,True,identity,CICFlowMeter
+ids2018,PSH Flag Cnt,PSH Flag Count,count or mean count,True,identity,CICFlowMeter
+ids2018,ACK Flag Cnt,ACK Flag Count,count or mean count,True,identity,CICFlowMeter
+ids2018,URG Flag Cnt,URG Flag Count,count or mean count,True,identity,CICFlowMeter
+ids2018,CWE Flag Count,CWE Flag Count,count or mean count,True,identity,CICFlowMeter
+ids2018,ECE Flag Cnt,ECE Flag Count,count or mean count,True,identity,CICFlowMeter
+ids2018,Down/Up Ratio,Down/Up Ratio,ratio,True,identity,CICFlowMeter
+ids2018,Pkt Size Avg,Average Packet Size,bytes,True,identity,CICFlowMeter
+ids2018,Fwd Seg Size Avg,Avg Fwd Segment Size,bytes,True,identity,CICFlowMeter
+ids2018,Bwd Seg Size Avg,Avg Bwd Segment Size,bytes,True,identity,CICFlowMeter
+ids2018,Fwd Byts/b Avg,Fwd Avg Bytes/Bulk,bytes,True,identity,CICFlowMeter
+ids2018,Fwd Pkts/b Avg,Fwd Avg Packets/Bulk,count or mean count,True,identity,CICFlowMeter
+ids2018,Fwd Blk Rate Avg,Fwd Avg Bulk Rate,bytes/s,True,identity,CICFlowMeter
+ids2018,Bwd Byts/b Avg,Bwd Avg Bytes/Bulk,bytes,True,identity,CICFlowMeter
+ids2018,Bwd Pkts/b Avg,Bwd Avg Packets/Bulk,count or mean count,True,identity,CICFlowMeter
+ids2018,Bwd Blk Rate Avg,Bwd Avg Bulk Rate,bytes/s,True,identity,CICFlowMeter
+ids2018,Subflow Fwd Pkts,Subflow Fwd Packets,count or mean count,True,identity,CICFlowMeter
+ids2018,Subflow Fwd Byts,Subflow Fwd Bytes,bytes,True,identity,CICFlowMeter
+ids2018,Subflow Bwd Pkts,Subflow Bwd Packets,count or mean count,True,identity,CICFlowMeter
+ids2018,Subflow Bwd Byts,Subflow Bwd Bytes,bytes,True,identity,CICFlowMeter
+ids2018,Init Fwd Win Byts,Init_Win_bytes_forward,bytes,True,identity,CICFlowMeter
+ids2018,Init Bwd Win Byts,Init_Win_bytes_backward,bytes,True,identity,CICFlowMeter
+ids2018,Fwd Act Data Pkts,act_data_pkt_fwd,count or mean count,True,identity,CICFlowMeter
+ids2018,Fwd Seg Size Min,min_seg_size_forward,bytes,True,identity,CICFlowMeter
+ids2018,Active Mean,Active Mean,microsecond,True,identity,CICFlowMeter
+ids2018,Active Std,Active Std,microsecond,True,identity,CICFlowMeter
+ids2018,Active Max,Active Max,microsecond,True,identity,CICFlowMeter
+ids2018,Active Min,Active Min,microsecond,True,identity,CICFlowMeter
+ids2018,Idle Mean,Idle Mean,microsecond,True,identity,CICFlowMeter
+ids2018,Idle Std,Idle Std,microsecond,True,identity,CICFlowMeter
+ids2018,Idle Max,Idle Max,microsecond,True,identity,CICFlowMeter
+ids2018,Idle Min,Idle Min,microsecond,True,identity,CICFlowMeter
+cic_unsw_nb15,Dst Port,Destination Port,port number,False,identity,CICFlowMeter
+cic_unsw_nb15,Flow Duration,Flow Duration,microsecond,True,identity,CICFlowMeter
+cic_unsw_nb15,Total Fwd Packet,Total Fwd Packets,count or mean count,True,identity,CICFlowMeter
+cic_unsw_nb15,Total Bwd packets,Total Backward Packets,count or mean count,True,identity,CICFlowMeter
+cic_unsw_nb15,Total Length of Fwd Packet,Total Length of Fwd Packets,bytes,True,identity,CICFlowMeter
+cic_unsw_nb15,Total Length of Bwd Packet,Total Length of Bwd Packets,bytes,True,identity,CICFlowMeter
+cic_unsw_nb15,Fwd Packet Length Max,Fwd Packet Length Max,bytes,True,identity,CICFlowMeter
+cic_unsw_nb15,Fwd Packet Length Min,Fwd Packet Length Min,bytes,True,identity,CICFlowMeter
+cic_unsw_nb15,Fwd Packet Length Mean,Fwd Packet Length Mean,bytes,True,identity,CICFlowMeter
+cic_unsw_nb15,Fwd Packet Length Std,Fwd Packet Length Std,bytes,True,identity,CICFlowMeter
+cic_unsw_nb15,Bwd Packet Length Max,Bwd Packet Length Max,bytes,True,identity,CICFlowMeter
+cic_unsw_nb15,Bwd Packet Length Min,Bwd Packet Length Min,bytes,True,identity,CICFlowMeter
+cic_unsw_nb15,Bwd Packet Length Mean,Bwd Packet Length Mean,bytes,True,identity,CICFlowMeter
+cic_unsw_nb15,Bwd Packet Length Std,Bwd Packet Length Std,bytes,True,identity,CICFlowMeter
+cic_unsw_nb15,Flow Bytes/s,Flow Bytes/s,bytes/s,True,identity,CICFlowMeter
+cic_unsw_nb15,Flow Packets/s,Flow Packets/s,packets/s,True,identity,CICFlowMeter
+cic_unsw_nb15,Flow IAT Mean,Flow IAT Mean,microsecond,True,identity,CICFlowMeter
+cic_unsw_nb15,Flow IAT Std,Flow IAT Std,microsecond,True,identity,CICFlowMeter
+cic_unsw_nb15,Flow IAT Max,Flow IAT Max,microsecond,True,identity,CICFlowMeter
+cic_unsw_nb15,Flow IAT Min,Flow IAT Min,microsecond,True,identity,CICFlowMeter
+cic_unsw_nb15,Fwd IAT Total,Fwd IAT Total,microsecond,True,identity,CICFlowMeter
+cic_unsw_nb15,Fwd IAT Mean,Fwd IAT Mean,microsecond,True,identity,CICFlowMeter
+cic_unsw_nb15,Fwd IAT Std,Fwd IAT Std,microsecond,True,identity,CICFlowMeter
+cic_unsw_nb15,Fwd IAT Max,Fwd IAT Max,microsecond,True,identity,CICFlowMeter
+cic_unsw_nb15,Fwd IAT Min,Fwd IAT Min,microsecond,True,identity,CICFlowMeter
+cic_unsw_nb15,Bwd IAT Total,Bwd IAT Total,microsecond,True,identity,CICFlowMeter
+cic_unsw_nb15,Bwd IAT Mean,Bwd IAT Mean,microsecond,True,identity,CICFlowMeter
+cic_unsw_nb15,Bwd IAT Std,Bwd IAT Std,microsecond,True,identity,CICFlowMeter
+cic_unsw_nb15,Bwd IAT Max,Bwd IAT Max,microsecond,True,identity,CICFlowMeter
+cic_unsw_nb15,Bwd IAT Min,Bwd IAT Min,microsecond,True,identity,CICFlowMeter
+cic_unsw_nb15,Fwd PSH Flags,Fwd PSH Flags,count or mean count,True,identity,CICFlowMeter
+cic_unsw_nb15,Bwd PSH Flags,Bwd PSH Flags,count or mean count,True,identity,CICFlowMeter
+cic_unsw_nb15,Fwd URG Flags,Fwd URG Flags,count or mean count,True,identity,CICFlowMeter
+cic_unsw_nb15,Bwd URG Flags,Bwd URG Flags,count or mean count,True,identity,CICFlowMeter
+cic_unsw_nb15,Fwd Header Length,Fwd Header Length,bytes,True,identity,CICFlowMeter
+cic_unsw_nb15,Bwd Header Length,Bwd Header Length,bytes,True,identity,CICFlowMeter
+cic_unsw_nb15,Fwd Packets/s,Fwd Packets/s,packets/s,True,identity,CICFlowMeter
+cic_unsw_nb15,Bwd Packets/s,Bwd Packets/s,packets/s,True,identity,CICFlowMeter
+cic_unsw_nb15,Packet Length Min,Min Packet Length,bytes,True,identity,CICFlowMeter
+cic_unsw_nb15,Packet Length Max,Max Packet Length,bytes,True,identity,CICFlowMeter
+cic_unsw_nb15,Packet Length Mean,Packet Length Mean,bytes,True,identity,CICFlowMeter
+cic_unsw_nb15,Packet Length Std,Packet Length Std,bytes,True,identity,CICFlowMeter
+cic_unsw_nb15,Packet Length Variance,Packet Length Variance,bytes^2,True,identity,CICFlowMeter
+cic_unsw_nb15,FIN Flag Count,FIN Flag Count,count or mean count,True,identity,CICFlowMeter
+cic_unsw_nb15,SYN Flag Count,SYN Flag Count,count or mean count,True,identity,CICFlowMeter
+cic_unsw_nb15,RST Flag Count,RST Flag Count,count or mean count,True,identity,CICFlowMeter
+cic_unsw_nb15,PSH Flag Count,PSH Flag Count,count or mean count,True,identity,CICFlowMeter
+cic_unsw_nb15,ACK Flag Count,ACK Flag Count,count or mean count,True,identity,CICFlowMeter
+cic_unsw_nb15,URG Flag Count,URG Flag Count,count or mean count,True,identity,CICFlowMeter
+cic_unsw_nb15,CWR Flag Count,CWE Flag Count,count or mean count,True,identity,CICFlowMeter
+cic_unsw_nb15,ECE Flag Count,ECE Flag Count,count or mean count,True,identity,CICFlowMeter
+cic_unsw_nb15,Down/Up Ratio,Down/Up Ratio,ratio,True,identity,CICFlowMeter
+cic_unsw_nb15,Average Packet Size,Average Packet Size,bytes,True,identity,CICFlowMeter
+cic_unsw_nb15,Fwd Segment Size Avg,Avg Fwd Segment Size,bytes,True,identity,CICFlowMeter
+cic_unsw_nb15,Bwd Segment Size Avg,Avg Bwd Segment Size,bytes,True,identity,CICFlowMeter
+cic_unsw_nb15,Fwd Bytes/Bulk Avg,Fwd Avg Bytes/Bulk,bytes,True,identity,CICFlowMeter
+cic_unsw_nb15,Fwd Packet/Bulk Avg,Fwd Avg Packets/Bulk,count or mean count,True,identity,CICFlowMeter
+cic_unsw_nb15,Fwd Bulk Rate Avg,Fwd Avg Bulk Rate,bytes/s,True,identity,CICFlowMeter
+cic_unsw_nb15,Bwd Bytes/Bulk Avg,Bwd Avg Bytes/Bulk,bytes,True,identity,CICFlowMeter
+cic_unsw_nb15,Bwd Packet/Bulk Avg,Bwd Avg Packets/Bulk,count or mean count,True,identity,CICFlowMeter
+cic_unsw_nb15,Bwd Bulk Rate Avg,Bwd Avg Bulk Rate,bytes/s,True,identity,CICFlowMeter
+cic_unsw_nb15,Subflow Fwd Packets,Subflow Fwd Packets,count or mean count,True,identity,CICFlowMeter
+cic_unsw_nb15,Subflow Fwd Bytes,Subflow Fwd Bytes,bytes,True,identity,CICFlowMeter
+cic_unsw_nb15,Subflow Bwd Packets,Subflow Bwd Packets,count or mean count,True,identity,CICFlowMeter
+cic_unsw_nb15,Subflow Bwd Bytes,Subflow Bwd Bytes,bytes,True,identity,CICFlowMeter
+cic_unsw_nb15,FWD Init Win Bytes,Init_Win_bytes_forward,bytes,True,identity,CICFlowMeter
+cic_unsw_nb15,Bwd Init Win Bytes,Init_Win_bytes_backward,bytes,True,identity,CICFlowMeter
+cic_unsw_nb15,Fwd Act Data Pkts,act_data_pkt_fwd,count or mean count,True,identity,CICFlowMeter
+cic_unsw_nb15,Fwd Seg Size Min,min_seg_size_forward,bytes,True,identity,CICFlowMeter
+cic_unsw_nb15,Active Mean,Active Mean,microsecond,True,identity,CICFlowMeter
+cic_unsw_nb15,Active Std,Active Std,microsecond,True,identity,CICFlowMeter
+cic_unsw_nb15,Active Max,Active Max,microsecond,True,identity,CICFlowMeter
+cic_unsw_nb15,Active Min,Active Min,microsecond,True,identity,CICFlowMeter
+cic_unsw_nb15,Idle Mean,Idle Mean,microsecond,True,identity,CICFlowMeter
+cic_unsw_nb15,Idle Std,Idle Std,microsecond,True,identity,CICFlowMeter
+cic_unsw_nb15,Idle Max,Idle Max,microsecond,True,identity,CICFlowMeter
+cic_unsw_nb15,Idle Min,Idle Min,microsecond,True,identity,CICFlowMeter
+NF-BoT-IoT-v3,FLOW_START_MILLISECONDS,FLOW_START_MILLISECONDS,millisecond,False,identity,Flow start timestamp in milliseconds
+NF-BoT-IoT-v3,FLOW_END_MILLISECONDS,FLOW_END_MILLISECONDS,millisecond,False,identity,Flow end timestamp in milliseconds
+NF-BoT-IoT-v3,IPV4_SRC_ADDR,IPV4_SRC_ADDR,native code/count (no conversion),False,identity,IPv4 source address
+NF-BoT-IoT-v3,L4_SRC_PORT,L4_SRC_PORT,native code/count (no conversion),False,identity,IPv4 source port number
+NF-BoT-IoT-v3,IPV4_DST_ADDR,IPV4_DST_ADDR,native code/count (no conversion),False,identity,IPv4 destination address
+NF-BoT-IoT-v3,L4_DST_PORT,L4_DST_PORT,native code/count (no conversion),False,identity,IPv4 destination port number
+NF-BoT-IoT-v3,PROTOCOL,PROTOCOL,bytes,True,identity,IP protocol identifier byte
+NF-BoT-IoT-v3,L7_PROTO,L7_PROTO,native code/count (no conversion),False,identity,Layer 7 protocol (numeric)
+NF-BoT-IoT-v3,IN_BYTES,IN_BYTES,bytes,True,identity,Incoming number of bytes
+NF-BoT-IoT-v3,IN_PKTS,IN_PKTS,count,True,identity,Incoming number of packets
+NF-BoT-IoT-v3,OUT_BYTES,OUT_BYTES,bytes,True,identity,Outgoing number of bytes
+NF-BoT-IoT-v3,OUT_PKTS,OUT_PKTS,count,True,identity,Outgoing number of packets
+NF-BoT-IoT-v3,TCP_FLAGS,TCP_FLAGS,native code/count (no conversion),True,identity,Cumulative of all TCP flags
+NF-BoT-IoT-v3,CLIENT_TCP_FLAGS,CLIENT_TCP_FLAGS,native code/count (no conversion),True,identity,Cumulative of all client TCP flags
+NF-BoT-IoT-v3,SERVER_TCP_FLAGS,SERVER_TCP_FLAGS,native code/count (no conversion),True,identity,Cumulative of all server TCP flags
+NF-BoT-IoT-v3,FLOW_DURATION_MILLISECONDS,FLOW_DURATION_MILLISECONDS,millisecond,True,identity,Flow duration in milliseconds
+NF-BoT-IoT-v3,DURATION_IN,DURATION_IN,millisecond,True,identity,Client to Server stream duration (msec)
+NF-BoT-IoT-v3,DURATION_OUT,DURATION_OUT,millisecond,True,identity,Client to Server stream duration (msec)
+NF-BoT-IoT-v3,MIN_TTL,MIN_TTL,native code/count (no conversion),True,identity,Min flow TTL
+NF-BoT-IoT-v3,MAX_TTL,MAX_TTL,native code/count (no conversion),True,identity,Max flow TTL
+NF-BoT-IoT-v3,LONGEST_FLOW_PKT,LONGEST_FLOW_PKT,bytes,True,identity,Longest packet (bytes) of the flow
+NF-BoT-IoT-v3,SHORTEST_FLOW_PKT,SHORTEST_FLOW_PKT,bytes,True,identity,Shortest packet (bytes) of the flow
+NF-BoT-IoT-v3,MIN_IP_PKT_LEN,MIN_IP_PKT_LEN,bytes,True,identity,Len of the smallest flow IP packet observed
+NF-BoT-IoT-v3,MAX_IP_PKT_LEN,MAX_IP_PKT_LEN,bytes,True,identity,Len of the largest flow IP packet observed
+NF-BoT-IoT-v3,SRC_TO_DST_SECOND_BYTES,SRC_TO_DST_SECOND_BYTES,bytes/s,True,identity,Src to dst Bytes/sec
+NF-BoT-IoT-v3,DST_TO_SRC_SECOND_BYTES,DST_TO_SRC_SECOND_BYTES,bytes/s,True,identity,Dst to src Bytes/sec
+NF-BoT-IoT-v3,RETRANSMITTED_IN_BYTES,RETRANSMITTED_IN_BYTES,bytes,True,identity,Number of retransmitted TCP flow bytes (src->dst)
+NF-BoT-IoT-v3,RETRANSMITTED_IN_PKTS,RETRANSMITTED_IN_PKTS,count,True,identity,Number of retransmitted TCP flow packets (src->dst)
+NF-BoT-IoT-v3,RETRANSMITTED_OUT_BYTES,RETRANSMITTED_OUT_BYTES,bytes,True,identity,Number of retransmitted TCP flow bytes (dst->src)
+NF-BoT-IoT-v3,RETRANSMITTED_OUT_PKTS,RETRANSMITTED_OUT_PKTS,count,True,identity,Number of retransmitted TCP flow packets (dst->src)
+NF-BoT-IoT-v3,SRC_TO_DST_AVG_THROUGHPUT,SRC_TO_DST_AVG_THROUGHPUT,bits/s,True,identity,Src to dst average thpt (bps)
+NF-BoT-IoT-v3,DST_TO_SRC_AVG_THROUGHPUT,DST_TO_SRC_AVG_THROUGHPUT,bits/s,True,identity,Dst to src average thpt (bps)
+NF-BoT-IoT-v3,NUM_PKTS_UP_TO_128_BYTES,NUM_PKTS_UP_TO_128_BYTES,count,True,identity,Packets whose IP size <= 128
+NF-BoT-IoT-v3,NUM_PKTS_128_TO_256_BYTES,NUM_PKTS_128_TO_256_BYTES,count,True,identity,Packets whose IP size > 128 and <= 256
+NF-BoT-IoT-v3,NUM_PKTS_256_TO_512_BYTES,NUM_PKTS_256_TO_512_BYTES,count,True,identity,Packets whose IP size > 256 and <= 512
+NF-BoT-IoT-v3,NUM_PKTS_512_TO_1024_BYTES,NUM_PKTS_512_TO_1024_BYTES,count,True,identity,Packets whose IP size > 512 and <= 1024
+NF-BoT-IoT-v3,NUM_PKTS_1024_TO_1514_BYTES,NUM_PKTS_1024_TO_1514_BYTES,count,True,identity,Packets whose IP size >ï¿½ï¿½1024 and <= 1514
+NF-BoT-IoT-v3,TCP_WIN_MAX_IN,TCP_WIN_MAX_IN,bytes,True,identity,Max TCP Window (src->dst)
+NF-BoT-IoT-v3,TCP_WIN_MAX_OUT,TCP_WIN_MAX_OUT,bytes,True,identity,Max TCP Window (dst->src)
+NF-BoT-IoT-v3,ICMP_TYPE,ICMP_TYPE,native code/count (no conversion),True,identity,ICMP Type * 256 + ICMP code
+NF-BoT-IoT-v3,ICMP_IPV4_TYPE,ICMP_IPV4_TYPE,native code/count (no conversion),True,identity,ICMP Type
+NF-BoT-IoT-v3,DNS_QUERY_ID,DNS_QUERY_ID,native code/count (no conversion),False,identity,DNS query transaction Id
+NF-BoT-IoT-v3,DNS_QUERY_TYPE,DNS_QUERY_TYPE,native code/count (no conversion),True,identity,"DNS query type (e.g. 1=A, 2=NS..)"
+NF-BoT-IoT-v3,DNS_TTL_ANSWER,DNS_TTL_ANSWER,native code/count (no conversion),True,identity,TTL of the first A record (if any)
+NF-BoT-IoT-v3,FTP_COMMAND_RET_CODE,FTP_COMMAND_RET_CODE,native code/count (no conversion),True,identity,FTP client command return code
+NF-BoT-IoT-v3,SRC_TO_DST_IAT_MIN,SRC_TO_DST_IAT_MIN,not specified in supplied feature dictionary,False,identity,Minimum Inter-Packet Arrval Time (src->dst)
+NF-BoT-IoT-v3,SRC_TO_DST_IAT_MAX,SRC_TO_DST_IAT_MAX,not specified in supplied feature dictionary,False,identity,Maximum Inter-Packet Arrval Time (src->dst)
+NF-BoT-IoT-v3,SRC_TO_DST_IAT_AVG,SRC_TO_DST_IAT_AVG,not specified in supplied feature dictionary,False,identity,Average Inter-Packet Arrval Time (src->dst)
+NF-BoT-IoT-v3,SRC_TO_DST_IAT_STDDEV,SRC_TO_DST_IAT_STDDEV,not specified in supplied feature dictionary,False,identity,Sandard Deviaion Inter-Packet Arrval Time (src->dst)
+NF-BoT-IoT-v3,DST_TO_SRC_IAT_MIN,DST_TO_SRC_IAT_MIN,not specified in supplied feature dictionary,False,identity,Minimum Inter-Packet Arrval Time (dst > src)
+NF-BoT-IoT-v3,DST_TO_SRC_IAT_MAX,DST_TO_SRC_IAT_MAX,not specified in supplied feature dictionary,False,identity,Minimum Inter-Packet Arrval Time  (dst > src)
+NF-BoT-IoT-v3,DST_TO_SRC_IAT_AVG,DST_TO_SRC_IAT_AVG,not specified in supplied feature dictionary,False,identity,Minimum Inter-Packet Arrval Time  (dst > src)
+NF-BoT-IoT-v3,DST_TO_SRC_IAT_STDDEV,DST_TO_SRC_IAT_STDDEV,not specified in supplied feature dictionary,False,identity,Minimum Inter-Packet Arrval Time  (dst > src)
+NF-BoT-IoT-v3,Label,Label,native code/count (no conversion),False,identity,label column
+NF-BoT-IoT-v3,Attack,Attack,native code/count (no conversion),False,identity,label column
+NF-CSE-CIC-IDS2018-v3,FLOW_START_MILLISECONDS,FLOW_START_MILLISECONDS,millisecond,False,identity,Flow start timestamp in milliseconds
+NF-CSE-CIC-IDS2018-v3,FLOW_END_MILLISECONDS,FLOW_END_MILLISECONDS,millisecond,False,identity,Flow end timestamp in milliseconds
+NF-CSE-CIC-IDS2018-v3,IPV4_SRC_ADDR,IPV4_SRC_ADDR,native code/count (no conversion),False,identity,IPv4 source address
+NF-CSE-CIC-IDS2018-v3,L4_SRC_PORT,L4_SRC_PORT,native code/count (no conversion),False,identity,IPv4 source port number
+NF-CSE-CIC-IDS2018-v3,IPV4_DST_ADDR,IPV4_DST_ADDR,native code/count (no conversion),False,identity,IPv4 destination address
+NF-CSE-CIC-IDS2018-v3,L4_DST_PORT,L4_DST_PORT,native code/count (no conversion),False,identity,IPv4 destination port number
+NF-CSE-CIC-IDS2018-v3,PROTOCOL,PROTOCOL,bytes,True,identity,IP protocol identifier byte
+NF-CSE-CIC-IDS2018-v3,L7_PROTO,L7_PROTO,native code/count (no conversion),False,identity,Layer 7 protocol (numeric)
+NF-CSE-CIC-IDS2018-v3,IN_BYTES,IN_BYTES,bytes,True,identity,Incoming number of bytes
+NF-CSE-CIC-IDS2018-v3,IN_PKTS,IN_PKTS,count,True,identity,Incoming number of packets
+NF-CSE-CIC-IDS2018-v3,OUT_BYTES,OUT_BYTES,bytes,True,identity,Outgoing number of bytes
+NF-CSE-CIC-IDS2018-v3,OUT_PKTS,OUT_PKTS,count,True,identity,Outgoing number of packets
+NF-CSE-CIC-IDS2018-v3,TCP_FLAGS,TCP_FLAGS,native code/count (no conversion),True,identity,Cumulative of all TCP flags
+NF-CSE-CIC-IDS2018-v3,CLIENT_TCP_FLAGS,CLIENT_TCP_FLAGS,native code/count (no conversion),True,identity,Cumulative of all client TCP flags
+NF-CSE-CIC-IDS2018-v3,SERVER_TCP_FLAGS,SERVER_TCP_FLAGS,native code/count (no conversion),True,identity,Cumulative of all server TCP flags
+NF-CSE-CIC-IDS2018-v3,FLOW_DURATION_MILLISECONDS,FLOW_DURATION_MILLISECONDS,millisecond,True,identity,Flow duration in milliseconds
+NF-CSE-CIC-IDS2018-v3,DURATION_IN,DURATION_IN,millisecond,True,identity,Client to Server stream duration (msec)
+NF-CSE-CIC-IDS2018-v3,DURATION_OUT,DURATION_OUT,millisecond,True,identity,Client to Server stream duration (msec)
+NF-CSE-CIC-IDS2018-v3,MIN_TTL,MIN_TTL,native code/count (no conversion),True,identity,Min flow TTL
+NF-CSE-CIC-IDS2018-v3,MAX_TTL,MAX_TTL,native code/count (no conversion),True,identity,Max flow TTL
+NF-CSE-CIC-IDS2018-v3,LONGEST_FLOW_PKT,LONGEST_FLOW_PKT,bytes,True,identity,Longest packet (bytes) of the flow
+NF-CSE-CIC-IDS2018-v3,SHORTEST_FLOW_PKT,SHORTEST_FLOW_PKT,bytes,True,identity,Shortest packet (bytes) of the flow
+NF-CSE-CIC-IDS2018-v3,MIN_IP_PKT_LEN,MIN_IP_PKT_LEN,bytes,True,identity,Len of the smallest flow IP packet observed
+NF-CSE-CIC-IDS2018-v3,MAX_IP_PKT_LEN,MAX_IP_PKT_LEN,bytes,True,identity,Len of the largest flow IP packet observed
+NF-CSE-CIC-IDS2018-v3,SRC_TO_DST_SECOND_BYTES,SRC_TO_DST_SECOND_BYTES,bytes/s,True,identity,Src to dst Bytes/sec
+NF-CSE-CIC-IDS2018-v3,DST_TO_SRC_SECOND_BYTES,DST_TO_SRC_SECOND_BYTES,bytes/s,True,identity,Dst to src Bytes/sec
+NF-CSE-CIC-IDS2018-v3,RETRANSMITTED_IN_BYTES,RETRANSMITTED_IN_BYTES,bytes,True,identity,Number of retransmitted TCP flow bytes (src->dst)
+NF-CSE-CIC-IDS2018-v3,RETRANSMITTED_IN_PKTS,RETRANSMITTED_IN_PKTS,count,True,identity,Number of retransmitted TCP flow packets (src->dst)
+NF-CSE-CIC-IDS2018-v3,RETRANSMITTED_OUT_BYTES,RETRANSMITTED_OUT_BYTES,bytes,True,identity,Number of retransmitted TCP flow bytes (dst->src)
+NF-CSE-CIC-IDS2018-v3,RETRANSMITTED_OUT_PKTS,RETRANSMITTED_OUT_PKTS,count,True,identity,Number of retransmitted TCP flow packets (dst->src)
+NF-CSE-CIC-IDS2018-v3,SRC_TO_DST_AVG_THROUGHPUT,SRC_TO_DST_AVG_THROUGHPUT,bits/s,True,identity,Src to dst average thpt (bps)
+NF-CSE-CIC-IDS2018-v3,DST_TO_SRC_AVG_THROUGHPUT,DST_TO_SRC_AVG_THROUGHPUT,bits/s,True,identity,Dst to src average thpt (bps)
+NF-CSE-CIC-IDS2018-v3,NUM_PKTS_UP_TO_128_BYTES,NUM_PKTS_UP_TO_128_BYTES,count,True,identity,Packets whose IP size <= 128
+NF-CSE-CIC-IDS2018-v3,NUM_PKTS_128_TO_256_BYTES,NUM_PKTS_128_TO_256_BYTES,count,True,identity,Packets whose IP size > 128 and <= 256
+NF-CSE-CIC-IDS2018-v3,NUM_PKTS_256_TO_512_BYTES,NUM_PKTS_256_TO_512_BYTES,count,True,identity,Packets whose IP size > 256 and <= 512
+NF-CSE-CIC-IDS2018-v3,NUM_PKTS_512_TO_1024_BYTES,NUM_PKTS_512_TO_1024_BYTES,count,True,identity,Packets whose IP size > 512 and <= 1024
+NF-CSE-CIC-IDS2018-v3,NUM_PKTS_1024_TO_1514_BYTES,NUM_PKTS_1024_TO_1514_BYTES,count,True,identity,Packets whose IP size >ï¿½ï¿½1024 and <= 1514
+NF-CSE-CIC-IDS2018-v3,TCP_WIN_MAX_IN,TCP_WIN_MAX_IN,bytes,True,identity,Max TCP Window (src->dst)
+NF-CSE-CIC-IDS2018-v3,TCP_WIN_MAX_OUT,TCP_WIN_MAX_OUT,bytes,True,identity,Max TCP Window (dst->src)
+NF-CSE-CIC-IDS2018-v3,ICMP_TYPE,ICMP_TYPE,native code/count (no conversion),True,identity,ICMP Type * 256 + ICMP code
+NF-CSE-CIC-IDS2018-v3,ICMP_IPV4_TYPE,ICMP_IPV4_TYPE,native code/count (no conversion),True,identity,ICMP Type
+NF-CSE-CIC-IDS2018-v3,DNS_QUERY_ID,DNS_QUERY_ID,native code/count (no conversion),False,identity,DNS query transaction Id
+NF-CSE-CIC-IDS2018-v3,DNS_QUERY_TYPE,DNS_QUERY_TYPE,native code/count (no conversion),True,identity,"DNS query type (e.g. 1=A, 2=NS..)"
+NF-CSE-CIC-IDS2018-v3,DNS_TTL_ANSWER,DNS_TTL_ANSWER,native code/count (no conversion),True,identity,TTL of the first A record (if any)
+NF-CSE-CIC-IDS2018-v3,FTP_COMMAND_RET_CODE,FTP_COMMAND_RET_CODE,native code/count (no conversion),True,identity,FTP client command return code
+NF-CSE-CIC-IDS2018-v3,SRC_TO_DST_IAT_MIN,SRC_TO_DST_IAT_MIN,not specified in supplied feature dictionary,False,identity,Minimum Inter-Packet Arrval Time (src->dst)
+NF-CSE-CIC-IDS2018-v3,SRC_TO_DST_IAT_MAX,SRC_TO_DST_IAT_MAX,not specified in supplied feature dictionary,False,identity,Maximum Inter-Packet Arrval Time (src->dst)
+NF-CSE-CIC-IDS2018-v3,SRC_TO_DST_IAT_AVG,SRC_TO_DST_IAT_AVG,not specified in supplied feature dictionary,False,identity,Average Inter-Packet Arrval Time (src->dst)
+NF-CSE-CIC-IDS2018-v3,SRC_TO_DST_IAT_STDDEV,SRC_TO_DST_IAT_STDDEV,not specified in supplied feature dictionary,False,identity,Sandard Deviaion Inter-Packet Arrval Time (src->dst)
+NF-CSE-CIC-IDS2018-v3,DST_TO_SRC_IAT_MIN,DST_TO_SRC_IAT_MIN,not specified in supplied feature dictionary,False,identity,Minimum Inter-Packet Arrval Time (dst > src)
+NF-CSE-CIC-IDS2018-v3,DST_TO_SRC_IAT_MAX,DST_TO_SRC_IAT_MAX,not specified in supplied feature dictionary,False,identity,Minimum Inter-Packet Arrval Time  (dst > src)
+NF-CSE-CIC-IDS2018-v3,DST_TO_SRC_IAT_AVG,DST_TO_SRC_IAT_AVG,not specified in supplied feature dictionary,False,identity,Minimum Inter-Packet Arrval Time  (dst > src)
+NF-CSE-CIC-IDS2018-v3,DST_TO_SRC_IAT_STDDEV,DST_TO_SRC_IAT_STDDEV,not specified in supplied feature dictionary,False,identity,Minimum Inter-Packet Arrval Time  (dst > src)
+NF-CSE-CIC-IDS2018-v3,Label,Label,native code/count (no conversion),False,identity,label column
+NF-CSE-CIC-IDS2018-v3,Attack,Attack,native code/count (no conversion),False,identity,label column
+NF-ToN-IoT-v3,FLOW_START_MILLISECONDS,FLOW_START_MILLISECONDS,millisecond,False,identity,Flow start timestamp in milliseconds
+NF-ToN-IoT-v3,FLOW_END_MILLISECONDS,FLOW_END_MILLISECONDS,millisecond,False,identity,Flow end timestamp in milliseconds
+NF-ToN-IoT-v3,IPV4_SRC_ADDR,IPV4_SRC_ADDR,native code/count (no conversion),False,identity,IPv4 source address
+NF-ToN-IoT-v3,L4_SRC_PORT,L4_SRC_PORT,native code/count (no conversion),False,identity,IPv4 source port number
+NF-ToN-IoT-v3,IPV4_DST_ADDR,IPV4_DST_ADDR,native code/count (no conversion),False,identity,IPv4 destination address
+NF-ToN-IoT-v3,L4_DST_PORT,L4_DST_PORT,native code/count (no conversion),False,identity,IPv4 destination port number
+NF-ToN-IoT-v3,PROTOCOL,PROTOCOL,bytes,True,identity,IP protocol identifier byte
+NF-ToN-IoT-v3,L7_PROTO,L7_PROTO,native code/count (no conversion),False,identity,Layer 7 protocol (numeric)
+NF-ToN-IoT-v3,IN_BYTES,IN_BYTES,bytes,True,identity,Incoming number of bytes
+NF-ToN-IoT-v3,IN_PKTS,IN_PKTS,count,True,identity,Incoming number of packets
+NF-ToN-IoT-v3,OUT_BYTES,OUT_BYTES,bytes,True,identity,Outgoing number of bytes
+NF-ToN-IoT-v3,OUT_PKTS,OUT_PKTS,count,True,identity,Outgoing number of packets
+NF-ToN-IoT-v3,TCP_FLAGS,TCP_FLAGS,native code/count (no conversion),True,identity,Cumulative of all TCP flags
+NF-ToN-IoT-v3,CLIENT_TCP_FLAGS,CLIENT_TCP_FLAGS,native code/count (no conversion),True,identity,Cumulative of all client TCP flags
+NF-ToN-IoT-v3,SERVER_TCP_FLAGS,SERVER_TCP_FLAGS,native code/count (no conversion),True,identity,Cumulative of all server TCP flags
+NF-ToN-IoT-v3,FLOW_DURATION_MILLISECONDS,FLOW_DURATION_MILLISECONDS,millisecond,True,identity,Flow duration in milliseconds
+NF-ToN-IoT-v3,DURATION_IN,DURATION_IN,millisecond,True,identity,Client to Server stream duration (msec)
+NF-ToN-IoT-v3,DURATION_OUT,DURATION_OUT,millisecond,True,identity,Client to Server stream duration (msec)
+NF-ToN-IoT-v3,MIN_TTL,MIN_TTL,native code/count (no conversion),True,identity,Min flow TTL
+NF-ToN-IoT-v3,MAX_TTL,MAX_TTL,native code/count (no conversion),True,identity,Max flow TTL
+NF-ToN-IoT-v3,LONGEST_FLOW_PKT,LONGEST_FLOW_PKT,bytes,True,identity,Longest packet (bytes) of the flow
+NF-ToN-IoT-v3,SHORTEST_FLOW_PKT,SHORTEST_FLOW_PKT,bytes,True,identity,Shortest packet (bytes) of the flow
+NF-ToN-IoT-v3,MIN_IP_PKT_LEN,MIN_IP_PKT_LEN,bytes,True,identity,Len of the smallest flow IP packet observed
+NF-ToN-IoT-v3,MAX_IP_PKT_LEN,MAX_IP_PKT_LEN,bytes,True,identity,Len of the largest flow IP packet observed
+NF-ToN-IoT-v3,SRC_TO_DST_SECOND_BYTES,SRC_TO_DST_SECOND_BYTES,bytes/s,True,identity,Src to dst Bytes/sec
+NF-ToN-IoT-v3,DST_TO_SRC_SECOND_BYTES,DST_TO_SRC_SECOND_BYTES,bytes/s,True,identity,Dst to src Bytes/sec
+NF-ToN-IoT-v3,RETRANSMITTED_IN_BYTES,RETRANSMITTED_IN_BYTES,bytes,True,identity,Number of retransmitted TCP flow bytes (src->dst)
+NF-ToN-IoT-v3,RETRANSMITTED_IN_PKTS,RETRANSMITTED_IN_PKTS,count,True,identity,Number of retransmitted TCP flow packets (src->dst)
+NF-ToN-IoT-v3,RETRANSMITTED_OUT_BYTES,RETRANSMITTED_OUT_BYTES,bytes,True,identity,Number of retransmitted TCP flow bytes (dst->src)
+NF-ToN-IoT-v3,RETRANSMITTED_OUT_PKTS,RETRANSMITTED_OUT_PKTS,count,True,identity,Number of retransmitted TCP flow packets (dst->src)
+NF-ToN-IoT-v3,SRC_TO_DST_AVG_THROUGHPUT,SRC_TO_DST_AVG_THROUGHPUT,bits/s,True,identity,Src to dst average thpt (bps)
+NF-ToN-IoT-v3,DST_TO_SRC_AVG_THROUGHPUT,DST_TO_SRC_AVG_THROUGHPUT,bits/s,True,identity,Dst to src average thpt (bps)
+NF-ToN-IoT-v3,NUM_PKTS_UP_TO_128_BYTES,NUM_PKTS_UP_TO_128_BYTES,count,True,identity,Packets whose IP size <= 128
+NF-ToN-IoT-v3,NUM_PKTS_128_TO_256_BYTES,NUM_PKTS_128_TO_256_BYTES,count,True,identity,Packets whose IP size > 128 and <= 256
+NF-ToN-IoT-v3,NUM_PKTS_256_TO_512_BYTES,NUM_PKTS_256_TO_512_BYTES,count,True,identity,Packets whose IP size > 256 and <= 512
+NF-ToN-IoT-v3,NUM_PKTS_512_TO_1024_BYTES,NUM_PKTS_512_TO_1024_BYTES,count,True,identity,Packets whose IP size > 512 and <= 1024
+NF-ToN-IoT-v3,NUM_PKTS_1024_TO_1514_BYTES,NUM_PKTS_1024_TO_1514_BYTES,count,True,identity,Packets whose IP size >ï¿½ï¿½1024 and <= 1514
+NF-ToN-IoT-v3,TCP_WIN_MAX_IN,TCP_WIN_MAX_IN,bytes,True,identity,Max TCP Window (src->dst)
+NF-ToN-IoT-v3,TCP_WIN_MAX_OUT,TCP_WIN_MAX_OUT,bytes,True,identity,Max TCP Window (dst->src)
+NF-ToN-IoT-v3,ICMP_TYPE,ICMP_TYPE,native code/count (no conversion),True,identity,ICMP Type * 256 + ICMP code
+NF-ToN-IoT-v3,ICMP_IPV4_TYPE,ICMP_IPV4_TYPE,native code/count (no conversion),True,identity,ICMP Type
+NF-ToN-IoT-v3,DNS_QUERY_ID,DNS_QUERY_ID,native code/count (no conversion),False,identity,DNS query transaction Id
+NF-ToN-IoT-v3,DNS_QUERY_TYPE,DNS_QUERY_TYPE,native code/count (no conversion),True,identity,"DNS query type (e.g. 1=A, 2=NS..)"
+NF-ToN-IoT-v3,DNS_TTL_ANSWER,DNS_TTL_ANSWER,native code/count (no conversion),True,identity,TTL of the first A record (if any)
+NF-ToN-IoT-v3,FTP_COMMAND_RET_CODE,FTP_COMMAND_RET_CODE,native code/count (no conversion),True,identity,FTP client command return code
+NF-ToN-IoT-v3,SRC_TO_DST_IAT_MIN,SRC_TO_DST_IAT_MIN,not specified in supplied feature dictionary,False,identity,Minimum Inter-Packet Arrval Time (src->dst)
+NF-ToN-IoT-v3,SRC_TO_DST_IAT_MAX,SRC_TO_DST_IAT_MAX,not specified in supplied feature dictionary,False,identity,Maximum Inter-Packet Arrval Time (src->dst)
+NF-ToN-IoT-v3,SRC_TO_DST_IAT_AVG,SRC_TO_DST_IAT_AVG,not specified in supplied feature dictionary,False,identity,Average Inter-Packet Arrval Time (src->dst)
+NF-ToN-IoT-v3,SRC_TO_DST_IAT_STDDEV,SRC_TO_DST_IAT_STDDEV,not specified in supplied feature dictionary,False,identity,Sandard Deviaion Inter-Packet Arrval Time (src->dst)
+NF-ToN-IoT-v3,DST_TO_SRC_IAT_MIN,DST_TO_SRC_IAT_MIN,not specified in supplied feature dictionary,False,identity,Minimum Inter-Packet Arrval Time (dst > src)
+NF-ToN-IoT-v3,DST_TO_SRC_IAT_MAX,DST_TO_SRC_IAT_MAX,not specified in supplied feature dictionary,False,identity,Minimum Inter-Packet Arrval Time  (dst > src)
+NF-ToN-IoT-v3,DST_TO_SRC_IAT_AVG,DST_TO_SRC_IAT_AVG,not specified in supplied feature dictionary,False,identity,Minimum Inter-Packet Arrval Time  (dst > src)
+NF-ToN-IoT-v3,DST_TO_SRC_IAT_STDDEV,DST_TO_SRC_IAT_STDDEV,not specified in supplied feature dictionary,False,identity,Minimum Inter-Packet Arrval Time  (dst > src)
+NF-ToN-IoT-v3,Label,Label,native code/count (no conversion),False,identity,label column
+NF-ToN-IoT-v3,Attack,Attack,native code/count (no conversion),False,identity,label column
+NF-UNSW-NB15-v3,FLOW_START_MILLISECONDS,FLOW_START_MILLISECONDS,millisecond,False,identity,Flow start timestamp in milliseconds
+NF-UNSW-NB15-v3,FLOW_END_MILLISECONDS,FLOW_END_MILLISECONDS,millisecond,False,identity,Flow end timestamp in milliseconds
+NF-UNSW-NB15-v3,IPV4_SRC_ADDR,IPV4_SRC_ADDR,native code/count (no conversion),False,identity,IPv4 source address
+NF-UNSW-NB15-v3,L4_SRC_PORT,L4_SRC_PORT,native code/count (no conversion),False,identity,IPv4 source port number
+NF-UNSW-NB15-v3,IPV4_DST_ADDR,IPV4_DST_ADDR,native code/count (no conversion),False,identity,IPv4 destination address
+NF-UNSW-NB15-v3,L4_DST_PORT,L4_DST_PORT,native code/count (no conversion),False,identity,IPv4 destination port number
+NF-UNSW-NB15-v3,PROTOCOL,PROTOCOL,bytes,True,identity,IP protocol identifier byte
+NF-UNSW-NB15-v3,L7_PROTO,L7_PROTO,native code/count (no conversion),False,identity,Layer 7 protocol (numeric)
+NF-UNSW-NB15-v3,IN_BYTES,IN_BYTES,bytes,True,identity,Incoming number of bytes
+NF-UNSW-NB15-v3,IN_PKTS,IN_PKTS,count,True,identity,Incoming number of packets
+NF-UNSW-NB15-v3,OUT_BYTES,OUT_BYTES,bytes,True,identity,Outgoing number of bytes
+NF-UNSW-NB15-v3,OUT_PKTS,OUT_PKTS,count,True,identity,Outgoing number of packets
+NF-UNSW-NB15-v3,TCP_FLAGS,TCP_FLAGS,native code/count (no conversion),True,identity,Cumulative of all TCP flags
+NF-UNSW-NB15-v3,CLIENT_TCP_FLAGS,CLIENT_TCP_FLAGS,native code/count (no conversion),True,identity,Cumulative of all client TCP flags
+NF-UNSW-NB15-v3,SERVER_TCP_FLAGS,SERVER_TCP_FLAGS,native code/count (no conversion),True,identity,Cumulative of all server TCP flags
+NF-UNSW-NB15-v3,FLOW_DURATION_MILLISECONDS,FLOW_DURATION_MILLISECONDS,millisecond,True,identity,Flow duration in milliseconds
+NF-UNSW-NB15-v3,DURATION_IN,DURATION_IN,millisecond,True,identity,Client to Server stream duration (msec)
+NF-UNSW-NB15-v3,DURATION_OUT,DURATION_OUT,millisecond,True,identity,Client to Server stream duration (msec)
+NF-UNSW-NB15-v3,MIN_TTL,MIN_TTL,native code/count (no conversion),True,identity,Min flow TTL
+NF-UNSW-NB15-v3,MAX_TTL,MAX_TTL,native code/count (no conversion),True,identity,Max flow TTL
+NF-UNSW-NB15-v3,LONGEST_FLOW_PKT,LONGEST_FLOW_PKT,bytes,True,identity,Longest packet (bytes) of the flow
+NF-UNSW-NB15-v3,SHORTEST_FLOW_PKT,SHORTEST_FLOW_PKT,bytes,True,identity,Shortest packet (bytes) of the flow
+NF-UNSW-NB15-v3,MIN_IP_PKT_LEN,MIN_IP_PKT_LEN,bytes,True,identity,Len of the smallest flow IP packet observed
+NF-UNSW-NB15-v3,MAX_IP_PKT_LEN,MAX_IP_PKT_LEN,bytes,True,identity,Len of the largest flow IP packet observed
+NF-UNSW-NB15-v3,SRC_TO_DST_SECOND_BYTES,SRC_TO_DST_SECOND_BYTES,bytes/s,True,identity,Src to dst Bytes/sec
+NF-UNSW-NB15-v3,DST_TO_SRC_SECOND_BYTES,DST_TO_SRC_SECOND_BYTES,bytes/s,True,identity,Dst to src Bytes/sec
+NF-UNSW-NB15-v3,RETRANSMITTED_IN_BYTES,RETRANSMITTED_IN_BYTES,bytes,True,identity,Number of retransmitted TCP flow bytes (src->dst)
+NF-UNSW-NB15-v3,RETRANSMITTED_IN_PKTS,RETRANSMITTED_IN_PKTS,count,True,identity,Number of retransmitted TCP flow packets (src->dst)
+NF-UNSW-NB15-v3,RETRANSMITTED_OUT_BYTES,RETRANSMITTED_OUT_BYTES,bytes,True,identity,Number of retransmitted TCP flow bytes (dst->src)
+NF-UNSW-NB15-v3,RETRANSMITTED_OUT_PKTS,RETRANSMITTED_OUT_PKTS,count,True,identity,Number of retransmitted TCP flow packets (dst->src)
+NF-UNSW-NB15-v3,SRC_TO_DST_AVG_THROUGHPUT,SRC_TO_DST_AVG_THROUGHPUT,bits/s,True,identity,Src to dst average thpt (bps)
+NF-UNSW-NB15-v3,DST_TO_SRC_AVG_THROUGHPUT,DST_TO_SRC_AVG_THROUGHPUT,bits/s,True,identity,Dst to src average thpt (bps)
+NF-UNSW-NB15-v3,NUM_PKTS_UP_TO_128_BYTES,NUM_PKTS_UP_TO_128_BYTES,count,True,identity,Packets whose IP size <= 128
+NF-UNSW-NB15-v3,NUM_PKTS_128_TO_256_BYTES,NUM_PKTS_128_TO_256_BYTES,count,True,identity,Packets whose IP size > 128 and <= 256
+NF-UNSW-NB15-v3,NUM_PKTS_256_TO_512_BYTES,NUM_PKTS_256_TO_512_BYTES,count,True,identity,Packets whose IP size > 256 and <= 512
+NF-UNSW-NB15-v3,NUM_PKTS_512_TO_1024_BYTES,NUM_PKTS_512_TO_1024_BYTES,count,True,identity,Packets whose IP size > 512 and <= 1024
+NF-UNSW-NB15-v3,NUM_PKTS_1024_TO_1514_BYTES,NUM_PKTS_1024_TO_1514_BYTES,count,True,identity,Packets whose IP size >ï¿½ï¿½1024 and <= 1514
+NF-UNSW-NB15-v3,TCP_WIN_MAX_IN,TCP_WIN_MAX_IN,bytes,True,identity,Max TCP Window (src->dst)
+NF-UNSW-NB15-v3,TCP_WIN_MAX_OUT,TCP_WIN_MAX_OUT,bytes,True,identity,Max TCP Window (dst->src)
+NF-UNSW-NB15-v3,ICMP_TYPE,ICMP_TYPE,native code/count (no conversion),True,identity,ICMP Type * 256 + ICMP code
+NF-UNSW-NB15-v3,ICMP_IPV4_TYPE,ICMP_IPV4_TYPE,native code/count (no conversion),True,identity,ICMP Type
+NF-UNSW-NB15-v3,DNS_QUERY_ID,DNS_QUERY_ID,native code/count (no conversion),False,identity,DNS query transaction Id
+NF-UNSW-NB15-v3,DNS_QUERY_TYPE,DNS_QUERY_TYPE,native code/count (no conversion),True,identity,"DNS query type (e.g. 1=A, 2=NS..)"
+NF-UNSW-NB15-v3,DNS_TTL_ANSWER,DNS_TTL_ANSWER,native code/count (no conversion),True,identity,TTL of the first A record (if any)
+NF-UNSW-NB15-v3,FTP_COMMAND_RET_CODE,FTP_COMMAND_RET_CODE,native code/count (no conversion),True,identity,FTP client command return code
+NF-UNSW-NB15-v3,SRC_TO_DST_IAT_MIN,SRC_TO_DST_IAT_MIN,not specified in supplied feature dictionary,False,identity,Minimum Inter-Packet Arrval Time (src->dst)
+NF-UNSW-NB15-v3,SRC_TO_DST_IAT_MAX,SRC_TO_DST_IAT_MAX,not specified in supplied feature dictionary,False,identity,Maximum Inter-Packet Arrval Time (src->dst)
+NF-UNSW-NB15-v3,SRC_TO_DST_IAT_AVG,SRC_TO_DST_IAT_AVG,not specified in supplied feature dictionary,False,identity,Average Inter-Packet Arrval Time (src->dst)
+NF-UNSW-NB15-v3,SRC_TO_DST_IAT_STDDEV,SRC_TO_DST_IAT_STDDEV,not specified in supplied feature dictionary,False,identity,Sandard Deviaion Inter-Packet Arrval Time (src->dst)
+NF-UNSW-NB15-v3,DST_TO_SRC_IAT_MIN,DST_TO_SRC_IAT_MIN,not specified in supplied feature dictionary,False,identity,Minimum Inter-Packet Arrval Time (dst > src)
+NF-UNSW-NB15-v3,DST_TO_SRC_IAT_MAX,DST_TO_SRC_IAT_MAX,not specified in supplied feature dictionary,False,identity,Minimum Inter-Packet Arrval Time  (dst > src)
+NF-UNSW-NB15-v3,DST_TO_SRC_IAT_AVG,DST_TO_SRC_IAT_AVG,not specified in supplied feature dictionary,False,identity,Minimum Inter-Packet Arrval Time  (dst > src)
+NF-UNSW-NB15-v3,DST_TO_SRC_IAT_STDDEV,DST_TO_SRC_IAT_STDDEV,not specified in supplied feature dictionary,False,identity,Minimum Inter-Packet Arrval Time  (dst > src)
+NF-UNSW-NB15-v3,Label,Label,native code/count (no conversion),False,identity,label column
+NF-UNSW-NB15-v3,Attack,Attack,native code/count (no conversion),False,identity,label column
+ids2017,Label,,metadata or unshared,False,none,excluded from the common feature schema
+ids2017,_row_index,,metadata or unshared,False,none,excluded from the common feature schema
+ids2017,source_file,,metadata or unshared,False,none,excluded from the common feature schema
+ids2017,dataset_id,,metadata or unshared,False,none,excluded from the common feature schema
+ids2017,capture_window,,metadata or unshared,False,none,excluded from the common feature schema
+ids2017,_row_hash,,metadata or unshared,False,none,excluded from the common feature schema
+ids2018,Label,,metadata or unshared,False,none,excluded from the common feature schema
+ids2018,Timestamp,,metadata or unshared,False,none,excluded from the common feature schema
+cic_unsw_nb15,Flow ID,,metadata or unshared,False,none,excluded from the common feature schema
+cic_unsw_nb15,Src IP,,metadata or unshared,False,none,excluded from the common feature schema
+cic_unsw_nb15,Src Port,,metadata or unshared,False,none,excluded from the common feature schema
+cic_unsw_nb15,Dst IP,,metadata or unshared,False,none,excluded from the common feature schema
+cic_unsw_nb15,Protocol,,metadata or unshared,False,none,excluded from the common feature schema
+cic_unsw_nb15,Timestamp,,metadata or unshared,False,none,excluded from the common feature schema
+cic_unsw_nb15,Label,,metadata or unshared,False,none,excluded from the common feature schema

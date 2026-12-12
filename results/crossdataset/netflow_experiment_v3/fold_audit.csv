@@ -1,0 +1,259 @@
+design,family,held,source,target,role,n
+netflow,legacy,NF-BoT-IoT-v3,NF-BoT-IoT-v3,NF-CSE-CIC-IDS2018-v3,excluded,4
+netflow,legacy,NF-BoT-IoT-v3,NF-BoT-IoT-v3,NF-ToN-IoT-v3,excluded,3
+netflow,legacy,NF-BoT-IoT-v3,NF-BoT-IoT-v3,NF-UNSW-NB15-v3,excluded,3
+netflow,legacy,NF-BoT-IoT-v3,NF-CSE-CIC-IDS2018-v3,NF-BoT-IoT-v3,test,2
+netflow,legacy,NF-BoT-IoT-v3,NF-CSE-CIC-IDS2018-v3,NF-ToN-IoT-v3,fit,3
+netflow,legacy,NF-BoT-IoT-v3,NF-CSE-CIC-IDS2018-v3,NF-UNSW-NB15-v3,fit,3
+netflow,legacy,NF-BoT-IoT-v3,NF-ToN-IoT-v3,NF-BoT-IoT-v3,test,2
+netflow,legacy,NF-BoT-IoT-v3,NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,fit,4
+netflow,legacy,NF-BoT-IoT-v3,NF-ToN-IoT-v3,NF-UNSW-NB15-v3,fit,3
+netflow,legacy,NF-BoT-IoT-v3,NF-UNSW-NB15-v3,NF-BoT-IoT-v3,test,2
+netflow,legacy,NF-BoT-IoT-v3,NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,fit,4
+netflow,legacy,NF-BoT-IoT-v3,NF-UNSW-NB15-v3,NF-ToN-IoT-v3,fit,3
+netflow,legacy,NF-CSE-CIC-IDS2018-v3,NF-BoT-IoT-v3,NF-CSE-CIC-IDS2018-v3,test,4
+netflow,legacy,NF-CSE-CIC-IDS2018-v3,NF-BoT-IoT-v3,NF-ToN-IoT-v3,fit,3
+netflow,legacy,NF-CSE-CIC-IDS2018-v3,NF-BoT-IoT-v3,NF-UNSW-NB15-v3,fit,3
+netflow,legacy,NF-CSE-CIC-IDS2018-v3,NF-CSE-CIC-IDS2018-v3,NF-BoT-IoT-v3,excluded,2
+netflow,legacy,NF-CSE-CIC-IDS2018-v3,NF-CSE-CIC-IDS2018-v3,NF-ToN-IoT-v3,excluded,3
+netflow,legacy,NF-CSE-CIC-IDS2018-v3,NF-CSE-CIC-IDS2018-v3,NF-UNSW-NB15-v3,excluded,3
+netflow,legacy,NF-CSE-CIC-IDS2018-v3,NF-ToN-IoT-v3,NF-BoT-IoT-v3,fit,2
+netflow,legacy,NF-CSE-CIC-IDS2018-v3,NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,test,4
+netflow,legacy,NF-CSE-CIC-IDS2018-v3,NF-ToN-IoT-v3,NF-UNSW-NB15-v3,fit,3
+netflow,legacy,NF-CSE-CIC-IDS2018-v3,NF-UNSW-NB15-v3,NF-BoT-IoT-v3,fit,2
+netflow,legacy,NF-CSE-CIC-IDS2018-v3,NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,test,4
+netflow,legacy,NF-CSE-CIC-IDS2018-v3,NF-UNSW-NB15-v3,NF-ToN-IoT-v3,fit,3
+netflow,legacy,NF-ToN-IoT-v3,NF-BoT-IoT-v3,NF-CSE-CIC-IDS2018-v3,fit,4
+netflow,legacy,NF-ToN-IoT-v3,NF-BoT-IoT-v3,NF-ToN-IoT-v3,test,3
+netflow,legacy,NF-ToN-IoT-v3,NF-BoT-IoT-v3,NF-UNSW-NB15-v3,fit,3
+netflow,legacy,NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,NF-BoT-IoT-v3,fit,2
+netflow,legacy,NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,NF-ToN-IoT-v3,test,3
+netflow,legacy,NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,NF-UNSW-NB15-v3,fit,3
+netflow,legacy,NF-ToN-IoT-v3,NF-ToN-IoT-v3,NF-BoT-IoT-v3,excluded,2
+netflow,legacy,NF-ToN-IoT-v3,NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,excluded,4
+netflow,legacy,NF-ToN-IoT-v3,NF-ToN-IoT-v3,NF-UNSW-NB15-v3,excluded,3
+netflow,legacy,NF-ToN-IoT-v3,NF-UNSW-NB15-v3,NF-BoT-IoT-v3,fit,2
+netflow,legacy,NF-ToN-IoT-v3,NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,fit,4
+netflow,legacy,NF-ToN-IoT-v3,NF-UNSW-NB15-v3,NF-ToN-IoT-v3,test,3
+netflow,legacy,NF-UNSW-NB15-v3,NF-BoT-IoT-v3,NF-CSE-CIC-IDS2018-v3,fit,4
+netflow,legacy,NF-UNSW-NB15-v3,NF-BoT-IoT-v3,NF-ToN-IoT-v3,fit,3
+netflow,legacy,NF-UNSW-NB15-v3,NF-BoT-IoT-v3,NF-UNSW-NB15-v3,test,3
+netflow,legacy,NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,NF-BoT-IoT-v3,fit,2
+netflow,legacy,NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,NF-ToN-IoT-v3,fit,3
+netflow,legacy,NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,NF-UNSW-NB15-v3,test,3
+netflow,legacy,NF-UNSW-NB15-v3,NF-ToN-IoT-v3,NF-BoT-IoT-v3,fit,2
+netflow,legacy,NF-UNSW-NB15-v3,NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,fit,4
+netflow,legacy,NF-UNSW-NB15-v3,NF-ToN-IoT-v3,NF-UNSW-NB15-v3,test,3
+netflow,legacy,NF-UNSW-NB15-v3,NF-UNSW-NB15-v3,NF-BoT-IoT-v3,excluded,2
+netflow,legacy,NF-UNSW-NB15-v3,NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,excluded,4
+netflow,legacy,NF-UNSW-NB15-v3,NF-UNSW-NB15-v3,NF-ToN-IoT-v3,excluded,3
+netflow,mixed,NF-CSE-CIC-IDS2018-v3,NF-BoT-IoT-v3,NF-CSE-CIC-IDS2018-v3,test,40
+netflow,mixed,NF-CSE-CIC-IDS2018-v3,NF-BoT-IoT-v3,NF-ToN-IoT-v3,fit,40
+netflow,mixed,NF-CSE-CIC-IDS2018-v3,NF-BoT-IoT-v3,NF-UNSW-NB15-v3,fit,40
+netflow,mixed,NF-CSE-CIC-IDS2018-v3,NF-CSE-CIC-IDS2018-v3,NF-ToN-IoT-v3,excluded,40
+netflow,mixed,NF-CSE-CIC-IDS2018-v3,NF-CSE-CIC-IDS2018-v3,NF-UNSW-NB15-v3,excluded,40
+netflow,mixed,NF-CSE-CIC-IDS2018-v3,NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,test,40
+netflow,mixed,NF-CSE-CIC-IDS2018-v3,NF-ToN-IoT-v3,NF-UNSW-NB15-v3,fit,40
+netflow,mixed,NF-CSE-CIC-IDS2018-v3,NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,test,40
+netflow,mixed,NF-CSE-CIC-IDS2018-v3,NF-UNSW-NB15-v3,NF-ToN-IoT-v3,fit,40
+netflow,mixed,NF-ToN-IoT-v3,NF-BoT-IoT-v3,NF-CSE-CIC-IDS2018-v3,fit,40
+netflow,mixed,NF-ToN-IoT-v3,NF-BoT-IoT-v3,NF-ToN-IoT-v3,test,40
+netflow,mixed,NF-ToN-IoT-v3,NF-BoT-IoT-v3,NF-UNSW-NB15-v3,fit,40
+netflow,mixed,NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,NF-ToN-IoT-v3,test,40
+netflow,mixed,NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,NF-UNSW-NB15-v3,fit,40
+netflow,mixed,NF-ToN-IoT-v3,NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,excluded,40
+netflow,mixed,NF-ToN-IoT-v3,NF-ToN-IoT-v3,NF-UNSW-NB15-v3,excluded,40
+netflow,mixed,NF-ToN-IoT-v3,NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,fit,40
+netflow,mixed,NF-ToN-IoT-v3,NF-UNSW-NB15-v3,NF-ToN-IoT-v3,test,40
+netflow,mixed,NF-UNSW-NB15-v3,NF-BoT-IoT-v3,NF-CSE-CIC-IDS2018-v3,fit,40
+netflow,mixed,NF-UNSW-NB15-v3,NF-BoT-IoT-v3,NF-ToN-IoT-v3,fit,40
+netflow,mixed,NF-UNSW-NB15-v3,NF-BoT-IoT-v3,NF-UNSW-NB15-v3,test,40
+netflow,mixed,NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,NF-ToN-IoT-v3,fit,40
+netflow,mixed,NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,NF-UNSW-NB15-v3,test,40
+netflow,mixed,NF-UNSW-NB15-v3,NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,fit,40
+netflow,mixed,NF-UNSW-NB15-v3,NF-ToN-IoT-v3,NF-UNSW-NB15-v3,test,40
+netflow,mixed,NF-UNSW-NB15-v3,NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,excluded,40
+netflow,mixed,NF-UNSW-NB15-v3,NF-UNSW-NB15-v3,NF-ToN-IoT-v3,excluded,40
+combined,legacy,CICIDS2018 lineage,NF-BoT-IoT-v3,NF-CSE-CIC-IDS2018-v3,test,4
+combined,legacy,CICIDS2018 lineage,NF-BoT-IoT-v3,NF-ToN-IoT-v3,fit,3
+combined,legacy,CICIDS2018 lineage,NF-BoT-IoT-v3,NF-UNSW-NB15-v3,fit,3
+combined,legacy,CICIDS2018 lineage,NF-CSE-CIC-IDS2018-v3,NF-BoT-IoT-v3,excluded,2
+combined,legacy,CICIDS2018 lineage,NF-CSE-CIC-IDS2018-v3,NF-ToN-IoT-v3,excluded,3
+combined,legacy,CICIDS2018 lineage,NF-CSE-CIC-IDS2018-v3,NF-UNSW-NB15-v3,excluded,3
+combined,legacy,CICIDS2018 lineage,NF-ToN-IoT-v3,NF-BoT-IoT-v3,fit,2
+combined,legacy,CICIDS2018 lineage,NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,test,4
+combined,legacy,CICIDS2018 lineage,NF-ToN-IoT-v3,NF-UNSW-NB15-v3,fit,3
+combined,legacy,CICIDS2018 lineage,NF-UNSW-NB15-v3,NF-BoT-IoT-v3,fit,2
+combined,legacy,CICIDS2018 lineage,NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,test,4
+combined,legacy,CICIDS2018 lineage,NF-UNSW-NB15-v3,NF-ToN-IoT-v3,fit,3
+combined,legacy,CICIDS2018 lineage,cic_unsw_nb15,ids2017,fit,23
+combined,legacy,CICIDS2018 lineage,cic_unsw_nb15,ids2018,test,30
+combined,legacy,CICIDS2018 lineage,ids2017,cic_unsw_nb15,fit,5
+combined,legacy,CICIDS2018 lineage,ids2017,ids2018,test,30
+combined,legacy,CICIDS2018 lineage,ids2018,cic_unsw_nb15,excluded,5
+combined,legacy,CICIDS2018 lineage,ids2018,ids2017,excluded,23
+combined,legacy,NF-BoT-IoT-v3,NF-BoT-IoT-v3,NF-CSE-CIC-IDS2018-v3,excluded,4
+combined,legacy,NF-BoT-IoT-v3,NF-BoT-IoT-v3,NF-ToN-IoT-v3,excluded,3
+combined,legacy,NF-BoT-IoT-v3,NF-BoT-IoT-v3,NF-UNSW-NB15-v3,excluded,3
+combined,legacy,NF-BoT-IoT-v3,NF-CSE-CIC-IDS2018-v3,NF-BoT-IoT-v3,test,2
+combined,legacy,NF-BoT-IoT-v3,NF-CSE-CIC-IDS2018-v3,NF-ToN-IoT-v3,fit,3
+combined,legacy,NF-BoT-IoT-v3,NF-CSE-CIC-IDS2018-v3,NF-UNSW-NB15-v3,fit,3
+combined,legacy,NF-BoT-IoT-v3,NF-ToN-IoT-v3,NF-BoT-IoT-v3,test,2
+combined,legacy,NF-BoT-IoT-v3,NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,fit,4
+combined,legacy,NF-BoT-IoT-v3,NF-ToN-IoT-v3,NF-UNSW-NB15-v3,fit,3
+combined,legacy,NF-BoT-IoT-v3,NF-UNSW-NB15-v3,NF-BoT-IoT-v3,test,2
+combined,legacy,NF-BoT-IoT-v3,NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,fit,4
+combined,legacy,NF-BoT-IoT-v3,NF-UNSW-NB15-v3,NF-ToN-IoT-v3,fit,3
+combined,legacy,NF-BoT-IoT-v3,cic_unsw_nb15,ids2017,fit,23
+combined,legacy,NF-BoT-IoT-v3,cic_unsw_nb15,ids2018,fit,30
+combined,legacy,NF-BoT-IoT-v3,ids2017,cic_unsw_nb15,fit,5
+combined,legacy,NF-BoT-IoT-v3,ids2017,ids2018,fit,30
+combined,legacy,NF-BoT-IoT-v3,ids2018,cic_unsw_nb15,fit,5
+combined,legacy,NF-BoT-IoT-v3,ids2018,ids2017,fit,23
+combined,legacy,NF-ToN-IoT-v3,NF-BoT-IoT-v3,NF-CSE-CIC-IDS2018-v3,fit,4
+combined,legacy,NF-ToN-IoT-v3,NF-BoT-IoT-v3,NF-ToN-IoT-v3,test,3
+combined,legacy,NF-ToN-IoT-v3,NF-BoT-IoT-v3,NF-UNSW-NB15-v3,fit,3
+combined,legacy,NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,NF-BoT-IoT-v3,fit,2
+combined,legacy,NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,NF-ToN-IoT-v3,test,3
+combined,legacy,NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,NF-UNSW-NB15-v3,fit,3
+combined,legacy,NF-ToN-IoT-v3,NF-ToN-IoT-v3,NF-BoT-IoT-v3,excluded,2
+combined,legacy,NF-ToN-IoT-v3,NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,excluded,4
+combined,legacy,NF-ToN-IoT-v3,NF-ToN-IoT-v3,NF-UNSW-NB15-v3,excluded,3
+combined,legacy,NF-ToN-IoT-v3,NF-UNSW-NB15-v3,NF-BoT-IoT-v3,fit,2
+combined,legacy,NF-ToN-IoT-v3,NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,fit,4
+combined,legacy,NF-ToN-IoT-v3,NF-UNSW-NB15-v3,NF-ToN-IoT-v3,test,3
+combined,legacy,NF-ToN-IoT-v3,cic_unsw_nb15,ids2017,fit,23
+combined,legacy,NF-ToN-IoT-v3,cic_unsw_nb15,ids2018,fit,30
+combined,legacy,NF-ToN-IoT-v3,ids2017,cic_unsw_nb15,fit,5
+combined,legacy,NF-ToN-IoT-v3,ids2017,ids2018,fit,30
+combined,legacy,NF-ToN-IoT-v3,ids2018,cic_unsw_nb15,fit,5
+combined,legacy,NF-ToN-IoT-v3,ids2018,ids2017,fit,23
+combined,legacy,NF-UNSW-NB15-v3,NF-BoT-IoT-v3,NF-CSE-CIC-IDS2018-v3,fit,4
+combined,legacy,NF-UNSW-NB15-v3,NF-BoT-IoT-v3,NF-ToN-IoT-v3,fit,3
+combined,legacy,NF-UNSW-NB15-v3,NF-BoT-IoT-v3,NF-UNSW-NB15-v3,test,3
+combined,legacy,NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,NF-BoT-IoT-v3,fit,2
+combined,legacy,NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,NF-ToN-IoT-v3,fit,3
+combined,legacy,NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,NF-UNSW-NB15-v3,test,3
+combined,legacy,NF-UNSW-NB15-v3,NF-ToN-IoT-v3,NF-BoT-IoT-v3,fit,2
+combined,legacy,NF-UNSW-NB15-v3,NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,fit,4
+combined,legacy,NF-UNSW-NB15-v3,NF-ToN-IoT-v3,NF-UNSW-NB15-v3,test,3
+combined,legacy,NF-UNSW-NB15-v3,NF-UNSW-NB15-v3,NF-BoT-IoT-v3,excluded,2
+combined,legacy,NF-UNSW-NB15-v3,NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,excluded,4
+combined,legacy,NF-UNSW-NB15-v3,NF-UNSW-NB15-v3,NF-ToN-IoT-v3,excluded,3
+combined,legacy,NF-UNSW-NB15-v3,cic_unsw_nb15,ids2017,fit,23
+combined,legacy,NF-UNSW-NB15-v3,cic_unsw_nb15,ids2018,fit,30
+combined,legacy,NF-UNSW-NB15-v3,ids2017,cic_unsw_nb15,fit,5
+combined,legacy,NF-UNSW-NB15-v3,ids2017,ids2018,fit,30
+combined,legacy,NF-UNSW-NB15-v3,ids2018,cic_unsw_nb15,fit,5
+combined,legacy,NF-UNSW-NB15-v3,ids2018,ids2017,fit,23
+combined,legacy,cic_unsw_nb15,NF-BoT-IoT-v3,NF-CSE-CIC-IDS2018-v3,fit,4
+combined,legacy,cic_unsw_nb15,NF-BoT-IoT-v3,NF-ToN-IoT-v3,fit,3
+combined,legacy,cic_unsw_nb15,NF-BoT-IoT-v3,NF-UNSW-NB15-v3,fit,3
+combined,legacy,cic_unsw_nb15,NF-CSE-CIC-IDS2018-v3,NF-BoT-IoT-v3,fit,2
+combined,legacy,cic_unsw_nb15,NF-CSE-CIC-IDS2018-v3,NF-ToN-IoT-v3,fit,3
+combined,legacy,cic_unsw_nb15,NF-CSE-CIC-IDS2018-v3,NF-UNSW-NB15-v3,fit,3
+combined,legacy,cic_unsw_nb15,NF-ToN-IoT-v3,NF-BoT-IoT-v3,fit,2
+combined,legacy,cic_unsw_nb15,NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,fit,4
+combined,legacy,cic_unsw_nb15,NF-ToN-IoT-v3,NF-UNSW-NB15-v3,fit,3
+combined,legacy,cic_unsw_nb15,NF-UNSW-NB15-v3,NF-BoT-IoT-v3,fit,2
+combined,legacy,cic_unsw_nb15,NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,fit,4
+combined,legacy,cic_unsw_nb15,NF-UNSW-NB15-v3,NF-ToN-IoT-v3,fit,3
+combined,legacy,cic_unsw_nb15,cic_unsw_nb15,ids2017,excluded,23
+combined,legacy,cic_unsw_nb15,cic_unsw_nb15,ids2018,excluded,30
+combined,legacy,cic_unsw_nb15,ids2017,cic_unsw_nb15,test,5
+combined,legacy,cic_unsw_nb15,ids2017,ids2018,fit,30
+combined,legacy,cic_unsw_nb15,ids2018,cic_unsw_nb15,test,5
+combined,legacy,cic_unsw_nb15,ids2018,ids2017,fit,23
+combined,legacy,ids2017,NF-BoT-IoT-v3,NF-CSE-CIC-IDS2018-v3,fit,4
+combined,legacy,ids2017,NF-BoT-IoT-v3,NF-ToN-IoT-v3,fit,3
+combined,legacy,ids2017,NF-BoT-IoT-v3,NF-UNSW-NB15-v3,fit,3
+combined,legacy,ids2017,NF-CSE-CIC-IDS2018-v3,NF-BoT-IoT-v3,fit,2
+combined,legacy,ids2017,NF-CSE-CIC-IDS2018-v3,NF-ToN-IoT-v3,fit,3
+combined,legacy,ids2017,NF-CSE-CIC-IDS2018-v3,NF-UNSW-NB15-v3,fit,3
+combined,legacy,ids2017,NF-ToN-IoT-v3,NF-BoT-IoT-v3,fit,2
+combined,legacy,ids2017,NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,fit,4
+combined,legacy,ids2017,NF-ToN-IoT-v3,NF-UNSW-NB15-v3,fit,3
+combined,legacy,ids2017,NF-UNSW-NB15-v3,NF-BoT-IoT-v3,fit,2
+combined,legacy,ids2017,NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,fit,4
+combined,legacy,ids2017,NF-UNSW-NB15-v3,NF-ToN-IoT-v3,fit,3
+combined,legacy,ids2017,cic_unsw_nb15,ids2017,test,23
+combined,legacy,ids2017,cic_unsw_nb15,ids2018,fit,30
+combined,legacy,ids2017,ids2017,cic_unsw_nb15,excluded,5
+combined,legacy,ids2017,ids2017,ids2018,excluded,30
+combined,legacy,ids2017,ids2018,cic_unsw_nb15,fit,5
+combined,legacy,ids2017,ids2018,ids2017,test,23
+combined,mixed,CICIDS2018 lineage,NF-BoT-IoT-v3,NF-CSE-CIC-IDS2018-v3,test,40
+combined,mixed,CICIDS2018 lineage,NF-BoT-IoT-v3,NF-ToN-IoT-v3,fit,40
+combined,mixed,CICIDS2018 lineage,NF-BoT-IoT-v3,NF-UNSW-NB15-v3,fit,40
+combined,mixed,CICIDS2018 lineage,NF-CSE-CIC-IDS2018-v3,NF-ToN-IoT-v3,excluded,40
+combined,mixed,CICIDS2018 lineage,NF-CSE-CIC-IDS2018-v3,NF-UNSW-NB15-v3,excluded,40
+combined,mixed,CICIDS2018 lineage,NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,test,40
+combined,mixed,CICIDS2018 lineage,NF-ToN-IoT-v3,NF-UNSW-NB15-v3,fit,40
+combined,mixed,CICIDS2018 lineage,NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,test,40
+combined,mixed,CICIDS2018 lineage,NF-UNSW-NB15-v3,NF-ToN-IoT-v3,fit,40
+combined,mixed,CICIDS2018 lineage,cic_unsw_nb15,ids2017,fit,40
+combined,mixed,CICIDS2018 lineage,cic_unsw_nb15,ids2018,test,40
+combined,mixed,CICIDS2018 lineage,ids2017,cic_unsw_nb15,fit,40
+combined,mixed,CICIDS2018 lineage,ids2017,ids2018,test,40
+combined,mixed,CICIDS2018 lineage,ids2018,cic_unsw_nb15,excluded,40
+combined,mixed,CICIDS2018 lineage,ids2018,ids2017,excluded,40
+combined,mixed,NF-ToN-IoT-v3,NF-BoT-IoT-v3,NF-CSE-CIC-IDS2018-v3,fit,40
+combined,mixed,NF-ToN-IoT-v3,NF-BoT-IoT-v3,NF-ToN-IoT-v3,test,40
+combined,mixed,NF-ToN-IoT-v3,NF-BoT-IoT-v3,NF-UNSW-NB15-v3,fit,40
+combined,mixed,NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,NF-ToN-IoT-v3,test,40
+combined,mixed,NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,NF-UNSW-NB15-v3,fit,40
+combined,mixed,NF-ToN-IoT-v3,NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,excluded,40
+combined,mixed,NF-ToN-IoT-v3,NF-ToN-IoT-v3,NF-UNSW-NB15-v3,excluded,40
+combined,mixed,NF-ToN-IoT-v3,NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,fit,40
+combined,mixed,NF-ToN-IoT-v3,NF-UNSW-NB15-v3,NF-ToN-IoT-v3,test,40
+combined,mixed,NF-ToN-IoT-v3,cic_unsw_nb15,ids2017,fit,40
+combined,mixed,NF-ToN-IoT-v3,cic_unsw_nb15,ids2018,fit,40
+combined,mixed,NF-ToN-IoT-v3,ids2017,cic_unsw_nb15,fit,40
+combined,mixed,NF-ToN-IoT-v3,ids2017,ids2018,fit,40
+combined,mixed,NF-ToN-IoT-v3,ids2018,cic_unsw_nb15,fit,40
+combined,mixed,NF-ToN-IoT-v3,ids2018,ids2017,fit,40
+combined,mixed,NF-UNSW-NB15-v3,NF-BoT-IoT-v3,NF-CSE-CIC-IDS2018-v3,fit,40
+combined,mixed,NF-UNSW-NB15-v3,NF-BoT-IoT-v3,NF-ToN-IoT-v3,fit,40
+combined,mixed,NF-UNSW-NB15-v3,NF-BoT-IoT-v3,NF-UNSW-NB15-v3,test,40
+combined,mixed,NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,NF-ToN-IoT-v3,fit,40
+combined,mixed,NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,NF-UNSW-NB15-v3,test,40
+combined,mixed,NF-UNSW-NB15-v3,NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,fit,40
+combined,mixed,NF-UNSW-NB15-v3,NF-ToN-IoT-v3,NF-UNSW-NB15-v3,test,40
+combined,mixed,NF-UNSW-NB15-v3,NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,excluded,40
+combined,mixed,NF-UNSW-NB15-v3,NF-UNSW-NB15-v3,NF-ToN-IoT-v3,excluded,40
+combined,mixed,NF-UNSW-NB15-v3,cic_unsw_nb15,ids2017,fit,40
+combined,mixed,NF-UNSW-NB15-v3,cic_unsw_nb15,ids2018,fit,40
+combined,mixed,NF-UNSW-NB15-v3,ids2017,cic_unsw_nb15,fit,40
+combined,mixed,NF-UNSW-NB15-v3,ids2017,ids2018,fit,40
+combined,mixed,NF-UNSW-NB15-v3,ids2018,cic_unsw_nb15,fit,40
+combined,mixed,NF-UNSW-NB15-v3,ids2018,ids2017,fit,40
+combined,mixed,cic_unsw_nb15,NF-BoT-IoT-v3,NF-CSE-CIC-IDS2018-v3,fit,40
+combined,mixed,cic_unsw_nb15,NF-BoT-IoT-v3,NF-ToN-IoT-v3,fit,40
+combined,mixed,cic_unsw_nb15,NF-BoT-IoT-v3,NF-UNSW-NB15-v3,fit,40
+combined,mixed,cic_unsw_nb15,NF-CSE-CIC-IDS2018-v3,NF-ToN-IoT-v3,fit,40
+combined,mixed,cic_unsw_nb15,NF-CSE-CIC-IDS2018-v3,NF-UNSW-NB15-v3,fit,40
+combined,mixed,cic_unsw_nb15,NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,fit,40
+combined,mixed,cic_unsw_nb15,NF-ToN-IoT-v3,NF-UNSW-NB15-v3,fit,40
+combined,mixed,cic_unsw_nb15,NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,fit,40
+combined,mixed,cic_unsw_nb15,NF-UNSW-NB15-v3,NF-ToN-IoT-v3,fit,40
+combined,mixed,cic_unsw_nb15,cic_unsw_nb15,ids2017,excluded,40
+combined,mixed,cic_unsw_nb15,cic_unsw_nb15,ids2018,excluded,40
+combined,mixed,cic_unsw_nb15,ids2017,cic_unsw_nb15,test,40
+combined,mixed,cic_unsw_nb15,ids2017,ids2018,fit,40
+combined,mixed,cic_unsw_nb15,ids2018,cic_unsw_nb15,test,40
+combined,mixed,cic_unsw_nb15,ids2018,ids2017,fit,40
+combined,mixed,ids2017,NF-BoT-IoT-v3,NF-CSE-CIC-IDS2018-v3,fit,40
+combined,mixed,ids2017,NF-BoT-IoT-v3,NF-ToN-IoT-v3,fit,40
+combined,mixed,ids2017,NF-BoT-IoT-v3,NF-UNSW-NB15-v3,fit,40
+combined,mixed,ids2017,NF-CSE-CIC-IDS2018-v3,NF-ToN-IoT-v3,fit,40
+combined,mixed,ids2017,NF-CSE-CIC-IDS2018-v3,NF-UNSW-NB15-v3,fit,40
+combined,mixed,ids2017,NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,fit,40
+combined,mixed,ids2017,NF-ToN-IoT-v3,NF-UNSW-NB15-v3,fit,40
+combined,mixed,ids2017,NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,fit,40
+combined,mixed,ids2017,NF-UNSW-NB15-v3,NF-ToN-IoT-v3,fit,40
+combined,mixed,ids2017,cic_unsw_nb15,ids2017,test,40
+combined,mixed,ids2017,cic_unsw_nb15,ids2018,fit,40
+combined,mixed,ids2017,ids2017,cic_unsw_nb15,excluded,40
+combined,mixed,ids2017,ids2017,ids2018,excluded,40
+combined,mixed,ids2017,ids2018,cic_unsw_nb15,fit,40
+combined,mixed,ids2017,ids2018,ids2017,test,40

@@ -1,0 +1,43 @@
+{
+  "protocol": "testbed_loto_v4",
+  "seed": 42,
+  "rows_per_dataset": 300000,
+  "classifier": "lightgbm",
+  "threads_per_worker": 3,
+  "hard_attack_threshold": 0.5,
+  "chronological_max_windows_per_dataset": 8,
+  "window_size": 2000,
+  "mixed_attack_counts": [100, 400, 1000, 1600],
+  "mixed_repeats": 10,
+  "families": ["chronological", "mixed", "row_order_sensitivity"],
+  "testbeds": {
+    "CIC17": ["ids2017"],
+    "CIC18": ["ids2018", "NF-CSE-CIC-IDS2018-v3"],
+    "UNSW": ["cic_unsw_nb15", "NF-UNSW-NB15-v3"],
+    "NF-BoT": ["NF-BoT-IoT-v3"],
+    "NF-ToN": ["NF-ToN-IoT-v3"]
+  },
+  "direct_estimators": ["raw", "sigmoid", "bbse"],
+  "baselines": ["source_validation", "fold_median"],
+  "ridge_alpha": 1.0,
+  "ridge_core": ["raw", "sigmoid", "bbse", "pred_attack_rate"],
+  "drift_features": ["domain_auc", "mmd2", "mean_conf", "atc", "shap_rank_dist", "shap_top10_dist"],
+  "distribution_rows": 512,
+  "shap_rows": 500,
+  "shap_top_k": 10,
+  "bootstrap_repetitions": 10000,
+  "confidence_level": 0.95,
+  "cluster_by_scope": {"pooled": "heldout_testbed", "heldout_testbed": "direction", "direction": null},
+  "cic_exclude": ["Destination Port"],
+  "netflow_exclude": ["IPV4_SRC_ADDR", "IPV4_DST_ADDR", "L4_SRC_PORT", "L4_DST_PORT", "FLOW_START_MILLISECONDS", "FLOW_END_MILLISECONDS", "DNS_QUERY_ID", "L7_PROTO", "Label", "Attack", "SRC_TO_DST_IAT_MIN", "SRC_TO_DST_IAT_MAX", "SRC_TO_DST_IAT_AVG", "SRC_TO_DST_IAT_STDDEV", "DST_TO_SRC_IAT_MIN", "DST_TO_SRC_IAT_MAX", "DST_TO_SRC_IAT_AVG", "DST_TO_SRC_IAT_STDDEV"],
+  "rules": {
+    "scope": "Transfer only within identical exporter feature families. Chronological primary requires a genuine timestamp. CIC17 row order is a separate sensitivity with inference trained on genuine chronological windows.",
+    "chronological_windows": "Within each target capture sort test by real start/export timestamp and source row ID as tie-breaker. Tile full disjoint windows from start. Select up to 8 evenly spaced blocks across the ordered list of all available capture blocks without labels. Drop incomplete remainder.",
+    "mixed_windows": "Within each dataset test pool sample with no replacement inside a window and reuse allowed across windows; fix RNG seed 42. NF-BoT adds only benign rows in the final 30 percent of full corpus benign order, excluded from the source sample and strictly later than latest sampled benign train row.",
+    "source_labels": "CIC17/18 preserve shared-seven LightGBM target and aggregate attack probability; CIC-UNSW and NetFlow preserve the existing binary LightGBM recipe. CIC17 shared-seven omits Heartbleed and PortScan. CIC18 invalid dates outside the capture sidecar excluded.",
+    "score_availability": "True recall and FPR are missing if their respective class is absent. BA requires both. BBSE nuisance rates are source validation TPR and FPR and do not depend on the estimated prevalence once defined. Undefined source separation uses historical epsilon and returns NA.",
+    "training": "Separate fits per window family and metric. All directions touching the held-out testbed are excluded from estimator fit. Source validation metrics come from labeled origin data alone. Ridge median imputation, scaling and alpha 1 use fit only. Clip predictions to [0,1].",
+    "bootstrap": "Endpoint difference = row-level absolute error(A) minus absolute error(B), only jointly defined rows. Average within clusters then equally across clusters. Percentile CI using 10000 draws of whole clusters with replacement. Fold scope clusters by directed pair. Pooled scope clusters by held-out testbed. No CI for a single direction or one remaining cluster.",
+    "report_macro_f1": false
+  }
+}

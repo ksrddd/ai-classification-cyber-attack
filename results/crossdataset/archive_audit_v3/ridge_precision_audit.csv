@@ -1,0 +1,6 @@
+case,n,mae
+v1_fit_all_then_subset,116,0.14659745369949004
+v1_inputs_refit_on_mixed,116,0.15085909224737237
+v2_legacy_ridge_core,116,0.15087781526626382
+v2_legacy_ridge_broad,116,0.16145284308497138
+v2_mixed_ridge_broad,240,0.16102757339520968

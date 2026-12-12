@@ -1,0 +1,7 @@
+schema_group,dataset,local_path,flow_rows,common_features,eligible
+CICFlowMeter,CICIDS2017,data/processed/cicids2017_clean.parquet,2497980,77,yes
+CICFlowMeter,CSE-CIC-IDS2018,data/ids2018/cicids2018_clean.parquet,11445955,77,yes
+CICFlowMeter,CIC-UNSW-NB15,../../CICFlowMeter_out.csv,3540241,77,yes
+CICFlowMeter,combined CIC cache,data/processed/cicids_clean.parquet,13941254,,no independent dataset
+original UNSW schema,UNSW-NB15,../../../UNSW-NB15_CSV-Files_and_ReadMe/CSV Files,,,no common schema
+NetFlow v3,no compatible local file found,,,,no

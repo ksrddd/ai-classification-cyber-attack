@@ -1,0 +1,38 @@
+{
+  "models": [
+    "lightgbm",
+    "logistic_regression",
+    "mlp",
+    "xgboost",
+    "catboost",
+    "random_forest",
+    "stacking"
+  ],
+  "model_seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "cohort_seed": 42,
+  "rows_per_corpus": 300000,
+  "shap_rows_per_class": 32,
+  "linear_background": 256,
+  "permutation_background": 2,
+  "permutations": 3,
+  "threads": 4,
+  "input_mtime_ns": {
+    "ids2017": 1784985448600373100,
+    "ids2018": 1788946793440883200
+  },
+  "explainers": {
+    "lightgbm": "TreeSHAP (raw margin)",
+    "xgboost": "TreeSHAP (raw margin)",
+    "catboost": "Native TreeSHAP (raw margin)",
+    "random_forest": "TreeSHAP (probability)",
+    "logistic_regression": "Linear SHAP (raw score)",
+    "mlp": "Permutation SHAP (probability)",
+    "stacking": "Permutation SHAP (probability)"
+  }
+}

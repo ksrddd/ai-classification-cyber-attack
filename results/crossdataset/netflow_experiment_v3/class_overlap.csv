@@ -1,0 +1,13 @@
+source,target,n_shared,classes
+NF-BoT-IoT-v3,NF-CSE-CIC-IDS2018-v3,0,
+NF-BoT-IoT-v3,NF-ToN-IoT-v3,2,ddos|dos
+NF-BoT-IoT-v3,NF-UNSW-NB15-v3,2,dos|reconnaissance
+NF-CSE-CIC-IDS2018-v3,NF-BoT-IoT-v3,0,
+NF-CSE-CIC-IDS2018-v3,NF-ToN-IoT-v3,0,
+NF-CSE-CIC-IDS2018-v3,NF-UNSW-NB15-v3,0,
+NF-ToN-IoT-v3,NF-BoT-IoT-v3,2,ddos|dos
+NF-ToN-IoT-v3,NF-CSE-CIC-IDS2018-v3,0,
+NF-ToN-IoT-v3,NF-UNSW-NB15-v3,2,backdoor|dos
+NF-UNSW-NB15-v3,NF-BoT-IoT-v3,2,dos|reconnaissance
+NF-UNSW-NB15-v3,NF-CSE-CIC-IDS2018-v3,0,
+NF-UNSW-NB15-v3,NF-ToN-IoT-v3,2,backdoor|dos

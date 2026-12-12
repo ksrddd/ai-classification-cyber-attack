@@ -1,0 +1,4 @@
+target,windows,all_benign,all_attack,single_class,below_5_pct,above_95_pct
+cic_unsw_nb15,8,3,0,3,8,0
+ids2017,32,9,0,9,21,0
+ids2018,40,10,0,10,18,1

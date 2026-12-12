@@ -1,0 +1,11 @@
+dataset,seed,random_state,solver,max_abs_parameter_delta
+ids2017,42,42,lbfgs,0.0
+ids2017,43,43,lbfgs,0.0
+ids2017,44,44,lbfgs,0.0
+ids2017,45,45,lbfgs,0.0
+ids2017,46,46,lbfgs,0.0
+ids2018,42,42,lbfgs,0.0
+ids2018,43,43,lbfgs,0.0
+ids2018,44,44,lbfgs,0.0
+ids2018,45,45,lbfgs,0.0
+ids2018,46,46,lbfgs,0.0

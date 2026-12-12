@@ -1,0 +1,8 @@
+model,actual_min,actual_max,explainer,background
+catboost,11,32,Native TreeSHAP (raw margin),"native path statistics, no explicit background"
+lightgbm,11,32,TreeSHAP (raw margin),"tree_path_dependent, no explicit background"
+logistic_regression,11,32,Linear SHAP (raw score),256 train-only; independent
+mlp,11,32,Permutation SHAP (probability),2 train-only; independent; 3 permutation cycles
+random_forest,11,32,TreeSHAP (probability),"tree_path_dependent, no explicit background"
+stacking,11,32,Permutation SHAP (probability),2 train-only; independent; 3 permutation cycles
+xgboost,11,32,TreeSHAP (raw margin),"tree_path_dependent, no explicit background"

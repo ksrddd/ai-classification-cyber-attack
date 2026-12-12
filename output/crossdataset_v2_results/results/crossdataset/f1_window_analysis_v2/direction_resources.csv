@@ -1,0 +1,8 @@
+task,elapsed_seconds,peak_rss_kib,exit_status
+cic_unsw_nb15_to_ids2017,155.15,564264,0
+cic_unsw_nb15_to_ids2018,168.3,564700,0
+ids2017_to_cic_unsw_nb15,154.99,640648,0
+ids2017_to_ids2018,260.31,641196,0
+ids2018_to_cic_unsw_nb15,166.96,641760,0
+ids2018_to_ids2017,272.37,637028,0
+prepare,61.61,3062980,0

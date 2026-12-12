@@ -1,0 +1,2625 @@
+From 43163033cc0a8fdeea46e50ea6a174b92c3b54d1 Mon Sep 17 00:00:00 2001
+From: psrct <sirachet.c@gmail.com>
+Date: Fri, 11 Dec 2026 22:43:48 +0700
+Subject: [PATCH] Add audited leave-one-testbed-out IDS v4 experiment
+
+---
+ configs/crossdataset_testbed_loto_v4.json |  43 ++
+ scripts/audit_testbed_loto_v4.py          | 321 +++++++++++++++
+ scripts/dispatch_testbed_audit_v4.sh      |  20 +
+ scripts/dispatch_testbed_loto_v4.sh       |  45 +++
+ scripts/evaluate_testbed_loto_v4.py       | 164 ++++++++
+ scripts/report_testbed_loto_v4.py         | 135 +++++++
+ scripts/run_crossdataset_windows_v2.py    | 301 ++++++++++++++
+ scripts/run_explanation_drift.py          | 458 ++++++++++++++++++++++
+ scripts/run_f1_dataset_holdout.py         | 140 +++++++
+ scripts/run_f1_estimator_comparison.py    | 196 +++++++++
+ scripts/run_netflow_v3.py                 | 164 ++++++++
+ scripts/run_testbed_loto_v4.py            | 222 +++++++++++
+ scripts/run_unsw_holdout.py               | 185 +++++++++
+ scripts/write_testbed_audit_v4.py         | 108 +++++
+ 14 files changed, 2502 insertions(+)
+ create mode 100644 configs/crossdataset_testbed_loto_v4.json
+ create mode 100644 scripts/audit_testbed_loto_v4.py
+ create mode 100644 scripts/dispatch_testbed_audit_v4.sh
+ create mode 100644 scripts/dispatch_testbed_loto_v4.sh
+ create mode 100644 scripts/evaluate_testbed_loto_v4.py
+ create mode 100644 scripts/report_testbed_loto_v4.py
+ create mode 100644 scripts/run_crossdataset_windows_v2.py
+ create mode 100644 scripts/run_explanation_drift.py
+ create mode 100644 scripts/run_f1_dataset_holdout.py
+ create mode 100644 scripts/run_f1_estimator_comparison.py
+ create mode 100644 scripts/run_netflow_v3.py
+ create mode 100644 scripts/run_testbed_loto_v4.py
+ create mode 100644 scripts/run_unsw_holdout.py
+ create mode 100644 scripts/write_testbed_audit_v4.py
+
+diff --git a/configs/crossdataset_testbed_loto_v4.json b/configs/crossdataset_testbed_loto_v4.json
+new file mode 100644
+index 0000000..5b6c9a4
+--- /dev/null
++++ b/configs/crossdataset_testbed_loto_v4.json
+@@ -0,0 +1,43 @@
++{
++  "protocol": "testbed_loto_v4",
++  "seed": 42,
++  "rows_per_dataset": 300000,
++  "classifier": "lightgbm",
++  "threads_per_worker": 3,
++  "hard_attack_threshold": 0.5,
++  "chronological_max_windows_per_dataset": 8,
++  "window_size": 2000,
++  "mixed_attack_counts": [100, 400, 1000, 1600],
++  "mixed_repeats": 10,
++  "families": ["chronological", "mixed", "row_order_sensitivity"],
++  "testbeds": {
++    "CIC17": ["ids2017"],
++    "CIC18": ["ids2018", "NF-CSE-CIC-IDS2018-v3"],
++    "UNSW": ["cic_unsw_nb15", "NF-UNSW-NB15-v3"],
++    "NF-BoT": ["NF-BoT-IoT-v3"],
++    "NF-ToN": ["NF-ToN-IoT-v3"]
++  },
++  "direct_estimators": ["raw", "sigmoid", "bbse"],
++  "baselines": ["source_validation", "fold_median"],
++  "ridge_alpha": 1.0,
++  "ridge_core": ["raw", "sigmoid", "bbse", "pred_attack_rate"],
++  "drift_features": ["domain_auc", "mmd2", "mean_conf", "atc", "shap_rank_dist", "shap_top10_dist"],
++  "distribution_rows": 512,
++  "shap_rows": 500,
++  "shap_top_k": 10,
++  "bootstrap_repetitions": 10000,
++  "confidence_level": 0.95,
++  "cluster_by_scope": {"pooled": "heldout_testbed", "heldout_testbed": "direction", "direction": null},
++  "cic_exclude": ["Destination Port"],
++  "netflow_exclude": ["IPV4_SRC_ADDR", "IPV4_DST_ADDR", "L4_SRC_PORT", "L4_DST_PORT", "FLOW_START_MILLISECONDS", "FLOW_END_MILLISECONDS", "DNS_QUERY_ID", "L7_PROTO", "Label", "Attack", "SRC_TO_DST_IAT_MIN", "SRC_TO_DST_IAT_MAX", "SRC_TO_DST_IAT_AVG", "SRC_TO_DST_IAT_STDDEV", "DST_TO_SRC_IAT_MIN", "DST_TO_SRC_IAT_MAX", "DST_TO_SRC_IAT_AVG", "DST_TO_SRC_IAT_STDDEV"],
++  "rules": {
++    "scope": "Transfer only within identical exporter feature families. Chronological primary requires a genuine timestamp. CIC17 row order is a separate sensitivity with inference trained on genuine chronological windows.",
++    "chronological_windows": "Within each target capture sort test by real start/export timestamp and source row ID as tie-breaker. Tile full disjoint windows from start. Select up to 8 evenly spaced blocks across the ordered list of all available capture blocks without labels. Drop incomplete remainder.",
++    "mixed_windows": "Within each dataset test pool sample with no replacement inside a window and reuse allowed across windows; fix RNG seed 42. NF-BoT adds only benign rows in the final 30 percent of full corpus benign order, excluded from the source sample and strictly later than latest sampled benign train row.",
++    "source_labels": "CIC17/18 preserve shared-seven LightGBM target and aggregate attack probability; CIC-UNSW and NetFlow preserve the existing binary LightGBM recipe. CIC17 shared-seven omits Heartbleed and PortScan. CIC18 invalid dates outside the capture sidecar excluded.",
++    "score_availability": "True recall and FPR are missing if their respective class is absent. BA requires both. BBSE nuisance rates are source validation TPR and FPR and do not depend on the estimated prevalence once defined. Undefined source separation uses historical epsilon and returns NA.",
++    "training": "Separate fits per window family and metric. All directions touching the held-out testbed are excluded from estimator fit. Source validation metrics come from labeled origin data alone. Ridge median imputation, scaling and alpha 1 use fit only. Clip predictions to [0,1].",
++    "bootstrap": "Endpoint difference = row-level absolute error(A) minus absolute error(B), only jointly defined rows. Average within clusters then equally across clusters. Percentile CI using 10000 draws of whole clusters with replacement. Fold scope clusters by directed pair. Pooled scope clusters by held-out testbed. No CI for a single direction or one remaining cluster.",
++    "report_macro_f1": false
++  }
++}
+diff --git a/scripts/audit_testbed_loto_v4.py b/scripts/audit_testbed_loto_v4.py
+new file mode 100644
+index 0000000..00c4a51
+--- /dev/null
++++ b/scripts/audit_testbed_loto_v4.py
+@@ -0,0 +1,321 @@
++"""Audit local corpus schemas, raw labels, train/test chronology and window membership."""
++from __future__ import annotations
++
++import argparse
++from collections import Counter
++import hashlib
++import json
++from pathlib import Path
++import re
++import sys
++
++import joblib
++import numpy as np
++import pandas as pd
++from pyarrow.parquet import ParquetFile
++
++ROOT=Path(__file__).resolve().parents[1]
++sys.path.insert(0,str(ROOT))
++from scripts.run_explanation_drift import metadata_for_capture_dates, read_selected
++from scripts.run_netflow_v3 import DATASETS as NF, INVENTORY, ORDER
++from scripts.run_unsw_holdout import capture_metadata, feature_mapping, read_csv_positions, UNSW_LABELS
++from src.config.constants import RANDOM_STATE
++from src.crossdataset import loaders
++from src.crossdataset.labels import IDS2017_TO_SHARED, IDS2018_TO_SHARED
++from src.crossdataset.sampling import sample
++from src.crossdataset.schema import IDS2017_TO_CANONICAL, IDS2018_TO_CANONICAL
++from src.crossdataset.splits import chronological_split
++from src.data.label_mapping import RAW_TO_MULTICLASS
++
++OUT=ROOT/"results/crossdataset/testbed_loto_v4"
++WORK=ROOT/"tmp/testbed_loto_v4"
++CFG=json.loads((OUT/"config.json").read_text())
++CIC=("ids2017","ids2018","cic_unsw_nb15")
++DATASETS=CIC+NF
++UNSW=ROOT.parents[1]/"CICFlowMeter_out.csv"
++BASE=OUT.parent
++
++
++def sha(path: Path, algo: str="sha256") -> str:
++    """Hash input bytes for provenance."""
++    with path.open("rb") as f:
++        return hashlib.file_digest(f,algo).hexdigest()
++
++
++def family(label: str) -> str:
++    """Keep DoS and DDoS separate in the audit vocabulary."""
++    key=re.sub(r"[^a-z0-9]+","",label.casefold())
++    if key.startswith("ddos"):
++        return "DDoS"
++    if key.startswith("dos"):
++        return "DoS"
++    if key in {"benign","normal"}:
++        return "Benign"
++    if key in {"infilteration","infiltration"}:
++        return "Infiltration"
++    return label.strip()
++
++
++def cic_unit(name: str) -> str:
++    """Describe CICFlowMeter units from its feature dictionary and implementation."""
++    if "Duration" in name or "IAT" in name or name.startswith(("Active ","Idle ")):
++        return "microsecond"
++    if name.endswith("Packets/s"):
++        return "packets/s"
++    if name=="Flow Bytes/s" or "Bulk Rate" in name:
++        return "bytes/s"
++    if name=="Packet Length Variance":
++        return "bytes^2"
++    if name=="Down/Up Ratio":
++        return "ratio"
++    if name=="Destination Port":
++        return "port number"
++    if ("Packet" in name and ("Len" not in name and "Size" not in name)) or "Flags" in name or "Flag Count" in name or name=="act_data_pkt_fwd":
++        return "count or mean count"
++    return "bytes"
++
++
++def nf_unit(name: str, desc: str) -> str:
++    """Recover documented NetFlow units without guessing undocumented IAT scaling."""
++    low=desc.casefold()
++    if "_IAT_" in name:
++        return "not specified in supplied feature dictionary"
++    if "milliseconds" in low or "msec" in low:
++        return "millisecond"
++    if "bytes/sec" in low:
++        return "bytes/s"
++    if "(bps)" in low:
++        return "bits/s"
++    if "byte" in low or "LEN" in name or name.endswith(("FLOW_PKT","WIN_MAX_IN","WIN_MAX_OUT")):
++        return "bytes"
++    if "packets" in low:
++        return "count"
++    return "native code/count (no conversion)"
++
++
++def cic_data(name: str) -> tuple[pd.DataFrame,pd.DataFrame,dict,list,Path]:
++    """Project clean metadata first, then read predictors only at audited sample positions."""
++    if name=="cic_unsw_nb15":
++        mapping=feature_mapping(UNSW)
++        path=UNSW
++        data=pd.read_csv(path,usecols=["Timestamp","Label"])
++        labels=data.Label.astype(str)
++        raw_counts=labels.value_counts().to_dict()
++        key=labels.str.strip().str.casefold()
++        assert set(key)<=UNSW_LABELS
++        meta=capture_metadata(data.Timestamp)
++        meta=meta.assign(order=meta.order.astype("datetime64[ns]").astype("int64"),
++                         train_label=key.ne("benign").astype(int),row_id=meta.index)
++        reserved=pd.read_csv(BASE/"unsw_holdout_v1/sampled_positions.csv").csv_row
++        eligible=meta.index.difference(reserved).to_numpy()
++        chosen=np.sort(np.random.default_rng(RANDOM_STATE).choice(eligible,CFG["rows_per_dataset"],replace=False))
++        cohort=meta.loc[chosen].reset_index(drop=True)
++        original=[col for col,dst in mapping.items() if dst not in CFG["cic_exclude"]]
++        features=read_csv_positions(path,chosen,original).rename(columns=mapping)
++    else:
++        is17=name=="ids2017"
++        path=loaders.IDS2017_PARQUET if is17 else loaders.IDS2018_PARQUET
++        mapping=IDS2017_TO_CANONICAL if is17 else IDS2018_TO_CANONICAL
++        file=ParquetFile(path)
++        cols=["Label","_row_index","source_file"] if is17 else ["Label","Timestamp"]
++        m=file.read(columns=cols).to_pandas()
++        raw_counts=m.Label.astype(str).value_counts().to_dict()
++        if is17:
++            meta=pd.DataFrame({"order":m["_row_index"],"capture":m.source_file})
++        else:
++            filenames=list(json.loads(path.with_suffix(".meta.json").read_text())["rows_kept_per_file"])
++            meta=metadata_for_capture_dates(m.Timestamp,filenames)
++            meta["order"]=meta.order.astype("datetime64[ns]").astype("int64")
++        mapped=m.Label.astype(str).map(IDS2017_TO_SHARED if is17 else IDS2018_TO_SHARED)
++        meta=meta.assign(train_label=mapped,row_id=meta.index).dropna(subset=["train_label"])
++        cohort=sample(meta,"train_label",target=CFG["rows_per_dataset"],seed=RANDOM_STATE)
++        original=[col for col,dst in mapping.items() if dst not in CFG["cic_exclude"]]
++        features=read_selected(file,cohort.row_id.to_numpy(),original).rename(columns=mapping)
++    names=list(dict.fromkeys(mapping.values()))
++    features=features[[x for x in names if x not in CFG["cic_exclude"]]]
++    info=[dict(dataset=name,source_column=col,canonical_column=dst,unit=cic_unit(dst),
++               used=dst in features.columns,conversion="identity",note="CICFlowMeter") for col,dst in mapping.items()]
++    return features,cohort,raw_counts,info,path
++
++
++def net_data(name: str) -> tuple[pd.DataFrame,pd.DataFrame,dict,list,Path,pd.DataFrame]:
++    """Audit original label pairs across the full CSV and reproduce the seeded cohort."""
++    entry=pd.read_csv(INVENTORY).set_index("dataset").loc[name]
++    path=ROOT/entry.local_path
++    assert sha(path,"sha1")==entry.sha1
++    dictionary=pd.read_csv(path.parent/"NetFlow_v3_Features.csv",encoding="cp1252")
++    descriptions=dict(zip(dictionary.iloc[:,0].str.strip(),dictionary.iloc[:,1],strict=True))
++    headers=list(pd.read_csv(path,nrows=0).columns)
++    use=[c for c in headers if c not in CFG["netflow_exclude"]]
++    info=[dict(dataset=name,source_column=c,canonical_column=c,unit=nf_unit(c,descriptions.get(c,"")),
++               used=c in use,conversion="identity",note=descriptions.get(c,"label column")) for c in headers]
++    rng=np.random.default_rng(RANDOM_STATE)
++    positions=np.sort(rng.choice(int(entry.flow_rows),CFG["rows_per_dataset"],replace=False))
++    counts: Counter=Counter()
++    pieces=[]
++    bot=name=="NF-BoT-IoT-v3"
++    benign=[]
++    offset=0
++    cols=[*use,ORDER,"Label","Attack"]
++    for chunk in pd.read_csv(path,usecols=cols,chunksize=100_000):
++        assert chunk.Label.isin([0,1]).all() and chunk.Attack.notna().all() and chunk[ORDER].notna().all()
++        counts.update(chunk.groupby(["Attack","Label"],dropna=False).size().to_dict())
++        end=offset+len(chunk)
++        lo,hi=positions.searchsorted([offset,end])
++        if hi>lo:
++            pieces.append(chunk.iloc[positions[lo:hi]-offset])
++        if bot:
++            benign.append(chunk[chunk.Label.eq(0)])
++        offset=end
++    assert offset==int(entry.flow_rows)
++    frame=pd.concat(pieces).reset_index(drop=True)
++    labels=frame.Label
++    meta=pd.DataFrame({"order":frame[ORDER],"capture":"entire_capture","train_label":labels,"row_id":positions})
++    return frame[use],meta,counts,info,path,(pd.concat(benign) if bot else pd.DataFrame())
++
++
++def order_windows(meta: pd.DataFrame, name: str) -> dict:
++    """Find fixed-length consecutive blocks in sorted test, without looking at labels."""
++    width=CFG["window_size"]
++    blocks=[]
++    for _, group in meta.groupby("capture",sort=True):
++        order=group.sort_values(["order","row_id"],kind="stable").index.to_numpy()
++        blocks.extend(order[i:i+width] for i in range(0,len(order)-width+1,width))
++    number=min(len(blocks),CFG["chronological_max_windows_per_dataset"])
++    assert number
++    select=np.floor((np.arange(number)+.5)*len(blocks)/number).astype(int)
++    panel="row_order_sensitivity" if name=="ids2017" else "chronological"
++    return {(panel,f"time#{i+1:02}"):blocks[idx] for i,idx in enumerate(select)}
++
++
++def mix_windows(target: pd.DataFrame) -> dict:
++    """Draw fixed-size mixtures with archived seed and no within-window duplicates."""
++    rng=np.random.default_rng(RANDOM_STATE)
++    width=CFG["window_size"]
++    attack,benign=np.flatnonzero(target.attack),np.flatnonzero(~target.attack.to_numpy())
++    windows={}
++    for n in CFG["mixed_attack_counts"]:
++        for j in range(1,CFG["mixed_repeats"]+1):
++            ids=np.sort(np.r_[rng.choice(attack,n,replace=False),rng.choice(benign,width-n,replace=False)])
++            assert len(np.unique(ids))==width and target.attack.iloc[ids].sum()==n
++            windows["mixed",f"attack_{n:04}#{j:02}"]=ids
++    return windows
++
++
++def audit_one(name: str) -> None:
++    """Write checked matrices and memberships for one dataset without fitting an IDS."""
++    assert CFG["seed"]==RANDOM_STATE
++    if name in CIC:
++        x,meta,counts,features,path=cic_data(name)
++        benign=pd.DataFrame()
++    else:
++        x,meta,counts,features,path,benign=net_data(name)
++    assert len(x)==len(meta)==CFG["rows_per_dataset"]
++    assert not set(x).intersection(CFG["cic_exclude"] + CFG["netflow_exclude"])
++    assert not any(re.search(r"\b(port|timestamp|label|attack)\b",v.lower().replace("_"," ")) for v in x)
++    part=chronological_split(meta.train_label,meta.order,meta.capture,seed=RANDOM_STATE)
++    train=meta.iloc[part.train].copy()
++    test=meta.iloc[part.test].reset_index(drop=True)
++    joined=train.groupby(["capture","train_label"]).order.max().to_frame("train_end").join(
++        test.groupby(["capture","train_label"]).order.min().rename("test_start")).dropna()
++    assert joined.train_end.le(joined.test_start).all()
++    assert not train.row_id.isin(test.row_id).any()
++    test["attack"]=test.train_label.astype(str).str.casefold().ne("benign") if name in CIC[:2] else test.train_label.eq(1)
++    test["origin"]="sample_test"
++    target=x.iloc[part.test].reset_index(drop=True)
++    windows=order_windows(test,name)
++    if len(benign):
++        ordered=benign.sort_values(ORDER,kind="stable")
++        tail=ordered.iloc[round(.7*len(ordered)):]
++        bound=train.loc[train.train_label.eq(0),"order"].max()
++        extra=tail[tail[ORDER].gt(bound)&~tail.index.isin(meta.row_id)]
++        assert not extra.index.isin(train.row_id).any()
++        do_add=pd.DataFrame({"order":extra[ORDER],"capture":"entire_capture","train_label":0,
++                             "row_id":extra.index,"attack":False,"origin":"full_benign_tail"})
++        test=pd.concat([test,do_add],ignore_index=True)
++        target=pd.concat([target,extra[list(x.columns)]],ignore_index=True)
++    windows.update(mix_windows(test))
++    rows=[]
++    geometry=[]
++    for (panel,key),ids in windows.items():
++        group=test.iloc[ids]
++        if panel!="mixed":
++            assert group.capture.nunique()==1 and group.order.is_monotonic_increasing
++            assert group.origin.eq("sample_test").all()
++        assert not group.row_id.isin(train.row_id).any()
++        rows.append(group[["row_id","order","capture","origin"]].assign(dataset=name,panel=panel,window_id=key,
++                    position=np.arange(len(ids))))
++        geometry.append(dict(dataset=name,panel=panel,window_id=key,n=len(group),n_attack=int(group.attack.sum()),
++                             n_benign=int((~group.attack).sum()),extra=int(group.origin.eq("full_benign_tail").sum())))
++    labels=[]
++    for k,count in counts.items():
++        raw,binary=k if isinstance(k,tuple) else (k,int(k.strip().casefold()!="benign"))
++        if isinstance(k,tuple):
++            assert binary==int(raw.strip().casefold()!="benign")
++        if name=="ids2017":
++            fitted=IDS2017_TO_SHARED.get(raw,"outside shared-seven")
++        elif name=="ids2018":
++            fitted=IDS2018_TO_SHARED[raw]
++        else:
++            fitted="Attack" if binary else "Benign"
++        labels.append(dict(dataset=name,raw_value=raw,count=count,audit_family=family(raw),binary_class="Attack" if binary else "Benign",classifier_mapping=fitted,evidence="observed local file"))
++    if name=="ids2017":
++        labels.extend(dict(dataset=name,raw_value=k,count=None,audit_family=v,binary_class="Benign" if v=="BENIGN" else "Attack",
++                           classifier_mapping=IDS2017_TO_SHARED.get(v,"outside shared-seven"),evidence="normalized raw vocabulary in repository; parquet labels already grouped")
++                      for k,v in RAW_TO_MULTICLASS.items())
++    pd.DataFrame(features).to_csv(WORK/f"{name}.features.csv",index=False)
++    pd.DataFrame(labels).to_csv(WORK/f"{name}.labels.csv",index=False)
++    pd.DataFrame(geometry).to_csv(WORK/f"{name}.geometry.csv",index=False)
++    pd.concat(rows).to_csv(WORK/f"{name}.membership.csv.gz",index=False)
++    pd.DataFrame([dict(dataset=name,file=str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else path.name,
++                       sha256=sha(path),n_train=len(part.train),n_source_validation=len(part.test),n_mixed_pool=len(test),
++                       n_features=len(x.columns),same_time_boundaries=int(joined.train_end.eq(joined.test_start).sum()))]).to_csv(
++                       WORK/f"{name}.audit.csv",index=False)
++    joblib.dump((x.iloc[part.train],train.train_label,x.iloc[part.test],test.train_label.iloc[:len(part.test)],
++                 target,test.attack.to_numpy(),windows),WORK/f"{name}.cohort.joblib")
++
++
++def collect() -> None:
++    """Publish the audit evidence checked before opening step 2."""
++    for suffix,final in (("features","feature_harmonization"),("labels","attack_label_mapping"),
++                         ("geometry","window_geometry"),("audit","source_inputs")):
++        pd.concat([pd.read_csv(WORK/f"{name}.{suffix}.csv") for name in DATASETS]).to_csv(OUT/f"{final}.csv",index=False)
++    pd.concat([pd.read_csv(WORK/f"{name}.membership.csv.gz") for name in DATASETS]).to_csv(
++        OUT/"window_membership.csv.gz",index=False)
++    feature_path=OUT/"feature_harmonization.csv"
++    feature_table=pd.read_csv(feature_path)
++    listed=[]
++    for name in CIC:
++        if name=="cic_unsw_nb15":
++            header=pd.read_csv(UNSW,nrows=0).columns
++        else:
++            path=loaders.IDS2017_PARQUET if name=="ids2017" else loaders.IDS2018_PARQUET
++            header=ParquetFile(path).schema_arrow.names
++        present=feature_table.loc[feature_table.dataset.eq(name),"source_column"]
++        listed.extend(dict(dataset=name,source_column=col,canonical_column="",unit="metadata or unshared",
++                           used=False,conversion="none",note="excluded from the common feature schema")
++                      for col in header if col not in set(present))
++    feature_table=pd.concat([feature_table,pd.DataFrame(listed)],ignore_index=True)
++    feature_table.to_csv(feature_path,index=False)
++    f=feature_table.query("used")
++    for names in (CIC,NF):
++        assert len({tuple(part.canonical_column.sort_values()) for key,part in f[f.dataset.isin(names)].groupby("dataset")})==1
++    shap=pd.read_csv(BASE/"class_drift_all_models_v1/attributions.csv")
++    summary=shap.groupby("model").agg(actual_min=("n_shap","min"),actual_max=("n_shap","max")).reset_index()
++    protocol=json.loads((BASE/"class_drift_all_models_v1/protocol.json").read_text())
++    summary["explainer"]=summary.model.map(protocol["explainers"])
++    summary["background"]=summary.model.map({
++        "logistic_regression":"256 train-only; independent",
++        "mlp":"2 train-only; independent; 3 permutation cycles",
++        "stacking":"2 train-only; independent; 3 permutation cycles",
++        "catboost":"native path statistics, no explicit background",
++    }).fillna("tree_path_dependent, no explicit background")
++    summary.to_csv(OUT/"shap_3_2_audit.csv",index=False)
++
++
++if __name__=="__main__":
++    parser=argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("dataset",choices=[*DATASETS,"collect"])
++    opt=parser.parse_args()
++    WORK.mkdir(parents=True,exist_ok=True)
++    collect() if opt.dataset=="collect" else audit_one(opt.dataset)
+diff --git a/scripts/dispatch_testbed_audit_v4.sh b/scripts/dispatch_testbed_audit_v4.sh
+new file mode 100644
+index 0000000..91b9585
+--- /dev/null
++++ b/scripts/dispatch_testbed_audit_v4.sh
+@@ -0,0 +1,20 @@
++#!/usr/bin/env bash
++set -eu
++export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 MPLBACKEND=Agg
++w=tmp/testbed_loto_v4
++app=.venv-crossdataset/bin/python
++groups=("ids2017 ids2018 cic_unsw_nb15" "NF-BoT-IoT-v3 NF-CSE-CIC-IDS2018-v3 NF-ToN-IoT-v3 NF-UNSW-NB15-v3")
++for group in "${groups[@]}"; do
++ jobs=()
++ for dataset in $group; do
++  if [[ ! -f "$w/$dataset.cohort.joblib" ]]; then
++   /usr/bin/time -v -o "$w/$dataset.audit.time" "$app" scripts/audit_testbed_loto_v4.py "$dataset" > "$w/$dataset.audit.log" 2>&1 &
++   jobs+=("$!")
++  fi
++ done
++ bad=0
++ for job in "${jobs[@]}"; do wait "$job" || bad=1; done
++ ((bad==0)) || exit 1
++done
++"$app" scripts/audit_testbed_loto_v4.py collect
++date -Is > "$w/audit_ended"
+diff --git a/scripts/dispatch_testbed_loto_v4.sh b/scripts/dispatch_testbed_loto_v4.sh
+new file mode 100644
+index 0000000..37ad617
+--- /dev/null
++++ b/scripts/dispatch_testbed_loto_v4.sh
+@@ -0,0 +1,45 @@
++#!/usr/bin/env bash
++set -eu
++export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=3 MPLBACKEND=Agg
++w=tmp/testbed_loto_v4
++app=.venv-crossdataset/bin/python
++cic=(ids2017 ids2018 cic_unsw_nb15)
++nf=(NF-BoT-IoT-v3 NF-CSE-CIC-IDS2018-v3 NF-ToN-IoT-v3 NF-UNSW-NB15-v3)
++run() {
++ local label="$1"
++ shift
++ /usr/bin/time -v -o "$w/$label.score.time" "$app" scripts/run_testbed_loto_v4.py "$@" > "$w/$label.score.log" 2>&1
++}
++join() {
++ local bad=0
++ for job in "$@"; do wait "$job" || bad=1; done
++ return "$bad"
++}
++for family in cic nf; do
++ declare -n data="$family"
++ jobs=()
++ for d in "${data[@]}"; do
++  if [[ ! -f "$w/$d.model.joblib" ]]; then
++   run "fit_$d" --fit "$d" &
++   jobs+=("$!")
++  fi
++ done
++ join "${jobs[@]}"
++ unset -n data
++done
++for family in cic nf; do
++ declare -n data="$family"
++ for source in "${data[@]}"; do
++  jobs=()
++  for target in "${data[@]}"; do
++   if [[ "$source" != "$target" && ! -f "$w/${source}__${target}.truth.csv" ]]; then
++    run "${source}__${target}" --direction "$source" "$target" &
++    jobs+=("$!")
++   fi
++  done
++  join "${jobs[@]}"
++ done
++ unset -n data
++done
++"$app" scripts/run_testbed_loto_v4.py --collect
++date -Is > "$w/score_ended"
+diff --git a/scripts/evaluate_testbed_loto_v4.py b/scripts/evaluate_testbed_loto_v4.py
+new file mode 100644
+index 0000000..ec98933
+--- /dev/null
++++ b/scripts/evaluate_testbed_loto_v4.py
+@@ -0,0 +1,164 @@
++"""Evaluate locked estimators in order and compute paired cluster-bootstrap intervals."""
++from __future__ import annotations
++
++from itertools import product
++from pathlib import Path
++import sys
++
++import numpy as np
++import pandas as pd
++from sklearn.impute import SimpleImputer
++from sklearn.linear_model import Ridge
++from sklearn.pipeline import make_pipeline
++from sklearn.preprocessing import StandardScaler
++
++ROOT=Path(__file__).resolve().parents[1]
++sys.path.insert(0,str(ROOT))
++from scripts.run_testbed_loto_v4 import BASELINE, BASE_METRICS, CFG, FOLD_MEDIAN, KEY, OUT, guard
++
++RIDGE_CORE="ridge_no_drift"
++RIDGE_DRIFT="ridge_with_drift"
++RIDGES=(RIDGE_CORE,RIDGE_DRIFT)
++MODELS=[*CFG["direct_estimators"],*CFG["baselines"],*RIDGES]
++LAYOUTS={"direction":["source","target","heldout_testbed"],"heldout_testbed":["heldout_testbed"],"pooled":[]}
++
++
++def fit_predict(train: pd.DataFrame, test: pd.DataFrame, metric: str) -> list[pd.DataFrame]:
++    """Predict test windows without receiving test outcomes or label-derived columns."""
++    truth=f"true_{metric}"
++    train=train.dropna(subset=[truth])
++    core=[f"{method}_{metric}" if method!="pred_attack_rate" else method for method in CFG["ridge_core"]]
++    estimates={m:test[f"{m}_{metric}"].to_numpy() for m in [*CFG["direct_estimators"],BASELINE]}
++    estimates[FOLD_MEDIAN]=np.repeat(train[truth].median(),len(test))
++    for method,features in ((RIDGE_CORE,core),(RIDGE_DRIFT,[*core,*CFG["drift_features"]])):
++        if len(train):
++            model=make_pipeline(SimpleImputer(strategy="median",keep_empty_features=True),
++                                StandardScaler(),Ridge(alpha=CFG["ridge_alpha"]))
++            model.fit(train[features],train[truth])
++            estimates[method]=np.clip(model.predict(test[features]),0,1)
++        else:
++            estimates[method]=np.full(len(test),np.nan)
++    return [test[KEY].assign(metric=metric,estimator=m,variant="direct",prediction=p,
++                             n_fit=len(train) if m in (*RIDGES,FOLD_MEDIAN) else 0)
++            for m,p in estimates.items()]
++
++
++def predict(blind: pd.DataFrame, outcomes: pd.DataFrame, manifest: pd.DataFrame, metrics: tuple[str,...]) -> pd.DataFrame:
++    """Use explicit manifest membership to select fit windows and forecast every test window."""
++    records=[]
++    for (panel,held),fold in manifest.groupby(["panel","heldout_testbed"]):
++        test=blind.merge(fold.query("role=='test'")[["source","target"]],on=["source","target"])
++        test=test[test.panel.eq(panel)]
++        if test.empty:
++            continue
++        selectors=fold.query("role=='train'")[["source","target","observed_panel"]].rename(columns={"observed_panel":"panel"})
++        train=blind.merge(selectors,on=["source","target","panel"],validate="many_to_one").merge(
++            outcomes,on=KEY,validate="one_to_one")
++        for metric in metrics:
++            for row in fit_predict(train,test,metric):
++                records.append(row.assign(heldout_testbed=held))
++    return pd.concat(records,ignore_index=True)
++
++
++def scoring(pred: pd.DataFrame, truth: pd.DataFrame) -> pd.DataFrame:
++    """Attach test outcomes only after forecasting and preserve all undefined rows."""
++    clean=pred.merge(truth,on=KEY,validate="many_to_one")
++    clean["actual"]=np.nan
++    for metric in BASE_METRICS:
++        mask=clean.metric.eq(metric)
++        clean.loc[mask,"actual"]=clean.loc[mask,f"true_{metric}"]
++    clean["absolute_error"]=(clean.actual-clean.prediction).abs()
++    assert not clean.duplicated([*KEY,"heldout_testbed","metric","estimator","variant"]).any()
++    assert clean.prediction.dropna().between(0,1).all()
++    return clean
++
++
++def summarize(rows: pd.DataFrame) -> pd.DataFrame:
++    """Report MAE and coverage at every requested aggregation level."""
++    output=[]
++    for scope,groups in LAYOUTS.items():
++        names=["panel","metric","estimator","variant",*groups]
++        for keys,group in rows.groupby(names):
++            output.append(dict(zip(names,keys,strict=True)) | dict(
++                scope=scope,n_windows=len(group),n_truth_defined=group.actual.notna().sum(),
++                n_pred_defined=group.prediction.notna().sum(),n_paired=group.absolute_error.notna().sum(),
++                mae=group.absolute_error.mean()))
++    result=pd.DataFrame(output)
++    missing=rows.query("panel=='chronological'").empty
++    if not missing:
++        extras=[dict(panel="chronological",metric=m,estimator=e,variant=v,scope="heldout_testbed",
++                     heldout_testbed="CIC17",n_windows=0,n_truth_defined=0,n_pred_defined=0,n_paired=0,mae=np.nan)
++                for m,e,v in rows[["metric","estimator","variant"]].drop_duplicates().itertuples(index=False,name=None)]
++        result=pd.concat([result,pd.DataFrame(extras)],ignore_index=True)
++    return result
++
++
++def cluster_interval(diff: pd.DataFrame, cluster: str | None) -> dict[str,float]:
++    """Weight whole clusters equally and use a reproducible percentile interval."""
++    if cluster=="direction":
++        units=diff.groupby(["source","target"]).delta.mean().to_numpy()
++    elif cluster=="heldout_testbed":
++        units=diff.groupby("heldout_testbed").delta.mean().to_numpy()
++    else:
++        units=np.array([diff.delta.mean()]) if len(diff) else np.array([])
++    low=high=np.nan
++    if len(units)>1 and cluster:
++        rng=np.random.default_rng(CFG["seed"])
++        ids=rng.integers(len(units),size=(CFG["bootstrap_repetitions"],len(units)))
++        alpha=(1-CFG["confidence_level"])/2
++        low,high=np.quantile(units[ids].mean(axis=1),[alpha,1-alpha])
++    return dict(cluster_unit=cluster or "none",n_clusters=len(units),
++                delta_cluster_mean=units.mean() if len(units) else np.nan,ci_low=low,ci_high=high)
++
++
++def paired(rows: pd.DataFrame, comparisons: list[tuple[str,str,str,str]]) -> pd.DataFrame:
++    """Pair the same held-out windows and evaluate prespecified contrasts."""
++    out=[]
++    link=[*KEY,"heldout_testbed","metric"]
++    for method,variant,reference,ref_variant in comparisons:
++        lhs=rows.query("estimator==@method and variant==@variant")[link+["absolute_error"]]
++        rhs=rows.query("estimator==@reference and variant==@ref_variant")[link+["absolute_error"]]
++        data=lhs.merge(rhs,on=link,validate="one_to_one",suffixes=("_a","_b"))
++        data["delta"]=data.absolute_error_a-data.absolute_error_b
++        for scope,groups in LAYOUTS.items():
++            names=["panel","metric",*groups]
++            for keys,block in data.groupby(names):
++                valid=block.dropna(subset=["delta"])
++                record=dict(zip(names,keys,strict=True)) | dict(
++                    estimator=method,variant=variant,comparison=reference,comparison_variant=ref_variant,
++                    scope=scope,n_windows=len(block),n_paired=len(valid),mae_a=valid.absolute_error_a.mean(),
++                    mae_b=valid.absolute_error_b.mean(),delta_window_mean=valid.delta.mean())
++                out.append(record|cluster_interval(valid,CFG["cluster_by_scope"][scope]))
++    return pd.DataFrame(out)
++
++
++def main() -> None:
++    """Follow the fixed sequence: endpoints, baselines, BA, then ablation."""
++    guard()
++    blind=pd.read_csv(OUT/"window_blind.csv")
++    outcomes=pd.read_csv(OUT/"window_truth.csv")
++    manifest=pd.read_csv(OUT/"split_manifest.csv")
++    forecasts=predict(blind,outcomes,manifest,BASE_METRICS[:2])
++    endpoints=scoring(forecasts,outcomes)
++    summarize(endpoints).to_csv(OUT/"step3_recall_fpr_summary.csv",index=False)
++    attempts=[(m,"direct",b,"direct") for m,b in product(MODELS,CFG["baselines"]) if m not in CFG["baselines"]]
++    paired(endpoints,attempts).to_csv(OUT/"step4_paired_baselines.csv",index=False)
++
++    ba=predict(blind,outcomes,manifest,("balanced_accuracy",))
++    id_columns=[*KEY,"heldout_testbed","estimator"]
++    direct=forecasts.pivot(index=id_columns,columns="metric",values="prediction").reset_index()
++    direct["prediction"]=(direct.attack_recall+1-direct.fpr)/2
++    derived=direct[id_columns+["prediction"]].assign(metric="balanced_accuracy",variant="derived",n_fit=np.nan)
++    ba_scores=scoring(pd.concat([ba,derived],ignore_index=True),outcomes)
++    summarize(ba_scores).to_csv(OUT/"step5_ba_summary.csv",index=False)
++    paired(ba_scores,[(m,"derived",m,"direct") for m in MODELS]).to_csv(OUT/"step5_ba_paired.csv",index=False)
++
++    all_rows=pd.concat([endpoints,ba_scores],ignore_index=True)
++    dof=all_rows[all_rows.estimator.isin(RIDGES)]
++    paired(dof,[(RIDGE_DRIFT,kind,RIDGE_CORE,kind) for kind in ("direct","derived")]).to_csv(
++        OUT/"step6_drift_ablation.csv",index=False)
++    all_rows.to_csv(OUT/"raw_window_predictions.csv",index=False)
++
++
++if __name__=="__main__":
++    main()
+diff --git a/scripts/report_testbed_loto_v4.py b/scripts/report_testbed_loto_v4.py
+new file mode 100644
+index 0000000..433cad9
+--- /dev/null
++++ b/scripts/report_testbed_loto_v4.py
+@@ -0,0 +1,135 @@
++"""Write the Thai summary and verify all delivered endpoint and cohort tables."""
++from __future__ import annotations
++
++import argparse
++from pathlib import Path
++import sys
++
++import numpy as np
++import pandas as pd
++
++ROOT=Path(__file__).resolve().parents[1]
++sys.path.insert(0,str(ROOT))
++from scripts.run_testbed_loto_v4 import CFG, KEY, OUT, WORK, guard
++
++
++def fmt(value: object) -> str:
++    """Keep missing estimates distinct from zero."""
++    if pd.isna(value):
++        return "—"
++    if isinstance(value,float):
++        return f"{value:.5f}"
++    return str(value)
++
++
++def table(frame: pd.DataFrame) -> str:
++    """Format a paper-facing summary table."""
++    totals=["| "+" | ".join(frame.columns)+" |","| "+" | ".join("---" for _ in frame)+" |"]
++    return "\n".join(totals+["| "+" | ".join(fmt(v) for v in row)+" |" for row in frame.itertuples(index=False,name=None)])
++
++
++def verify() -> None:
++    """Check windows, fit manifest exclusion, output coverage, and BA formula."""
++    guard()
++    manifest=pd.read_csv(OUT/"split_manifest.csv")
++    fit=manifest.query("role=='train'")
++    assert fit.source_testbed.ne(fit.heldout_testbed).all() and fit.target_testbed.ne(fit.heldout_testbed).all()
++    obs=manifest.query("role=='test'").groupby("panel").n_windows.sum().to_dict()
++    assert obs=={"chronological":128,"mixed":720,"row_order_sensitivity":16}
++    raw=pd.read_csv(OUT/"raw_window_predictions.csv")
++    assert raw.groupby("panel").size().to_dict()=={name:n*28 for name,n in obs.items()}
++    blind=pd.read_csv(OUT/"window_blind.csv")
++    assert not any("true_" in col or col in {"label","attack","n_attack","n_benign","actual"} for col in blind.columns)
++    assert blind.groupby("panel").size().to_dict()==obs
++    truth=pd.read_csv(OUT/"window_truth.csv")
++    x=blind.merge(truth,on=KEY,validate="one_to_one")
++    assert x[["tp","fp","tn","fn"]].sum(axis=1).eq(CFG["window_size"]).all()
++    paired=x[x.true_attack_recall.notna()&x.true_fpr.notna()]
++    np.testing.assert_allclose(paired.true_balanced_accuracy,(1+paired.true_attack_recall-paired.true_fpr)/2,atol=1e-14)
++    assert not x.loc[x.tp+x.fn==0,"true_attack_recall"].notna().any()
++    assert not x.loc[x.fp+x.tn==0,"true_fpr"].notna().any()
++    derived=raw.query("metric=='balanced_accuracy' and variant=='derived'")
++    rates=raw.query("metric!='balanced_accuracy'").pivot(
++        index=[*KEY,"heldout_testbed","estimator"],columns="metric",values="prediction")
++    merged=derived.join(rates,on=[*KEY,"heldout_testbed","estimator"],validate="one_to_one")
++    np.testing.assert_allclose(merged.prediction,(1+merged.attack_recall-merged.fpr)/2,atol=1e-14)
++    for path in ("step4_paired_baselines.csv","step5_ba_paired.csv","step6_drift_ablation.csv"):
++        p=pd.read_csv(OUT/path)
++        assert p.loc[p.n_clusters.le(1),["ci_low","ci_high"]].isna().all().all()
++        assert p.loc[p.scope.eq("pooled"),"cluster_unit"].eq("heldout_testbed").all()
++        assert p.loc[p.scope.eq("heldout_testbed"),"cluster_unit"].eq("direction").all()
++        assert (p.n_windows>=p.n_paired).all()
++    assert not raw.prediction.dropna().lt(0).any() and not raw.prediction.dropna().gt(1).any()
++
++
++def report() -> None:
++    """Summarize all estimators while keeping the full directional tables in CSV."""
++    recall=pd.read_csv(OUT/"step3_recall_fpr_summary.csv")
++    s4=pd.read_csv(OUT/"step4_paired_baselines.csv")
++    ba=pd.read_csv(OUT/"step5_ba_summary.csv")
++    s5=pd.read_csv(OUT/"step5_ba_paired.csv")
++    ablation=pd.read_csv(OUT/"step6_drift_ablation.csv")
++    paired_columns=["panel","metric","estimator","comparison","n_paired","n_clusters","delta_cluster_mean","ci_low","ci_high"]
++    cluster_cols=["panel","metric","estimator","variant","n_paired","n_clusters","delta_cluster_mean","ci_low","ci_high"]
++    summary=recall.query("scope=='pooled'")[["panel","metric","estimator","n_paired","mae"]]
++    directions=recall.query("scope=='direction'").groupby("panel").apply(
++        lambda p:p[["source","target"]].drop_duplicates().shape[0],include_groups=False)
++    cover=recall.query("scope=='heldout_testbed' and estimator=='source_validation'")[
++        ["panel","heldout_testbed","metric","n_windows","n_truth_defined"]]
++    rendered=f"""# Cross-dataset IDS v4 · Attack Recall และ FPR
++
++ใช้ LightGBM สูตรเดิมหลังแก้ feature leakage และ estimator เดิมในกรอบ leave-one-testbed-out ผลจาก IDS และตัวประมาณทุกแบบอยู่ใน [raw_window_predictions.csv](raw_window_predictions.csv) รอบนี้ไม่มีการจัดอันดับหรือปรับตัวประมาณตาม Macro-F1
++
++## ขั้น 1–2 · Audit และ split
++
++อ่าน [audit_report.md](audit_report.md) และ [split_manifest.csv](split_manifest.csv) สำหรับรายการคอลัมน์ หน่วย label เงื่อนไขหน้าต่าง และบทบาทของทุก direction แยก 5 testbeds โดยกัน CIC18/NF-2018 และ CIC-UNSW/NF-UNSW พร้อมกัน ห้ามทุกทิศทางที่แตะ held-out testbed เข้า fit ของ meta-estimator
++
++แผงหลัก chronological มี {directions.get('chronological',0)} ทิศทางและ 128 ผลจาก timestamp จริง แผงรอง mixed มี {directions.get('mixed',0)} ทิศทางและ 720 ผล CIC17 ไม่มี timestamp ในไฟล์ท้องถิ่น จึงมี 16 ผลใน row-order sensitivity (2 ทิศทางเข้า CIC17) นอกแผงหลัก ช่อง CIC17 ของ chronological มี 0 ผล แผง sensitivity ใช้ estimator ที่ fit จาก timestamp จริงของ testbeds อื่น
++
++## ขั้น 3 · MAE และจำนวนผลที่นิยามได้
++
++ตารางเต็ม [step3_recall_fpr_summary.csv](step3_recall_fpr_summary.csv) ให้ผลแยก direction, held-out testbed และรวม ตัวเลขต่อไปนี้คือ pooled MAE ระดับหน้าต่างเพื่อให้เห็นทุก estimator พร้อม coverage ค่า Recall ของหน้าต่างที่ไม่มี Attack และ FPR ของหน้าต่างที่ไม่มี Benign เป็น NA
++
++{table(summary)}
++
++จำนวน windows และจำนวนที่ label support เพียงพอของแต่ละ held-out testbed
++
++{table(cover)}
++
++## ขั้น 4 · Paired MAE difference กับสอง baseline
++
++[step4_paired_baselines.csv](step4_paired_baselines.csv) มีผลครบทุก panel, direction และ fold ค่า source_validation คือ TPR/FPR ที่วัดจาก source validation ของ classifier ต้นทาง ส่วน fold median ใช้มัธยฐานของเป้าหมายจริงจากหน้าต่างใน fold ฝึกเท่านั้น
++
++ส่วนต่างมีเครื่องหมายลบเมื่อ estimator คลาดเคลื่อนน้อยกว่า baseline จับคู่ด้วย window เดียวกันที่ทั้งสองวิธีให้ผลได้ ค่า `delta_cluster_mean` ให้น้ำหนักเท่ากันต่อ cluster ค่า `delta_window_mean` เป็นผลแบบให้น้ำหนักเท่ากันต่อ window รายงานทั้งสองใน CSV ช่วง 95% ใช้การสุ่มพร้อมคืน 10,000 รอบ ระดับ testbed ในผลรวมและระดับ direction ในผลราย fold ผลรายทิศทางไม่มี cluster อิสระหลายตัวจึงให้ CI เป็น NA เมื่อเหลือหนึ่ง cluster ใน contrast ใดก็ไม่รายงาน CI เช่นกัน จำนวน cluster น้อยทำให้ช่วงเหล่านี้ควรอ่านเชิงพรรณนา
++
++{table(s4.query("scope=='pooled'")[paired_columns])}
++
++## ขั้น 5 · Balanced Accuracy โดยตรงเทียบกับแบบคำนวณ
++
++ใช้ BA = (Recall + 1 − FPR) / 2 แบบ derived ใช้ค่าพยากรณ์ Recall และ FPR แยกกัน แบบ direct ของ Ridge fit จาก BA จริง แบบ direct ของ raw, sigmoid และ BBSE ใช้สูตรเดียวกันจาก expected confusion จึงควรตรงกับ derived ในแถวที่นิยามได้ คะแนนคู่จับคู่บนหน้าต่างที่มี BA จริงและทั้งสองวิธีให้ผล
++
++- [step5_ba_summary.csv](step5_ba_summary.csv) แสดง MAE และจำนวนผลต่อวิธี แยก direct/derived
++- [step5_ba_paired.csv](step5_ba_paired.csv) แสดง paired difference **derived − direct** พร้อม CI แบบเดียวกับขั้น 4
++
++{table(s5.query("scope=='pooled'")[paired_columns])}
++
++## ขั้น 6 · Ablation ของ drift indicators
++
++[step6_drift_ablation.csv](step6_drift_ablation.csv) ใช้ Ridge α = 1 เดียวกันบน fold เดียวกัน กลุ่มไม่มี drift ใช้ raw/sigmoid/BBSE ของเป้าหมายและสัดส่วนที่ทำนายว่า Attack กลุ่มมี drift เพิ่ม domain AUC, MMD², confidence, ATC, SHAP rank และ top-10 distance ให้ผลต่าง **มี drift − ไม่มี drift** ตัวเลขบวกคือการเพิ่ม error สัญญาณเหล่านี้คำนวณก่อนเปิด label ของ target
++
++{table(ablation.query("scope=='pooled'")[cluster_cols])}
++
++## การทำซ้ำ
++
++[config.json](config.json) และ [config.sha256](config.sha256) ระบุเงื่อนไขที่ตรึงไว้ อ่าน [reproducibility.md](reproducibility.md) สำหรับ source commit และคำสั่งเต็ม
++"""
++    (OUT/"summary.md").write_text(rendered,encoding="utf-8")
++
++
++if __name__=="__main__":
++    arg=argparse.ArgumentParser(description=__doc__)
++    arg.add_argument("--verify-only",action="store_true")
++    opt=arg.parse_args()
++    verify()
++    if not opt.verify_only:
++        report()
+diff --git a/scripts/run_crossdataset_windows_v2.py b/scripts/run_crossdataset_windows_v2.py
+new file mode 100644
+index 0000000..c8c4479
+--- /dev/null
++++ b/scripts/run_crossdataset_windows_v2.py
+@@ -0,0 +1,301 @@
++"""Reproduce legacy IDS windows and evaluate fixed-prevalence test windows."""
++
++from __future__ import annotations
++
++import argparse
++import logging
++from pathlib import Path
++import sys
++from time import monotonic
++
++import joblib
++import numpy as np
++import pandas as pd
++from pyarrow.parquet import ParquetFile
++from shap import TreeExplainer
++
++ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT))
++
++from scripts.run_explanation_drift import (
++    DISTRIBUTION_SAMPLE, SHAP_SAMPLE, TOP_K, WINDOW_SAMPLE, Source,
++    domain_auc, macro_f1, mmd_squared, predict_probabilities, rank_drift,
++    read_selected, read_windows, sample_positions, shap_array,
++)
++from scripts.run_f1_dataset_holdout import BENIGN_CODE, DATASETS, unsw_source
++from scripts.run_f1_estimator_comparison import (
++    THRESHOLD, expected_macro_f1, fit_reference, label_shift_estimate, logit_feature,
++)
++from scripts.run_unsw_holdout import TARGET, feature_mapping, read_csv_positions
++from scripts.shap_round2 import lean_parquet_reads
++from src.config.constants import RANDOM_STATE
++from src.crossdataset.loaders import IDS2017_PARQUET, IDS2018_PARQUET
++from src.crossdataset.schema import canonical_features, to_canonical
++
++BASE = ROOT / "results/crossdataset"
++OUT = BASE / "f1_window_analysis_v2"
++PARQUET = {"ids2017": IDS2017_PARQUET, "ids2018": IDS2018_PARQUET}
++UNSW = ROOT.parents[1] / "CICFlowMeter_out.csv"
++LEGACY_KEY = ["source", "target", "window_id"]
++METRICS = ("macro_f1", "attack_recall", "fpr", "balanced_accuracy")
++ATTACK_COUNTS = (100, 400, 1000, 1600)
++WINDOWS_PER_LEVEL = 10
++logger = logging.getLogger(__name__)
++
++
++def ratio(numerator: float, denominator: float) -> float:
++    """Return an undefined rate when the denominator is zero."""
++    return float(numerator / denominator) if denominator else np.nan
++
++
++def metrics(tp: float, fp: float, fn: float, tn: float) -> dict[str, float]:
++    """Score actual or expected confusion counts with the same definitions."""
++    recall = ratio(tp, tp + fn)
++    fpr = ratio(fp, fp + tn)
++    return dict(zip(METRICS, (expected_macro_f1(tp, fp, fn, tn), recall, fpr, (1 + recall - fpr) / 2),
++                    strict=True))
++
++
++def expected(probability: np.ndarray, decision: np.ndarray) -> dict[str, float]:
++    """Estimate performance with soft labels and fixed classifier decisions."""
++    return metrics(probability[decision].sum(), (1 - probability[decision]).sum(),
++                   probability[~decision].sum(), (1 - probability[~decision]).sum())
++
++
++def load_sources() -> dict[str, Source]:
++    """Load the exact historical CIC checkpoints and reconstruct the UNSW source."""
++    sources = {}
++    for name, path in PARQUET.items():
++        cache = joblib.load(BASE / f"_drift_seed_cache/{name}.joblib", mmap_mode="r")
++        assert cache["input_mtime_ns"] == path.stat().st_mtime_ns
++        assert cache["seed"] == RANDOM_STATE and cache["training_sample"] == 300_000
++        folder = BASE / f"class_drift_all_models_v1/checkpoints/lightgbm_{RANDOM_STATE}"
++        model = joblib.load(folder / f"{name}.joblib")
++        assert model.random_state == RANDOM_STATE and len(cache["features"]) == 77
++        sources[name] = Source(model, cache["preprocessor"], cache["test"], cache["y_test"], cache["features"])
++    reserved = pd.read_csv(BASE / "unsw_holdout_v1/sampled_positions.csv").csv_row.to_numpy()
++    sources[TARGET] = unsw_source(UNSW, reserved)
++    return sources
++
++
++def mixed_windows(truth: np.ndarray) -> dict[str, np.ndarray]:
++    """Draw 40 reproducible windows whose composition is fixed by the plan."""
++    rng = np.random.default_rng(RANDOM_STATE)
++    attack, benign = np.flatnonzero(truth), np.flatnonzero(~truth)
++    windows = {}
++    for count in ATTACK_COUNTS:
++        for index in range(1, WINDOWS_PER_LEVEL + 1):
++            windows[f"attack_{count:04d}#{index:02d}"] = np.sort(np.concatenate((
++                rng.choice(attack, count, replace=False),
++                rng.choice(benign, WINDOW_SAMPLE - count, replace=False),
++            )))
++    return windows
++
++
++def legacy_target(target: str) -> tuple[pd.DataFrame, np.ndarray, dict[str, np.ndarray]]:
++    """Reopen the archived 80 chronological windows at their original row positions."""
++    if target == TARGET:
++        from scripts.run_unsw_holdout import capture_metadata
++        from scripts.run_explanation_drift import WINDOW_COUNT, capture_windows
++
++        positions = pd.read_csv(BASE / "unsw_holdout_v1/sampled_positions.csv").csv_row.to_numpy()
++        timestamps = pd.read_csv(UNSW, usecols=["Timestamp"]).Timestamp
++        selected = capture_windows(capture_metadata(timestamps), WINDOW_COUNT, WINDOW_SAMPLE)
++        np.testing.assert_array_equal(np.sort(np.concatenate(list(selected.values()))), positions)
++        mapping = feature_mapping(UNSW)
++        frame = read_csv_positions(UNSW, positions, [*mapping, "Label"]).rename(columns=mapping)
++        labels = frame.pop("Label")
++        frame = frame[list(canonical_features())]
++    else:
++        parquet = ParquetFile(PARQUET[target])
++        selected, _ = read_windows(parquet, target)
++        positions = np.sort(np.concatenate(list(selected.values())))
++        excluded = {"Label", "Timestamp", "_row_index", "source_file"}
++        cols = [c for c in parquet.schema_arrow.names if c not in excluded]
++        frame = to_canonical(read_selected(parquet, positions, cols), target)
++        labels = read_selected(parquet, positions, ["Label"]).Label
++    assert labels.notna().all()
++    truth = labels.str.strip().str.casefold().ne("benign").to_numpy()
++    windows = {f"{capture}#{number}": np.searchsorted(positions, indices)
++               for (capture, number), indices in selected.items()}
++    return frame, truth, windows
++
++
++class WindowScorer:
++    """Prepare source-only estimates, then score target features and labels independently."""
++
++    def __init__(self, source: Source) -> None:
++        self.source = source
++        self.calibration = fit_reference(source, BENIGN_CODE)
++        source_x = source.preprocessor.transform(source.x)
++        truth = source.y != BENIGN_CODE
++        probability = 1 - predict_probabilities(source, source_x)[:, BENIGN_CODE]
++        decision = probability >= THRESHOLD
++        confidence = np.maximum(probability, 1 - probability)
++        self.atc_threshold = np.quantile(confidence, 1 - np.mean(decision == truth))
++        self.reference = source_x[sample_positions(len(source_x), DISTRIBUTION_SAMPLE)]
++        self.explainer = TreeExplainer(source.model, feature_perturbation="tree_path_dependent")
++        self.reference_profile = np.abs(self.shap(source_x[sample_positions(len(source_x), SHAP_SAMPLE)])).mean(0)
++        blocks = [expected(y, pred) for y, pred in (
++            (truth[i:i + WINDOW_SAMPLE], decision[i:i + WINDOW_SAMPLE])
++            for i in range(0, len(truth), WINDOW_SAMPLE)
++        )]
++        self.baselines = pd.DataFrame(blocks).agg(["mean", "count"])
++
++    def shap(self, x: np.ndarray) -> np.ndarray:
++        """Extract Benign attributions or the equivalent single binary margin magnitude."""
++        values = self.explainer.shap_values(x, check_additivity=False)
++        return shap_array(values, *x.shape)[:, :, BENIGN_CODE]
++
++    def score(self, frame: pd.DataFrame, truth: np.ndarray,
++              windows: dict[str, np.ndarray], *, signal_cache: pd.DataFrame | None = None) -> pd.DataFrame:
++        """Construct unlabeled predictors and evaluate the fixed set of outcomes."""
++        x = self.source.preprocessor.transform(frame)
++        p = 1 - predict_probabilities(self.source, x)[:, BENIGN_CODE]
++        calibrated = self.calibration.classifier.predict_proba(logit_feature(p))[:, 1]
++        records = []
++        new = {key: indices for key, indices in windows.items()
++               if signal_cache is None or key not in signal_cache.index}
++        draw = {key: indices[sample_positions(len(indices), SHAP_SAMPLE)]
++                for key, indices in new.items()}
++        if draw:
++            unique = np.unique(np.concatenate(list(draw.values())))
++            shap_rows = self.shap(x[unique])
++        for key, indices in windows.items():
++            prob = p[indices]
++            decision = prob >= THRESHOLD
++            confidence = np.maximum(prob, 1 - prob)
++            prev, _ = label_shift_estimate(decision.mean(), self.calibration.tpr, self.calibration.fpr)
++            tpr, fpr = self.calibration.tpr, self.calibration.fpr
++            estimates = {
++                "raw": expected(prob, decision),
++                "sigmoid": expected(calibrated[indices], decision),
++                "bbse": dict.fromkeys(METRICS, np.nan) if prev is None else
++                metrics(prev * tpr, (1 - prev) * fpr, prev * (1 - tpr), (1 - prev) * (1 - fpr)),
++            }
++            if key in new:
++                sample = x[indices[sample_positions(len(indices), DISTRIBUTION_SAMPLE)]]
++                profile = np.abs(shap_rows[np.searchsorted(unique, draw[key])]).mean(0)
++                rho, jaccard = rank_drift(self.reference_profile, profile, TOP_K,
++                                          self.source.preprocessor.feature_names)
++                signals = {"mmd2": mmd_squared(self.reference, sample),
++                           "domain_auc": domain_auc(self.reference, sample),
++                           "shap_rank_dist": np.nan if rho is None else 1 - rho,
++                           "shap_top10_dist": np.nan if jaccard is None else 1 - jaccard,
++                           "mean_conf": confidence.mean(), "atc": (confidence >= self.atc_threshold).mean()}
++            else:
++                signals = signal_cache.loc[key].to_dict()
++            y = truth[indices]
++            actual = expected(y, decision)
++            assert np.isclose(actual["macro_f1"], macro_f1(y, decision), atol=1e-12, rtol=0)
++            records.append({
++                "window_id": key, "n_flows": len(indices), "n_attack": y.sum(), "n_benign": (~y).sum(),
++                "attack_prevalence": y.mean(), "pred_attack_rate": decision.mean(),
++                "bbse_prevalence": prev, "source_pooled_macro_f1": self.calibration.macro_f1,
++                "const05_macro_f1": .5, "soft_macro_f1": estimates["raw"]["macro_f1"],
++                **signals, **{f"true_{metric}": value for metric, value in actual.items()},
++                **{f"{estimator}_{metric}": value for estimator, values in estimates.items()
++                   for metric, value in values.items()},
++                **{f"baseline_{metric}": self.baselines.loc["mean", metric] for metric in METRICS},
++            })
++        return pd.DataFrame(records)
++
++
++def prepare(parts: Path) -> None:
++    """Persist fixed inputs so parallel workers can score one direction each."""
++    sources = load_sources()
++    members = []
++    for target, source in sources.items():
++        truth = source.y != BENIGN_CODE
++        windows = mixed_windows(truth)
++        joblib.dump(source, parts / f"{target}_source.joblib")
++        joblib.dump((source.x, truth, windows), parts / f"{target}_mixed.joblib")
++        joblib.dump(legacy_target(target), parts / f"{target}_legacy.joblib")
++        for key, indices in windows.items():
++            members.append(pd.DataFrame({"target": target, "window_id": key, "test_index": indices,
++                                         "is_attack": truth[indices]}))
++    pd.concat(members, ignore_index=True).to_csv(OUT / "mixed_membership.csv", index=False)
++
++
++def run_direction(parts: Path, source: str, target: str) -> None:
++    """Score and checkpoint each window family independently for one direction."""
++    model = joblib.load(parts / f"{source}_source.joblib", mmap_mode="r")
++    scorer = WindowScorer(model)
++    by_direction = parts / f"{source}_to_{target}"
++    by_direction.mkdir(exist_ok=True)
++    scorer.baselines.T.reset_index(names="metric").assign(source=source).to_csv(
++        by_direction / "baseline.csv", index=False,
++    )
++    for family in ("legacy", "mixed"):
++        started = monotonic()
++        data = joblib.load(parts / f"{target}_{family}.joblib", mmap_mode="r")
++        logger.info("Scoring %s %s -> %s (%d windows)", family, source, target, len(data[2]))
++        scores = scorer.score(*data).assign(source=source, target=target, family=family)
++        scores["family_wall_seconds"] = monotonic() - started
++        temporary = by_direction / f"{family}.csv.tmp"
++        scores.to_csv(temporary, index=False)
++        temporary.replace(by_direction / f"{family}.csv")
++        logger.info("Finished %s %s -> %s", family, source, target)
++
++
++def collect(parts: Path) -> None:
++    """Assemble six completed directions and compare them to archived values."""
++    directions = [parts / f"{source}_to_{target}" for source in DATASETS for target in DATASETS
++                  if source != target]
++    results = [
++        pd.read_csv(directory / f"{family}.csv", float_precision="round_trip")
++        for directory in directions for family in ("legacy", "mixed")
++    ]
++    scores = pd.concat(results, ignore_index=True)
++    timings = scores.groupby(["source", "target", "family"], as_index=False).family_wall_seconds.first()
++    timings.to_csv(OUT / "direction_timings.csv", index=False)
++    scores.drop(columns="family_wall_seconds").to_csv(OUT / "window_predictions.csv", index=False)
++    baselines = [pd.read_csv(directory / "baseline.csv") for directory in directions]
++    pd.concat(baselines, ignore_index=True).drop_duplicates().to_csv(OUT / "source_baselines.csv", index=False)
++    audit = pd.read_csv(BASE / "window_audit_v2/windows.csv")
++    check = scores.query("family == 'legacy'").merge(audit, on=LEGACY_KEY, validate="one_to_one",
++                                                    suffixes=("_v2", "_v1"))
++    assert len(check) == 160
++    columns = [(c + "_v2", c + "_v1") for c in ("n_flows", "n_attack", "n_benign", "true_macro_f1",
++               "pred_attack_rate", "domain_auc", "mmd2", "mean_conf", "atc", "shap_rank_dist", "shap_top10_dist")]
++    columns += [(f"true_{name}", name) for name in ("attack_recall", "fpr", "balanced_accuracy")]
++    columns += [(f"{name}_macro_f1", f"est_{name}") for name in ("raw", "sigmoid", "bbse")]
++    diffs = []
++    for (source, target), direction in check.groupby(["source", "target"]):
++        for left, right in columns:
++            both = direction[[left, right]].dropna()
++            error = (both[left] - both[right]).abs()
++            diffs.append({"source": source, "target": target, "field_v2": left, "field_v1": right,
++                          "n": len(both), "max_abs_difference": error.max(),
++                          "n_different_at_1e_12": error.gt(1e-12).sum(),
++                          "n_v1_missing": direction[right].isna().sum(),
++                          "n_v2_missing": direction[left].isna().sum()})
++    pd.DataFrame(diffs).to_csv(OUT / "legacy_reproduction.csv", index=False)
++
++
++def main() -> None:
++    """Prepare, score, or collect the window runs."""
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--parts", required=True, type=Path)
++    mode = parser.add_mutually_exclusive_group(required=True)
++    mode.add_argument("--prepare", action="store_true")
++    mode.add_argument("--direction", nargs=2, choices=DATASETS, metavar="DATASET")
++    mode.add_argument("--collect", action="store_true")
++    args = parser.parse_args()
++    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
++    OUT.mkdir(parents=True, exist_ok=True)
++    if args.prepare:
++        args.parts.mkdir(parents=True, exist_ok=True)
++        lean_parquet_reads()
++        prepare(args.parts)
++    elif args.direction:
++        source, target = args.direction
++        if source == target:
++            parser.error("a direction must have distinct source and target datasets")
++        run_direction(args.parts, source, target)
++    else:
++        collect(args.parts)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/scripts/run_explanation_drift.py b/scripts/run_explanation_drift.py
+new file mode 100644
+index 0000000..599dc23
+--- /dev/null
++++ b/scripts/run_explanation_drift.py
+@@ -0,0 +1,458 @@
++"""Run classwise explanation drift and a two-corpus, label-free transfer pilot."""
++
++from __future__ import annotations
++
++import argparse
++import json
++import logging
++import sys
++from collections.abc import Callable
++from dataclasses import dataclass
++from importlib.metadata import version
++from pathlib import Path
++
++import numpy as np
++import pandas as pd
++import pyarrow as pa
++from lightgbm import LGBMClassifier
++from pyarrow.parquet import ParquetFile
++from scipy.spatial.distance import cdist, pdist
++from scipy.stats import spearmanr
++from sklearn.base import BaseEstimator
++from sklearn.metrics import f1_score, recall_score, roc_auc_score
++from sklearn.model_selection import train_test_split
++from sklearn.preprocessing import LabelEncoder
++
++ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT))
++
++from scripts.shap_importance import explain, shap_array  # noqa: E402
++from shap import TreeExplainer  # noqa: E402
++from src.config.constants import RANDOM_STATE  # noqa: E402
++from src.crossdataset.labels import SHARED_CLASSES  # noqa: E402
++from src.crossdataset.loaders import IDS2017_PARQUET, IDS2018_PARQUET  # noqa: E402
++from src.crossdataset.loaders import load_ids2017, load_ids2018  # noqa: E402
++from src.crossdataset.schema import to_canonical  # noqa: E402
++from src.crossdataset.splits import chronological_split  # noqa: E402
++from src.ids2018.models import build_model  # noqa: E402
++from src.ids2018.preprocessing import Ids2018Preprocessor  # noqa: E402
++
++logger = logging.getLogger(__name__)
++
++MODEL = "lightgbm"
++TRAINING_SAMPLE = 300_000
++WINDOW_COUNT = 4
++WINDOW_SAMPLE = 2_000
++SHAP_SAMPLE = 500
++DISTRIBUTION_SAMPLE = 512
++TOP_K = 10
++MIN_RECALL_SUPPORT = 30
++CPU_THREADS = 4
++BENIGN = "Benign"
++CONSTANT_F1_REFERENCE = 0.5
++SIGNALS = (
++    "mean_confidence", "atc", "mmd_squared", "domain_auc",
++    "shap_rank_distance", "shap_top_k_distance", "soft_macro_f1",
++)
++
++
++@dataclass
++class Source:
++    """Fitted source model and untouched within-corpus reference rows."""
++
++    model: BaseEstimator
++    preprocessor: Ids2018Preprocessor
++    x: pd.DataFrame
++    y: np.ndarray
++    feature_names: list[str]
++
++
++def capture_windows(
++    metadata: pd.DataFrame, window_count: int, sample_size: int,
++) -> dict[tuple[str, int], list[int]]:
++    """Choose up to sample_size rows per equal-flow capture window, without labels."""
++    rng = np.random.default_rng(RANDOM_STATE)
++    windows = {}
++    for capture, group in metadata.groupby("capture", sort=True):
++        ordered = group.sort_values("order", kind="stable").index.to_numpy()
++        for number, rows in enumerate(np.array_split(ordered, min(window_count, len(ordered))), 1):
++            selected = rng.choice(rows, size=min(sample_size, len(rows)), replace=False)
++            windows[(capture, number)] = np.sort(selected).tolist()
++    return windows
++
++
++def rank_drift(
++    left: np.ndarray, right: np.ndarray, top_k: int,
++    names: list[str] | None = None,
++) -> tuple[float | None, float | None]:
++    """Rank correlation and top-k overlap, undefined for constant profiles."""
++    if len(left) < 2 or np.ptp(left) == 0 or np.ptp(right) == 0:
++        return None, None
++    left_top = set(top_features(left, top_k, names))
++    right_top = set(top_features(right, top_k, names))
++    return float(spearmanr(left, right).statistic), len(left_top & right_top) / len(left_top | right_top)
++
++
++def top_features(profile: np.ndarray, count: int, names: list[str] | None = None) -> list[str] | list[int]:
++    """Rank positive attributions, breaking exact ties by feature name or index."""
++    identifiers = np.arange(len(profile)) if names is None else np.asarray(names)
++    order = np.lexsort((identifiers, -profile))
++    return identifiers[order[profile[order] > 0][:count]].tolist()
++
++
++def soft_macro_f1(probabilities: np.ndarray) -> float:
++    """Plug in expected confusion counts from attack probabilities and hard predictions."""
++    attack = probabilities >= 0.5
++    tp, fp = probabilities[attack].sum(), (1 - probabilities[attack]).sum()
++    fn, tn = probabilities[~attack].sum(), (1 - probabilities[~attack]).sum()
++    attack_denominator, benign_denominator = 2 * tp + fp + fn, 2 * tn + fp + fn
++    return float(
++        (tp / attack_denominator if attack_denominator else 0)
++        + (tn / benign_denominator if benign_denominator else 0)
++    )
++
++
++def sample_positions(size: int, limit: int) -> np.ndarray:
++    """Draw a repeatable uniform sample without replacement."""
++    return np.random.default_rng(RANDOM_STATE).choice(size, size=min(size, limit), replace=False)
++
++
++def fit_source(name: str, sample: int, encoder: LabelEncoder) -> Source:
++    """Fit one model and a train-only preprocessor using the existing protocol."""
++    loader = load_ids2017 if name == "ids2017" else load_ids2018
++    corpus = loader(target=sample, seed=RANDOM_STATE)
++    part = chronological_split(corpus.y, corpus.order_key, corpus.group, seed=RANDOM_STATE)
++    preprocessor = Ids2018Preprocessor()
++    x_train = preprocessor.fit_transform(corpus.X.iloc[part.train])
++    y_train = encoder.transform(corpus.y.iloc[part.train])
++    model = build_model(MODEL).set_params(n_jobs=CPU_THREADS, verbosity=-1)
++    model.fit(x_train, y_train)
++    names = corpus.X.columns.to_list()
++    x = corpus.X.iloc[part.test].reset_index(drop=True)
++    y = encoder.transform(corpus.y.iloc[part.test])
++    logger.info("%s fitted with %s train and %s reference flows", name, len(y_train), len(y))
++    return Source(model, preprocessor, x, y, names)
++
++
++def read_selected(file: ParquetFile, rows: np.ndarray, columns: list[str]) -> pd.DataFrame:
++    """Read a sorted, unique set of Parquet positions in bounded memory."""
++    pieces = []
++    offset = 0
++    for batch in file.iter_batches(columns=columns):
++        end = offset + batch.num_rows
++        start_idx, end_idx = np.searchsorted(rows, [offset, end])
++        if end_idx > start_idx:
++            pieces.append(batch.take(rows[start_idx:end_idx] - offset).to_pandas())
++        offset = end
++        if offset > rows[-1]:
++            break
++    return pd.concat(pieces, ignore_index=True)
++
++
++def metadata_for_capture_dates(timestamps: pd.Series, filenames: list[str]) -> pd.DataFrame:
++    """Keep only dates documented by the 2018 capture metadata."""
++    order = pd.to_datetime(timestamps, format="mixed", dayfirst=True, errors="coerce")
++    days = pd.to_datetime(filenames, format="%m-%d-%Y.csv")
++    capture = order.dt.normalize()
++    keep = capture.isin(days)
++    return pd.DataFrame({
++        "capture": capture[keep].dt.strftime("%Y-%m-%d"), "order": order[keep],
++    })
++
++
++def read_windows(
++    file: ParquetFile, dataset: str,
++) -> tuple[dict[tuple[str, int], list[int]], int]:
++    """Read capture metadata only and fix membership for the pilot."""
++    if dataset == "ids2017":
++        metadata = file.read(columns=["source_file", "_row_index"]).to_pandas()
++        metadata.columns = ["capture", "order"]
++    else:
++        sidecar = IDS2018_PARQUET.with_suffix(".meta.json")
++        filenames = json.loads(sidecar.read_text(encoding="utf-8"))["rows_kept_per_file"]
++        timestamps = file.read(columns=["Timestamp"]).column("Timestamp").to_pandas()
++        metadata = metadata_for_capture_dates(timestamps, list(filenames))
++    excluded = file.metadata.num_rows - len(metadata)
++    logger.info("%s pilot: excluded %s flows outside documented capture dates", dataset, excluded)
++    return capture_windows(metadata, WINDOW_COUNT, WINDOW_SAMPLE), excluded
++
++
++def compute_class_drift(
++    sources: dict[str, Source], encoder: LabelEncoder, *, model_name: str = MODEL,
++    shap_sample: int = SHAP_SAMPLE, explain_rows: Callable = explain,
++    backgrounds: dict[str, np.ndarray] | None = None, batch_shap: bool = False,
++) -> tuple[pd.DataFrame, pd.DataFrame]:
++    """Compare independently fitted class explanations on true-class reference flows."""
++    profiles = {}
++    for dataset, source in sources.items():
++        background = (source.preprocessor.transform(source.x.iloc[:shap_sample])
++                      if backgrounds is None else backgrounds[dataset])
++        cohorts = []
++        for code in range(len(encoder.classes_)):
++            indices = np.flatnonzero(source.y == code)
++            cohorts.append(indices[sample_positions(len(indices), shap_sample)])
++        batches = [source.preprocessor.transform(source.x.iloc[rows]) for rows in cohorts]
++        if batch_shap:
++            offsets = np.cumsum([len(rows) for rows in cohorts])[:-1]
++            values = np.split(explain_rows(source.model, model_name, background,
++                                           np.concatenate(batches)), offsets)
++        else:
++            values = [explain_rows(source.model, model_name, background, batch) for batch in batches]
++        for code, (name, rows, attribution) in enumerate(zip(encoder.classes_, cohorts, values, strict=True)):
++            fitted_profile = pd.Series(
++                np.abs(attribution[:, :, code]).mean(axis=0), index=source.preprocessor.feature_names,
++            )
++            profile = fitted_profile.reindex(source.feature_names, fill_value=0).to_numpy()
++            profiles[(dataset, name)] = (profile, len(rows))
++
++    drift_records, rank_records = [], []
++    for source_name, target_name in (("ids2017", "ids2018"), ("ids2018", "ids2017")):
++        source, target = sources[source_name], sources[target_name]
++        transferred = predict_probabilities(source, source.preprocessor.transform(target.x)).argmax(axis=1)
++        within = predict_probabilities(target, target.preprocessor.transform(target.x)).argmax(axis=1)
++        transfer_recall = recall_score(target.y, transferred, labels=range(len(encoder.classes_)),
++                                       average=None, zero_division=0)
++        within_recall = recall_score(target.y, within, labels=range(len(encoder.classes_)),
++                                     average=None, zero_division=0)
++        for code, name in enumerate(encoder.classes_):
++            left, n_left = profiles[(source_name, name)]
++            right, n_right = profiles[(target_name, name)]
++            rho, jaccard = rank_drift(left, right, TOP_K, source.feature_names)
++            support = int(np.sum(target.y == code))
++            drift_records.append({
++                "source": source_name, "target": target_name, "class": name,
++                "source_shap_n": n_left, "target_shap_n": n_right, "target_support": support,
++                "shap_spearman": rho, "shap_top_10_jaccard": jaccard,
++                "within_recall": within_recall[code], "transfer_recall": transfer_recall[code],
++                "recall_drop": within_recall[code] - transfer_recall[code],
++                "support_at_least_30": support >= MIN_RECALL_SUPPORT,
++                "source_top_10": " | ".join(top_features(left, TOP_K, source.feature_names)),
++                "target_top_10": " | ".join(top_features(right, TOP_K, source.feature_names)),
++            })
++    for (dataset, name), (profile, count) in profiles.items():
++        for feature, magnitude in zip(sources[dataset].feature_names, profile, strict=True):
++            rank_records.append({
++                "dataset": dataset, "class": name, "feature": feature,
++                "mean_abs_shap": magnitude, "n_shap": count,
++            })
++    return pd.DataFrame(drift_records), pd.DataFrame(rank_records)
++
++
++def predict_probabilities(source: Source, x: np.ndarray) -> np.ndarray:
++    """Reuse LightGBM's fitted feature names for sklearn-compatible prediction."""
++    if isinstance(source.model, LGBMClassifier):
++        return source.model.predict_proba(pd.DataFrame(x, columns=source.model.feature_name_))
++    return source.model.predict_proba(x)
++
++
++def mmd_squared(source: np.ndarray, target: np.ndarray) -> float:
++    """Biased RBF MMD² using the median positive pooled squared distance."""
++    distances = pdist(np.concatenate((source, target)), metric="sqeuclidean")
++    positive = distances[distances > 0]
++    if not len(positive):
++        return 0.0
++    scale = float(np.median(positive))
++    xx = np.exp(-cdist(source, source, "sqeuclidean") / scale).mean()
++    yy = np.exp(-cdist(target, target, "sqeuclidean") / scale).mean()
++    xy = np.exp(-cdist(source, target, "sqeuclidean") / scale).mean()
++    return float(max(0.0, xx + yy - 2 * xy))
++
++
++def domain_auc(source: np.ndarray, target: np.ndarray) -> float | None:
++    """AUC for held-out origin prediction using equal counts from both samples."""
++    size = min(len(source), len(target))
++    if size < 2:
++        return None
++    x = np.concatenate((source[:size], target[:size]))
++    origin = np.repeat([0, 1], size)
++    x_train, x_test, y_train, y_test = train_test_split(
++        x, origin, test_size=0.3, stratify=origin, random_state=RANDOM_STATE,
++    )
++    model = LGBMClassifier(n_estimators=50, num_leaves=15, n_jobs=CPU_THREADS,
++                           random_state=RANDOM_STATE, verbosity=-1)
++    names = [f"feature_{index}" for index in range(x.shape[1])]
++    model.fit(pd.DataFrame(x_train, columns=names), y_train)
++    return float(roc_auc_score(y_test, model.predict_proba(pd.DataFrame(x_test, columns=names))[:, 1]))
++
++
++def macro_f1(truth: np.ndarray, predicted: np.ndarray) -> float:
++    """Score over the fixed binary label set, even for single-label windows."""
++    return float(f1_score(truth, predicted, labels=[False, True], average="macro", zero_division=0))
++
++
++def compute_window_signals(
++    source: Source, source_name: str, target_name: str, benign_code: int,
++    canonical: pd.DataFrame, positions: np.ndarray, windows: dict[tuple[str, int], list[int]],
++) -> tuple[pd.DataFrame, np.ndarray]:
++    """Compute window signals and row-level attack probabilities from features only."""
++    target_x = source.preprocessor.transform(canonical)
++
++    source_x = source.preprocessor.transform(source.x)
++    source_prob = 1 - predict_probabilities(source, source_x)[:, benign_code]
++    baseline = macro_f1(source.y != benign_code, source_prob >= 0.5)
++    atc_threshold = float(np.quantile(np.maximum(source_prob, 1 - source_prob), 1 - np.mean(
++        (source_prob >= 0.5) == (source.y != benign_code)
++    )))
++    reference = source_x[sample_positions(len(source_x), DISTRIBUTION_SAMPLE)]
++    explainer = TreeExplainer(source.model, feature_perturbation="tree_path_dependent")
++
++    def profile(x: np.ndarray) -> np.ndarray:
++        rows = x[sample_positions(len(x), SHAP_SAMPLE)]
++        values = explainer.shap_values(rows, check_additivity=False)
++        return np.abs(shap_array(values, *rows.shape)[:, :, benign_code]).mean(axis=0)
++
++    reference_profile = profile(source_x)
++    probabilities = 1 - predict_probabilities(source, target_x)[:, benign_code]
++    records = []
++    for (capture, number), indices in windows.items():
++        selection = np.searchsorted(positions, indices)
++        x, p = target_x[selection], probabilities[selection]
++        confidence = np.maximum(p, 1 - p)
++        sample = x[sample_positions(len(x), DISTRIBUTION_SAMPLE)]
++        rho, jaccard = rank_drift(reference_profile, profile(x), TOP_K, source.preprocessor.feature_names)
++        records.append({
++            "source": source_name, "target": target_name, "capture": capture, "window": number,
++            "n": len(x), "source_f1_baseline": baseline, "atc_threshold": atc_threshold,
++            "mean_confidence": float(confidence.mean()), "atc": float(np.mean(confidence >= atc_threshold)),
++            "mmd_squared": mmd_squared(reference, sample), "domain_auc": domain_auc(reference, sample),
++            "shap_rank_distance": None if rho is None else 1 - rho,
++            "shap_top_k_distance": None if jaccard is None else 1 - jaccard,
++            "soft_macro_f1": soft_macro_f1(p),
++        })
++
++    return pd.DataFrame(records), probabilities
++
++
++def score_windows(
++    signals: pd.DataFrame, probabilities: np.ndarray, labels: pd.Series, positions: np.ndarray,
++    windows: dict[tuple[str, int], list[int]],
++) -> pd.DataFrame:
++    """Join label-derived scores to previously calculated window signals."""
++    if len(labels) != len(positions) or labels.isna().any():
++        raise ValueError("Missing labels or misaligned target evaluation rows")
++    truth = labels.str.strip().str.casefold().ne("benign").to_numpy()
++    scores = []
++    for indices in windows.values():
++        selection = np.searchsorted(positions, indices)
++        y = truth[selection]
++        scores.append({
++            "n_attack": int(y.sum()), "n_benign": int((~y).sum()),
++            "macro_f1": macro_f1(y, probabilities[selection] >= 0.5),
++        })
++    return signals.join(pd.DataFrame(scores, index=signals.index))
++
++
++def compute_pilot(
++    source: Source, source_name: str, target_name: str, benign_code: int,
++) -> tuple[pd.DataFrame, int]:
++    """Compute all target predictors before reading the target Label column."""
++    file = ParquetFile(IDS2017_PARQUET if target_name == "ids2017" else IDS2018_PARQUET)
++    windows, excluded = read_windows(file, target_name)
++    positions = np.sort(np.concatenate(list(windows.values())))
++    exclude = {"Label", "Timestamp", "_row_index", "source_file"}
++    features = read_selected(file, positions, [c for c in file.schema_arrow.names if c not in exclude])
++    canonical = to_canonical(features, target_name)
++    signals, probabilities = compute_window_signals(
++        source, source_name, target_name, benign_code, canonical, positions, windows,
++    )
++    labels = read_selected(file, positions, ["Label"])["Label"]
++    scored = score_windows(signals, probabilities, labels, positions, windows)
++    logger.info("%s -> %s: scored %s windows", source_name, target_name, len(scored))
++    return scored, excluded
++
++
++def correlations(frame: pd.DataFrame, outcome: str, signals: tuple[str, ...]) -> list[dict]:
++    """Return descriptive Spearman estimates, skipping degenerate comparisons."""
++    results = []
++    for signal in signals:
++        paired = frame[[signal, outcome]].dropna()
++        rho = None
++        if len(paired) >= 3 and paired[signal].nunique() > 1 and paired[outcome].nunique() > 1:
++            rho = float(spearmanr(paired[signal], paired[outcome]).statistic)
++        results.append({"signal": signal, "outcome": outcome, "n": len(paired), "spearman": rho})
++    return results
++
++
++def summarize_pilot(windows: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
++    """Summarize each direction and pooled windows, with a mixed-label sensitivity check."""
++    comparisons, errors = [], []
++    grouped = list(windows.groupby(["source", "target"])) + [(("pooled", "pooled"), windows)]
++    for (source, target), group in grouped:
++        mixed = group[(group.n_attack > 0) & (group.n_benign > 0)]
++        for scope, frame in (("all", group), ("mixed", mixed)):
++            keys = {"source": source, "target": target, "scope": scope}
++            comparisons.extend({**keys, **r} for r in correlations(frame, "macro_f1", SIGNALS))
++            estimates = {
++                "source_f1_baseline": frame.source_f1_baseline,
++                "soft_macro_f1": frame.soft_macro_f1,
++                "constant_0_5_posthoc": CONSTANT_F1_REFERENCE,
++            }
++            for estimator, estimate in estimates.items():
++                errors.append({
++                    **keys, "estimator": estimator, "n": len(frame),
++                    "mae": (frame.macro_f1 - estimate).abs().mean(),
++                })
++    return pd.DataFrame(comparisons), pd.DataFrame(errors)
++
++
++def main(argv: list[str] | None = None) -> int:
++    """Write a reproducible study run under a new output directory."""
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--output", type=Path, required=True)
++    parser.add_argument("--training-sample", type=int, default=TRAINING_SAMPLE)
++    args = parser.parse_args(argv)
++    args.output.mkdir(parents=True, exist_ok=False)
++    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
++    pa.set_cpu_count(CPU_THREADS)
++
++    # Existing SHAP experiments use an Arrow conversion with a smaller RAM peak.
++    from scripts.shap_round2 import lean_parquet_reads
++
++    lean_parquet_reads()
++    encoder = LabelEncoder().fit(SHARED_CLASSES)
++    sources = {name: fit_source(name, args.training_sample, encoder) for name in ("ids2017", "ids2018")}
++    drift, attributions = compute_class_drift(sources, encoder)
++    drift.to_csv(args.output / "class_drift.csv", index=False)
++    attributions.to_csv(args.output / "class_attributions.csv", index=False)
++    class_correlations = []
++    for (source, target), group in drift.groupby(["source", "target"]):
++        for scope, frame in (("all", group), ("support_at_least_30", group[group.support_at_least_30])):
++            class_correlations.extend(
++                {"source": source, "target": target, "scope": scope, **record}
++                for record in correlations(frame, "transfer_recall",
++                                           ("shap_spearman", "shap_top_10_jaccard"))
++            )
++    pd.DataFrame(class_correlations).to_csv(args.output / "class_correlations.csv", index=False)
++
++    benign_code = int(encoder.transform([BENIGN])[0])
++    window_frames, excluded_rows = [], {}
++    for source, target in (("ids2017", "ids2018"), ("ids2018", "ids2017")):
++        frame, count = compute_pilot(sources[source], source, target, benign_code)
++        window_frames.append(frame)
++        excluded_rows[target] = count
++    windows = pd.concat(window_frames, ignore_index=True)
++    windows.to_csv(args.output / "pilot_windows.csv", index=False)
++    signal_correlations, errors = summarize_pilot(windows)
++    signal_correlations.to_csv(args.output / "pilot_correlations.csv", index=False)
++    errors.to_csv(args.output / "pilot_mae.csv", index=False)
++    manifest = {
++        "random_state": RANDOM_STATE, "model": MODEL,
++        "model_params": sources["ids2017"].model.get_params(),
++        "training_sample_per_corpus": args.training_sample,
++        "input_parquet": {"ids2017": str(IDS2017_PARQUET.relative_to(ROOT)),
++                          "ids2018": str(IDS2018_PARQUET.relative_to(ROOT))},
++        "windows_per_capture": WINDOW_COUNT, "max_rows_per_window": WINDOW_SAMPLE,
++        "rows_excluded_from_pilot_for_capture_dates": excluded_rows,
++        "max_shap_rows": SHAP_SAMPLE, "max_distribution_rows": DISTRIBUTION_SAMPLE,
++        "top_k": TOP_K, "min_recall_support": MIN_RECALL_SUPPORT,
++        "python": sys.version.split()[0],
++        "packages": {name: version(name) for name in (
++            "numpy", "pandas", "scipy", "scikit-learn", "lightgbm", "shap", "pyarrow",
++        )},
++    }
++    (args.output / "run.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/scripts/run_f1_dataset_holdout.py b/scripts/run_f1_dataset_holdout.py
+new file mode 100644
+index 0000000..a60c6ba
+--- /dev/null
++++ b/scripts/run_f1_dataset_holdout.py
+@@ -0,0 +1,140 @@
++"""Run an exploratory leave-one-dataset-out evaluation across three corpora."""
++
++from __future__ import annotations
++
++import argparse
++import logging
++import sys
++from pathlib import Path
++
++import numpy as np
++import pandas as pd
++from pyarrow.parquet import ParquetFile
++from sklearn.impute import SimpleImputer
++from sklearn.linear_model import Ridge
++from sklearn.pipeline import make_pipeline
++from sklearn.preprocessing import StandardScaler
++
++ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT))
++
++from scripts.run_explanation_drift import (  # noqa: E402
++    CPU_THREADS, MODEL, TRAINING_SAMPLE, Source, predict_probabilities,
++    read_selected, read_windows, score_windows,
++)
++from scripts.run_f1_estimator_comparison import estimate_windows, fit_reference  # noqa: E402
++from scripts.run_unsw_holdout import (  # noqa: E402
++    TARGET, UNSW_LABELS, capture_metadata, feature_mapping, read_csv_positions,
++)
++from src.config.constants import RANDOM_STATE  # noqa: E402
++from src.crossdataset.loaders import IDS2017_PARQUET, IDS2018_PARQUET  # noqa: E402
++from src.crossdataset.schema import canonical_features, to_canonical  # noqa: E402
++from src.crossdataset.splits import chronological_split  # noqa: E402
++from src.ids2018.models import build_model  # noqa: E402
++from src.ids2018.preprocessing import Ids2018Preprocessor  # noqa: E402
++
++logger = logging.getLogger(__name__)
++META_FEATURES = ("raw_probabilities", "sigmoid_calibration", "bbse", "predicted_attack_rate")
++DATASETS = ("ids2017", "ids2018", TARGET)
++BENIGN_CODE = 0
++RIDGE_ALPHA = 1.0
++
++
++def unsw_source(path: Path, reserved_positions: np.ndarray) -> Source:
++    """Train binary UNSW source model without using the reserved target flows."""
++    metadata = capture_metadata(pd.read_csv(path, usecols=["Timestamp"])["Timestamp"])
++    eligible = metadata.index.difference(reserved_positions).to_numpy()
++    rng = np.random.default_rng(RANDOM_STATE)
++    positions = np.sort(rng.choice(eligible, size=TRAINING_SAMPLE, replace=False))
++    selected = metadata.iloc[positions].reset_index(drop=True)
++    del metadata
++    mapping = feature_mapping(path)
++    frame = read_csv_positions(path, positions, [*mapping, "Label"]).rename(columns=mapping)
++    labels = frame.pop("Label").str.strip().str.casefold()
++    if labels.isna().any() or set(labels) - UNSW_LABELS:
++        raise ValueError("Unexpected label in UNSW source sample")
++    y = labels.ne("benign").astype(int)
++    names = list(canonical_features())
++    x = frame[names]
++    part = chronological_split(y, selected.order, selected.capture, seed=RANDOM_STATE)
++    prep = Ids2018Preprocessor()
++    model = build_model(MODEL).set_params(n_jobs=CPU_THREADS, verbosity=-1)
++    model.fit(prep.fit_transform(x.iloc[part.train]), y.iloc[part.train])
++    return Source(model, prep, x.iloc[part.test].reset_index(drop=True),
++                  y.iloc[part.test].to_numpy(), names)
++
++
++def score_unsw_transfers(source: Source) -> pd.DataFrame:
++    """Use the fixed target windows for both UNSW-source transfer directions."""
++    reference = fit_reference(source, BENIGN_CODE)
++    scored = []
++    for target, path in (("ids2017", IDS2017_PARQUET), ("ids2018", IDS2018_PARQUET)):
++        file = ParquetFile(path)
++        windows, _ = read_windows(file, target)
++        positions = np.sort(np.concatenate(list(windows.values())))
++        excluded = {"Label", "Timestamp", "_row_index", "source_file"}
++        columns = [c for c in file.schema_arrow.names if c not in excluded]
++        frame = to_canonical(read_selected(file, positions, columns), target)
++        p = 1 - predict_probabilities(source, source.preprocessor.transform(frame))[:, BENIGN_CODE]
++        estimate = estimate_windows(TARGET, target, p, reference, positions, windows)
++        labels = read_selected(file, positions, ["Label"])["Label"]
++        scored.append(score_windows(estimate, p, labels, positions, windows))
++        logger.info("UNSW → %s scored %d windows", target, len(windows))
++    return pd.concat(scored, ignore_index=True)
++
++
++def dataset_fold(frame: pd.DataFrame, held_out: str) -> tuple[pd.DataFrame, pd.DataFrame]:
++    """Exclude every direction involving the held-out dataset from fitting."""
++    training = frame[frame.source.ne(held_out) & frame.target.ne(held_out)]
++    testing = frame[frame.target.eq(held_out) & frame.source.ne(held_out)]
++    if training.empty or testing.empty:
++        raise ValueError(f"Missing source or target directions for {held_out}")
++    return training, testing
++
++
++def evaluate_folds(frame: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
++    """Fit a fixed ridge regressor independently in each dataset holdout."""
++    predictions, summaries = [], []
++    for dataset in DATASETS:
++        fit, test = dataset_fold(frame, dataset)
++        model = make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), Ridge(alpha=RIDGE_ALPHA))
++        features = list(META_FEATURES)
++        model.fit(fit[features], fit.macro_f1)
++        test = test.assign(ridge=np.clip(model.predict(test[features]), 0, 1), n_fit=len(fit))
++        predictions.append(test)
++        for source, part in test.groupby("source"):
++            for scope, selected in (
++                ("all", part), ("mixed", part[(part.n_attack > 0) & (part.n_benign > 0)]),
++            ):
++                for estimator in ("ridge", "raw_probabilities", "source_validation", "constant_0_5"):
++                    summaries.append({
++                        "held_out_dataset": dataset, "source": source, "scope": scope,
++                        "estimator": estimator, "n_fit": len(fit), "n_test": len(selected),
++                        "mae": (selected[estimator] - selected.macro_f1).abs().mean(),
++                    })
++    return pd.concat(predictions, ignore_index=True), pd.DataFrame(summaries)
++
++
++def main(argv: list[str] | None = None) -> int:
++    """Add two UNSW-source directions and evaluate the complete dataset matrix."""
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--unsw", type=Path, required=True)
++    parser.add_argument("--unsw-holdout", type=Path, required=True)
++    parser.add_argument("--existing", type=Path, required=True)
++    parser.add_argument("--output", type=Path, required=True)
++    args = parser.parse_args(argv)
++    args.output.mkdir(parents=True, exist_ok=False)
++    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
++    reserved = pd.read_csv(args.unsw_holdout / "sampled_positions.csv").csv_row.to_numpy()
++    source = unsw_source(args.unsw, reserved)
++    new = score_unsw_transfers(source)
++    existing = pd.read_csv(args.existing / "windows.csv", float_precision="round_trip")
++    scores = pd.concat([existing, new], ignore_index=True)
++    predictions, summary = evaluate_folds(scores)
++    predictions.to_csv(args.output / "windows.csv", index=False)
++    summary.to_csv(args.output / "mae.csv", index=False)
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/scripts/run_f1_estimator_comparison.py b/scripts/run_f1_estimator_comparison.py
+new file mode 100644
+index 0000000..7928b21
+--- /dev/null
++++ b/scripts/run_f1_estimator_comparison.py
+@@ -0,0 +1,196 @@
++"""Compare source-only Macro-F1 estimators on the development pair and UNSW."""
++
++from __future__ import annotations
++
++import argparse
++import logging
++import sys
++from dataclasses import dataclass
++from pathlib import Path
++
++import joblib
++import numpy as np
++import pandas as pd
++from pyarrow.parquet import ParquetFile
++from scipy.special import logit
++from sklearn.linear_model import LogisticRegression
++from sklearn.preprocessing import LabelEncoder
++
++ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT))
++
++from scripts.run_explanation_drift import (  # noqa: E402
++    BENIGN, CONSTANT_F1_REFERENCE, WINDOW_COUNT, WINDOW_SAMPLE, Source,
++    capture_windows, macro_f1, predict_probabilities, read_selected, read_windows, score_windows,
++)
++from scripts.run_unsw_holdout import TARGET, capture_metadata, feature_mapping, read_csv_positions  # noqa: E402
++from src.config.constants import RANDOM_STATE  # noqa: E402
++from src.crossdataset.labels import SHARED_CLASSES  # noqa: E402
++from src.crossdataset.loaders import IDS2017_PARQUET, IDS2018_PARQUET  # noqa: E402
++from src.crossdataset.schema import canonical_features, to_canonical  # noqa: E402
++
++logger = logging.getLogger(__name__)
++EPSILON = 1e-6
++THRESHOLD = 0.5
++ESTIMATORS = (
++    "source_validation", "constant_0_5", "raw_probabilities", "sigmoid_calibration", "bbse",
++)
++
++
++def expected_macro_f1(tp: float, fp: float, fn: float, tn: float) -> float:
++    """Compute fixed-two-label Macro-F1 from expected confusion cell counts."""
++    attack_denominator = 2 * tp + fp + fn
++    benign_denominator = 2 * tn + fp + fn
++    return float(
++        (tp / attack_denominator if attack_denominator else 0)
++        + (tn / benign_denominator if benign_denominator else 0)
++    )
++
++
++def probability_estimate(probabilities: np.ndarray, predicted: np.ndarray) -> float:
++    """Use probability-based expected counts while retaining the original hard decisions."""
++    return expected_macro_f1(
++        probabilities[predicted].sum(), (1 - probabilities[predicted]).sum(),
++        probabilities[~predicted].sum(), (1 - probabilities[~predicted]).sum(),
++    )
++
++
++def label_shift_estimate(
++    predicted_attack_rate: float, true_positive_rate: float, false_positive_rate: float,
++) -> tuple[float | None, float | None]:
++    """Estimate target prevalence and F1 with a source conditional confusion model."""
++    separation = true_positive_rate - false_positive_rate
++    if abs(separation) <= EPSILON:
++        return None, None
++    prevalence = float(np.clip((predicted_attack_rate - false_positive_rate) / separation, 0, 1))
++    return prevalence, expected_macro_f1(
++        prevalence * true_positive_rate, (1 - prevalence) * false_positive_rate,
++        prevalence * (1 - true_positive_rate), (1 - prevalence) * (1 - false_positive_rate),
++    )
++
++
++def logit_feature(probabilities: np.ndarray) -> np.ndarray:
++    """Map scalar probabilities to finite log-odds for sigmoid calibration."""
++    return logit(np.clip(probabilities, EPSILON, 1 - EPSILON)).reshape(-1, 1)
++
++
++@dataclass
++class Reference:
++    """Source-only calibration and conditional error measurements."""
++
++    classifier: LogisticRegression
++    macro_f1: float
++    tpr: float
++    fpr: float
++
++
++def fit_reference(source: Source, benign_code: int) -> Reference:
++    """Estimate calibration and conditional prediction rates from held-out source rows."""
++    p = 1 - predict_probabilities(source, source.preprocessor.transform(source.x))[:, benign_code]
++    truth = source.y != benign_code
++    classifier = LogisticRegression(random_state=RANDOM_STATE).fit(logit_feature(p), truth)
++    labels = p >= THRESHOLD
++    return Reference(classifier, macro_f1(truth, labels), float(labels[truth].mean()),
++                     float(labels[~truth].mean()))
++
++
++def estimate_windows(
++    source_name: str, target_name: str, p: np.ndarray, source: Reference,
++    positions: np.ndarray, windows: dict[tuple[str, int], list[int]],
++) -> pd.DataFrame:
++    """Estimate each window's fixed-classifier score without destination labels."""
++    calibrated = source.classifier.predict_proba(logit_feature(p))[:, 1]
++    records = []
++    for (capture, number), indices in windows.items():
++        rows = np.searchsorted(positions, indices)
++        predicted = p[rows] >= THRESHOLD
++        prevalence, expected = label_shift_estimate(float(predicted.mean()), source.tpr, source.fpr)
++        records.append({
++            "source": source_name, "target": target_name, "capture": capture, "window": number,
++            "n": len(rows), "predicted_attack_rate": float(predicted.mean()),
++            "source_validation": source.macro_f1, "constant_0_5": CONSTANT_F1_REFERENCE,
++            "raw_probabilities": probability_estimate(p[rows], predicted),
++            "sigmoid_calibration": probability_estimate(calibrated[rows], predicted),
++            "bbse": expected, "bbse_prevalence": prevalence,
++        })
++    return pd.DataFrame(records)
++
++
++def summarize(scored: pd.DataFrame) -> pd.DataFrame:
++    """Report MAE and signed errors by source, target and destination scope."""
++    results = []
++    for (source, target), frame in scored.groupby(["source", "target"]):
++        mixed = frame[(frame.n_attack > 0) & (frame.n_benign > 0)]
++        for scope, subset in (("all", frame), ("mixed", mixed)):
++            for estimator in ESTIMATORS:
++                errors = (subset[estimator] - subset.macro_f1).dropna()
++                results.append({
++                    "source": source, "target": target, "scope": scope, "estimator": estimator,
++                    "n": len(errors), "mae": errors.abs().mean(), "mean_signed_error": errors.mean(),
++                })
++    return pd.DataFrame(results)
++
++
++def main(argv: list[str] | None = None) -> int:
++    """Run two development directions and two fixed UNSW follow-up directions."""
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--unsw", type=Path, required=True)
++    parser.add_argument("--cache", type=Path, required=True)
++    parser.add_argument("--models-run", type=Path, required=True)
++    parser.add_argument("--output", type=Path, required=True)
++    args = parser.parse_args(argv)
++    args.output.mkdir(parents=True, exist_ok=False)
++    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
++    benign_code = int(LabelEncoder().fit(SHARED_CLASSES).transform([BENIGN])[0])
++    sources = {}
++    for name in ("ids2017", "ids2018"):
++        info = joblib.load(args.cache / f"{name}.joblib", mmap_mode="r")
++        fit = args.models_run / "checkpoints" / f"lightgbm_{RANDOM_STATE}" / f"{name}.joblib"
++        source = Source(joblib.load(fit), info["preprocessor"], info["test"], info["y_test"],
++                        info["features"])
++        sources[name] = source, fit_reference(source, benign_code)
++
++    scored, blind_frames = [], []
++    targets = (("ids2017", IDS2017_PARQUET), ("ids2018", IDS2018_PARQUET), (TARGET, args.unsw))
++    for target, path in targets:
++        if target == TARGET:
++            mapping = feature_mapping(path)
++            timestamps = pd.read_csv(path, usecols=["Timestamp"])["Timestamp"]
++            windows = capture_windows(capture_metadata(timestamps), WINDOW_COUNT, WINDOW_SAMPLE)
++            positions = np.sort(np.concatenate(list(windows.values())))
++            x = read_csv_positions(path, positions, list(mapping)).rename(columns=mapping)
++            x = x[list(canonical_features())]
++        else:
++            file = ParquetFile(path)
++            windows, _ = read_windows(file, target)
++            positions = np.sort(np.concatenate(list(windows.values())))
++            excluded = {"Label", "Timestamp", "_row_index", "source_file"}
++            columns = [c for c in file.schema_arrow.names if c not in excluded]
++            x = to_canonical(read_selected(file, positions, columns), target)
++
++        per_source = []
++        for name, (source, reference) in sources.items():
++            if name == target:
++                continue
++            p = 1 - predict_probabilities(source, source.preprocessor.transform(x))[:, benign_code]
++            frame = estimate_windows(name, target, p, reference, positions, windows)
++            per_source.append((frame, p))
++            blind_frames.append(frame)
++        pd.concat(blind_frames, ignore_index=True).to_csv(args.output / "unlabeled_estimates.csv", index=False)
++        labels = (read_csv_positions(path, positions, ["Label"]) if target == TARGET
++                  else read_selected(file, positions, ["Label"]))["Label"]
++        scored.extend(score_windows(f, p, labels, positions, windows) for f, p in per_source)
++        logger.info("Scored %s (%d unique windows)", target, len(windows))
++
++    results = pd.concat(scored, ignore_index=True)
++    results.to_csv(args.output / "windows.csv", index=False)
++    summarize(results).to_csv(args.output / "mae.csv", index=False)
++    pd.DataFrame([{"source": name, "tpr": ref.tpr, "fpr": ref.fpr,
++                   "sigmoid_slope": ref.classifier.coef_[0, 0],
++                   "sigmoid_intercept": ref.classifier.intercept_[0]}
++                  for name, (_, ref) in sources.items()]).to_csv(args.output / "source_calibration.csv", index=False)
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/scripts/run_netflow_v3.py b/scripts/run_netflow_v3.py
+new file mode 100644
+index 0000000..979bf48
+--- /dev/null
++++ b/scripts/run_netflow_v3.py
+@@ -0,0 +1,164 @@
++"""Score the preregistered twelve NetFlow directions with fixed source models."""
++from __future__ import annotations
++
++import argparse
++from collections import Counter
++import hashlib
++from itertools import permutations
++from pathlib import Path
++import sys
++
++import joblib
++import numpy as np
++import pandas as pd
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++from scripts.run_crossdataset_windows_v2 import ATTACK_COUNTS, BASE, WINDOWS_PER_LEVEL, WindowScorer, mixed_windows
++from scripts.run_explanation_drift import CPU_THREADS, MODEL, TRAINING_SAMPLE, WINDOW_COUNT, WINDOW_SAMPLE, Source
++from src.config.constants import RANDOM_STATE
++from src.crossdataset.splits import chronological_split
++from src.ids2018.models import build_model
++from src.ids2018.preprocessing import Ids2018Preprocessor
++
++ROOT = Path(__file__).resolve().parents[1]
++OUT = BASE / "netflow_experiment_v3"
++INVENTORY = BASE / "dataset_inventory_v3/netflow_v3_inventory.csv"
++DATASETS = ("NF-BoT-IoT-v3", "NF-CSE-CIC-IDS2018-v3", "NF-ToN-IoT-v3", "NF-UNSW-NB15-v3")
++ORDER = "FLOW_START_MILLISECONDS"
++EXCLUDE = {ORDER, "FLOW_END_MILLISECONDS", "IPV4_SRC_ADDR", "IPV4_DST_ADDR",
++           "L4_SRC_PORT", "L4_DST_PORT", "DNS_QUERY_ID", "Label", "Attack"}
++
++
++def prepare(dataset: str, stage: Path) -> None:
++    """Verify the source, sample positions and fit a binary IDS on chronological train rows."""
++    info = pd.read_csv(INVENTORY).set_index("dataset").loc[dataset]
++    path = ROOT / info.local_path
++    with path.open("rb") as stream:
++        assert hashlib.file_digest(stream, "sha1").hexdigest() == info.sha1
++    header = list(pd.read_csv(path, nrows=0).columns)
++    features = [col for col in header if col not in EXCLUDE]
++    assert len(features)==46
++    rng = np.random.default_rng(RANDOM_STATE)
++    wanted = np.sort(rng.choice(int(info.flow_rows), TRAINING_SAMPLE, replace=False))
++    offset = 0
++    selected = []
++    counts: Counter = Counter()
++    for chunk in pd.read_csv(path, usecols=[*features, ORDER, "Label", "Attack"], chunksize=100_000):
++        assert chunk.Label.isin([0, 1]).all() and chunk.Attack.notna().all()
++        counts.update(chunk.loc[chunk.Label.eq(1),"Attack"].value_counts().to_dict())
++        end = offset + len(chunk)
++        lo, hi = wanted.searchsorted([offset,end])
++        if hi>lo:
++            selected.append(chunk.iloc[wanted[lo:hi]-offset])
++        offset = end
++    assert offset==info.flow_rows
++    sample = pd.concat(selected,ignore_index=True).assign(csv_row=wanted)
++    assert len(sample)==TRAINING_SAMPLE and sample[ORDER].notna().all()
++    part = chronological_split(sample.Label, sample[ORDER], seed=RANDOM_STATE)
++    for label in [0,1]:
++        assert sample.iloc[part.train].loc[lambda x:x.Label.eq(label),ORDER].max() <= (
++            sample.iloc[part.test].loc[lambda x:x.Label.eq(label),ORDER].min())
++    train = sample.iloc[part.train]
++    test = sample.iloc[part.test].sort_values(ORDER,kind="stable").reset_index(drop=True)
++    prep = Ids2018Preprocessor()
++    model = build_model(MODEL).set_params(n_jobs=CPU_THREADS,verbosity=-1)
++    model.fit(prep.fit_transform(train[features]),train.Label)
++    truth = test.Label.to_numpy(dtype=bool)
++    legacy = {f"time#{i}":np.sort(rng.choice(block,WINDOW_SAMPLE,replace=False))
++              for i,block in enumerate(np.array_split(np.arange(len(test)), WINDOW_COUNT),1)}
++    n_attack, n_benign = int(truth.sum()), int((~truth).sum())
++    feasible=[n for n in ATTACK_COUNTS if n<=n_attack and WINDOW_SAMPLE-n<=n_benign]
++    if len(feasible)==len(ATTACK_COUNTS):
++        mixed=mixed_windows(truth)
++    else:
++        attack, benign = np.flatnonzero(truth), np.flatnonzero(~truth)
++        mixed_rng=np.random.default_rng(RANDOM_STATE)
++        mixed={f"attack_{n:04d}#{i:02d}":np.sort(np.concatenate((
++                   mixed_rng.choice(attack,n,replace=False),
++                   mixed_rng.choice(benign,WINDOW_SAMPLE-n,replace=False))))
++               for n in feasible for i in range(1,WINDOWS_PER_LEVEL+1)}
++    source = Source(model,prep,test[features],test.Label.to_numpy(),features)
++    daily = test.assign(day=pd.to_datetime(test[ORDER],unit="ms",utc=True).dt.strftime("%Y-%m-%d"))
++    daily = daily.groupby("day").Label.agg(n_flows="size",n_attack="sum").reset_index()
++    daily["attack_prevalence"] = daily.n_attack / daily.n_flows
++    daily.assign(dataset=dataset).to_csv(stage/f"{dataset}.daily.csv",index=False)
++    pd.DataFrame({"dataset":dataset,"attack_class":list(counts),"rows":list(counts.values())}).to_csv(
++        stage/f"{dataset}.classes.csv",index=False)
++    pd.DataFrame([dict(dataset=dataset,train_rows=len(train),test_rows=len(test),test_attack=truth.sum(),
++                       extracted_features=len(features),fitted_features=len(prep.feature_names),
++                       seed=model.random_state,mixed_levels="|".join(map(str,feasible)))]).to_csv(stage/f"{dataset}.split.csv", index=False)
++    frames=[]
++    for family, windows in (("legacy",legacy),("mixed",mixed)):
++        for window, idx in windows.items():
++            frames.append(pd.DataFrame({"dataset":dataset,"family":family,"window_id":window,
++                                        "csv_row":test.csv_row.to_numpy()[idx],"is_attack":truth[idx]}))
++    pd.concat(frames,ignore_index=True).to_csv(stage/f"{dataset}.members.csv",index=False)
++    temp=stage/f"{dataset}.tmp"
++    joblib.dump((source, legacy, mixed),temp)
++    temp.replace(stage/f"{dataset}.joblib")
++
++
++def score(source: str, target: str, stage: Path) -> None:
++    """Reuse source calibration and deliver both types of target windows in one checkpoint."""
++    fitted,_,_=joblib.load(stage/f"{source}.joblib",mmap_mode="r")
++    evaluation,legacy,mixed=joblib.load(stage/f"{target}.joblib",mmap_mode="r")
++    scorer=WindowScorer(fitted)
++    rows=[]
++    for family, windows in (("legacy",legacy),("mixed",mixed)):
++        if windows:
++            rows.append(scorer.score(evaluation.x,evaluation.y.astype(bool),windows).assign(
++                source=source,target=target,family=family))
++    prefix=f"{source}__{target}"
++    tmp=stage/f"{prefix}.tmp"
++    pd.concat(rows,ignore_index=True).to_csv(tmp,index=False)
++    tmp.replace(stage/f"{prefix}.windows.csv")
++
++
++def collect(stage: Path) -> None:
++    """Validate all scored directions and enumerate class overlap for NetFlow."""
++    for suffix, final in (("daily","daily_test"),("classes","attack_classes"),("split","splits"),
++                          ("members","window_membership")):
++        pd.concat([pd.read_csv(stage/f"{name}.{suffix}.csv") for name in DATASETS],ignore_index=True).to_csv(
++            OUT/f"{final}.csv",index=False)
++    windows=pd.concat([pd.read_csv(stage/f"{a}__{b}.windows.csv") for a,b in permutations(DATASETS,2)],
++                      ignore_index=True)
++    splits=pd.read_csv(OUT/"splits.csv")
++    membership=pd.read_csv(OUT/"window_membership.csv")
++    mixtures=membership.query("family=='mixed'").assign(
++        level=lambda df:df.window_id.str.extract(r"attack_(\d+)",expand=False).astype(int))
++    levels=mixtures.groupby("dataset")["level"].agg(lambda x:"|".join(map(str,sorted(x.unique()))))
++    splits["mixed_levels"]=splits.dataset.map(levels)
++    splits.to_csv(OUT/"splits.csv",index=False)
++    assert len(windows)==48+3*WINDOWS_PER_LEVEL*sum(v.count("|")+1 for v in levels)
++    assert windows.query("family=='legacy'").groupby(["source","target"]).size().eq(4).all()
++    assert windows.query("family=='mixed'").groupby(["source","target","n_attack"]).size().eq(10).all()
++    windows.to_csv(OUT/"netflow_windows.csv",index=False)
++    counts=pd.read_csv(OUT/"attack_classes.csv")
++    counts["canonical"]=counts.attack_class.str.lower().str.replace(r"[^a-z0-9]+","",regex=True)
++    labels=counts.groupby("dataset").canonical.agg(set)
++    pairs=[dict(source=a,target=b,n_shared=len(labels[a]&labels[b]),classes="|".join(sorted(labels[a]&labels[b])))
++           for a,b in permutations(DATASETS,2)]
++    pd.DataFrame(pairs).to_csv(OUT/"class_overlap.csv",index=False)
++
++
++def main() -> None:
++    """Run one reproducible, independently timed stage."""
++    parser=argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("stage",type=Path)
++    mode=parser.add_mutually_exclusive_group(required=True)
++    mode.add_argument("--prepare",choices=DATASETS)
++    mode.add_argument("--direction",nargs=2,choices=DATASETS)
++    mode.add_argument("--collect",action="store_true")
++    args=parser.parse_args()
++    args.stage.mkdir(parents=True,exist_ok=True)
++    OUT.mkdir(exist_ok=True)
++    if args.prepare:
++        prepare(args.prepare,args.stage)
++    elif args.direction:
++        score(*args.direction,args.stage)
++    else:
++        collect(args.stage)
++
++
++if __name__=="__main__":
++    main()
+diff --git a/scripts/run_testbed_loto_v4.py b/scripts/run_testbed_loto_v4.py
+new file mode 100644
+index 0000000..6a579f4
+--- /dev/null
++++ b/scripts/run_testbed_loto_v4.py
+@@ -0,0 +1,222 @@
++"""Build testbed folds and score offline IDS windows without target-label inputs."""
++from __future__ import annotations
++
++import argparse
++from itertools import permutations
++import json
++from pathlib import Path
++import sys
++
++import joblib
++import numpy as np
++import pandas as pd
++from shap import TreeExplainer
++from sklearn.linear_model import LogisticRegression
++from sklearn.preprocessing import LabelEncoder
++
++ROOT=Path(__file__).resolve().parents[1]
++sys.path.insert(0,str(ROOT))
++from scripts.audit_testbed_loto_v4 import CFG, CIC, NF, DATASETS, OUT, WORK, sha
++from scripts.run_explanation_drift import Source, domain_auc, mmd_squared, predict_probabilities, rank_drift, sample_positions, shap_array
++from scripts.run_f1_estimator_comparison import EPSILON, logit_feature
++from src.config.constants import RANDOM_STATE
++from src.crossdataset.labels import SHARED_CLASSES
++from src.ids2018.models import build_model
++from src.ids2018.preprocessing import Ids2018Preprocessor
++
++PAIRS=[*permutations(CIC,2),*permutations(NF,2)]
++KEY=["source","target","panel","window_id"]
++BASE_METRICS=("attack_recall","fpr","balanced_accuracy")
++BASELINE="source_validation"
++FOLD_MEDIAN="fold_median"
++BED={name:group for group,members in CFG["testbeds"].items() for name in members}
++
++
++def guard() -> None:
++    """Fail closed if the audited config has changed."""
++    path=OUT/"config.json"
++    assert (OUT/"audit_report.md").is_file()
++    assert sha(path)==(OUT/"config.sha256").read_text().split()[0]
++    assert path.read_bytes()==(ROOT/"configs/crossdataset_testbed_loto_v4.json").read_bytes()
++
++
++def plan_splits() -> None:
++    """Write every fold's source, target, role and window basis before fitting."""
++    geometry=pd.read_csv(OUT/"window_geometry.csv")
++    sizes=geometry.groupby(["dataset","panel"]).size().to_dict()
++    rows=[]
++    folds=[]
++    for held in CFG["testbeds"]:
++        fit_datasets=[d for d in DATASETS if BED[d]!=held]
++        for panel in CFG["families"]:
++            if panel=="row_order_sensitivity" and held!="CIC17":
++                continue
++            fit_panel="chronological" if panel=="row_order_sensitivity" else panel
++            train_pairs=[]
++            test_pairs=[]
++            for a,b in PAIRS:
++                if BED[b]==held:
++                    role="test" if sizes.get((b,panel),0) else "test_unavailable"
++                    n=sizes.get((b,panel),0)
++                    if n:
++                        test_pairs.append(f"{a}->{b}")
++                    observed=panel
++                elif BED[a]==held:
++                    role,n="excluded",0
++                    observed=fit_panel
++                else:
++                    observed=fit_panel
++                    n=sizes.get((b,observed),0)
++                    role="train" if n else "train_unavailable"
++                    if n:
++                        train_pairs.append(f"{a}->{b}")
++                rows.append(dict(heldout_testbed=held,panel=panel,source=a,target=b,source_testbed=BED[a],
++                                 target_testbed=BED[b],role=role,observed_panel=observed,n_windows=n))
++            folds.append(dict(heldout_testbed=held,panel=panel,training_datasets=fit_datasets,
++                              heldout_datasets=CFG["testbeds"][held],training_directions=train_pairs,
++                              test_directions=test_pairs))
++    frame=pd.DataFrame(rows)
++    fit=frame.query("role=='train'")
++    assert (fit.source_testbed!=fit.heldout_testbed).all() and (fit.target_testbed!=fit.heldout_testbed).all()
++    assert frame.query("role=='test'").target_testbed.eq(frame.query("role=='test'").heldout_testbed).all()
++    frame.to_csv(OUT/"split_manifest.csv",index=False)
++    (OUT/"split_manifest.json").write_text(json.dumps(folds,indent=2)+"\n")
++
++
++def fit_source(name: str) -> None:
++    """Refit the existing v3 LightGBM recipe on the corrected, audited columns."""
++    x,y,ref,ref_y,_,_,_=joblib.load(WORK/f"{name}.cohort.joblib",mmap_mode="r")
++    if name in CIC[:2]:
++        encoder=LabelEncoder().fit(SHARED_CLASSES)
++        assert encoder.classes_[0]=="Benign"
++        y=encoder.transform(y)
++        ref_y=encoder.transform(ref_y)
++    else:
++        y=y.to_numpy()
++        ref_y=ref_y.to_numpy()
++    prep=Ids2018Preprocessor()
++    model=build_model(CFG["classifier"]).set_params(n_jobs=CFG["threads_per_worker"],verbosity=-1)
++    assert model.random_state==RANDOM_STATE
++    model.fit(prep.fit_transform(x),y)
++    names=list(x)
++    source=Source(model,prep,ref,ref_y,names)
++    joblib.dump(source,WORK/f"{name}.model.joblib")
++    pd.DataFrame({"dataset":name,"candidate_feature":names,
++                  "fitted_feature":[f in prep.feature_names for f in names]}).to_csv(WORK/f"{name}.fitted.csv",index=False)
++
++
++def rates(tp: float,fp: float,fn: float,tn: float) -> dict[str,float]:
++    """Return rates with undefined values when their class denominator is zero."""
++    recall=tp/(tp+fn) if tp+fn else np.nan
++    fpr=fp/(fp+tn) if fp+tn else np.nan
++    return dict(attack_recall=recall,fpr=fpr,balanced_accuracy=(1+recall-fpr)/2)
++
++
++def expected(prob: np.ndarray, positive: np.ndarray) -> dict[str,float]:
++    """Use fixed hard predictions and soft class counts."""
++    return rates(prob[positive].sum(),(1-prob[positive]).sum(),
++                 prob[~positive].sum(),(1-prob[~positive]).sum())
++
++
++def blind(source: Source, target_x: pd.DataFrame, windows: dict) -> tuple[pd.DataFrame,np.ndarray]:
++    """Predict from features and members only. Target truth is absent from this API."""
++    assert list(target_x)==source.feature_names
++    x_ref=source.preprocessor.transform(source.x)
++    x_t=source.preprocessor.transform(target_x)
++    p_ref=1-predict_probabilities(source,x_ref)[:,0]
++    p=1-predict_probabilities(source,x_t)[:,0]
++    gate=CFG["hard_attack_threshold"]
++    source_positive=p_ref>=gate
++    positive=p>=gate
++    y_ref=source.y!=0
++    baseline=expected(y_ref,source_positive)
++    tpr,fpr=baseline["attack_recall"],baseline["fpr"]
++    calibration=LogisticRegression(random_state=RANDOM_STATE).fit(logit_feature(p_ref),y_ref)
++    calibrated=calibration.predict_proba(logit_feature(p))[:,1]
++    threshold=np.quantile(np.maximum(p_ref,1-p_ref),1-(source_positive==y_ref).mean())
++    explainer=TreeExplainer(source.model,feature_perturbation="tree_path_dependent")
++
++    def explain(matrix: np.ndarray) -> np.ndarray:
++        values=explainer.shap_values(matrix,check_additivity=False)
++        return np.abs(shap_array(values,*matrix.shape)[:,:,0])
++
++    limit=CFG["shap_rows"]
++    profile=explain(x_ref[sample_positions(len(x_ref),limit)]).mean(0)
++    ref=x_ref[sample_positions(len(x_ref),CFG["distribution_rows"])]
++    choices={key:ids[sample_positions(len(ids),limit)] for key,ids in windows.items()}
++    unique=np.unique(np.concatenate(list(choices.values())))
++    value=explain(x_t[unique])
++    rows=[]
++    for (panel,key),ids in windows.items():
++        local_predict=positive[ids]
++        prev=np.clip((local_predict.mean()-fpr)/(tpr-fpr),0,1) if abs(tpr-fpr)>EPSILON else np.nan
++        bbse=rates(prev*tpr,(1-prev)*fpr,prev*(1-tpr),(1-prev)*(1-fpr))
++        estimates={"raw":expected(p[ids],local_predict),"sigmoid":expected(calibrated[ids],local_predict),
++                   "bbse":bbse,BASELINE:baseline}
++        ref_target=x_t[ids[sample_positions(len(ids),CFG["distribution_rows"])]]
++        rho,jaccard=rank_drift(profile,value[np.searchsorted(unique,choices[(panel,key)])].mean(0),
++                              CFG["shap_top_k"],source.preprocessor.feature_names)
++        conf=np.maximum(p[ids],1-p[ids])
++        rows.append(dict(panel=panel,window_id=key,n_flows=len(ids),pred_attack_rate=local_predict.mean(),
++                         bbse_prevalence=prev,domain_auc=domain_auc(ref,ref_target),mmd2=mmd_squared(ref,ref_target),
++                         mean_conf=conf.mean(),atc=(conf>=threshold).mean(),
++                         shap_rank_dist=np.nan if rho is None else 1-rho,
++                         shap_top10_dist=np.nan if jaccard is None else 1-jaccard,
++                         **{f"{method}_{metric}":v for method,out in estimates.items() for metric,v in out.items()}))
++    return pd.DataFrame(rows),positive
++
++
++def score(source_name: str,target_name: str) -> None:
++    """Commit blind features and predictions to disk before attaching target outcomes."""
++    assert (source_name,target_name) in PAIRS
++    source=joblib.load(WORK/f"{source_name}.model.joblib",mmap_mode="r")
++    archive=joblib.load(WORK/f"{target_name}.cohort.joblib",mmap_mode="r")
++    target,windows=archive[4],archive[6]
++    blind_rows,positive=blind(source,target,windows)
++    prefix=WORK/f"{source_name}__{target_name}"
++    blind_rows.assign(source=source_name,target=target_name).to_csv(prefix.with_suffix(".blind.csv"),index=False)
++    records=[]
++    for (panel,key),ids in windows.items():
++        truth=archive[5][ids]
++        hard=positive[ids]
++        tp,fp,fn,tn=[int(bit.sum()) for bit in (truth&hard,~truth&hard,truth&~hard,~truth&~hard)]
++        result=rates(tp,fp,fn,tn)
++        records.append(dict(panel=panel,window_id=key,tp=tp,fp=fp,fn=fn,tn=tn,
++                            **{f"true_{metric}":v for metric,v in result.items()}))
++    pd.DataFrame(records).assign(source=source_name,target=target_name).to_csv(prefix.with_suffix(".truth.csv"),index=False)
++
++
++def collect() -> None:
++    """Assemble read-only blind and truth artifacts for subsequent meta-estimation."""
++    for tag in ("blind","truth"):
++        all_rows=pd.concat([pd.read_csv(WORK/f"{a}__{b}.{tag}.csv") for a,b in PAIRS],ignore_index=True)
++        assert not all_rows.duplicated(KEY).any()
++        all_rows.to_csv(OUT/f"window_{tag}.csv",index=False)
++    pd.concat([pd.read_csv(WORK/f"{a}.fitted.csv") for a in DATASETS],ignore_index=True).to_csv(
++        OUT/"fitted_features.csv",index=False)
++
++
++def main() -> None:
++    """Execute the requested stage only after the audit is available."""
++    parser=argparse.ArgumentParser(description=__doc__)
++    stages=parser.add_mutually_exclusive_group(required=True)
++    stages.add_argument("--split",action="store_true")
++    stages.add_argument("--fit",choices=DATASETS)
++    stages.add_argument("--direction",choices=DATASETS,nargs=2)
++    stages.add_argument("--collect",action="store_true")
++    args=parser.parse_args()
++    guard()
++    if args.split:
++        plan_splits()
++    else:
++        assert (OUT/"split_manifest.csv").is_file()
++        if args.fit:
++            fit_source(args.fit)
++        elif args.direction:
++            score(*args.direction)
++        else:
++            collect()
++
++
++if __name__=="__main__":
++    main()
+diff --git a/scripts/run_unsw_holdout.py b/scripts/run_unsw_holdout.py
+new file mode 100644
+index 0000000..6470959
+--- /dev/null
++++ b/scripts/run_unsw_holdout.py
+@@ -0,0 +1,185 @@
++"""Score the frozen Macro-F1 pilot on the CICFlowMeter export of UNSW-NB15."""
++
++from __future__ import annotations
++
++import argparse
++import csv
++import hashlib
++import json
++import logging
++import sys
++from pathlib import Path
++
++import numpy as np
++import pandas as pd
++import pyarrow as pa
++from sklearn.preprocessing import LabelEncoder
++
++ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT))
++
++from scripts.run_explanation_drift import (  # noqa: E402
++    BENIGN,
++    CPU_THREADS,
++    TRAINING_SAMPLE,
++    WINDOW_COUNT,
++    WINDOW_SAMPLE,
++    capture_windows,
++    compute_window_signals,
++    fit_source,
++    score_windows,
++    summarize_pilot,
++)
++from scripts.shap_round2 import lean_parquet_reads  # noqa: E402
++from src.config.constants import RANDOM_STATE  # noqa: E402
++from src.crossdataset.labels import SHARED_CLASSES  # noqa: E402
++from src.crossdataset.schema import canonical_features  # noqa: E402
++
++logger = logging.getLogger(__name__)
++TARGET = "cic_unsw_nb15"
++CSV_CHUNK_SIZE = 100_000
++CAPTURE_GAP = pd.Timedelta(days=1)
++UNSW_LABELS = frozenset({
++    "benign", "analysis", "backdoor", "dos", "exploits", "fuzzers", "generic",
++    "reconnaissance", "shellcode", "worms",
++})
++UNSW_ALIASES = {
++    "Dst Port": "Destination Port",
++    "Total Fwd Packet": "Total Fwd Packets",
++    "Total Bwd packets": "Total Backward Packets",
++    "Total Length of Fwd Packet": "Total Length of Fwd Packets",
++    "Total Length of Bwd Packet": "Total Length of Bwd Packets",
++    "Packet Length Min": "Min Packet Length",
++    "Packet Length Max": "Max Packet Length",
++    "CWR Flag Count": "CWE Flag Count",
++    "Fwd Segment Size Avg": "Avg Fwd Segment Size",
++    "Bwd Segment Size Avg": "Avg Bwd Segment Size",
++    "Fwd Bytes/Bulk Avg": "Fwd Avg Bytes/Bulk",
++    "Fwd Packet/Bulk Avg": "Fwd Avg Packets/Bulk",
++    "Fwd Bulk Rate Avg": "Fwd Avg Bulk Rate",
++    "Bwd Bytes/Bulk Avg": "Bwd Avg Bytes/Bulk",
++    "Bwd Packet/Bulk Avg": "Bwd Avg Packets/Bulk",
++    "Bwd Bulk Rate Avg": "Bwd Avg Bulk Rate",
++    "FWD Init Win Bytes": "Init_Win_bytes_forward",
++    "Bwd Init Win Bytes": "Init_Win_bytes_backward",
++    "Fwd Act Data Pkts": "act_data_pkt_fwd",
++    "Fwd Seg Size Min": "min_seg_size_forward",
++}
++
++
++def capture_metadata(timestamps: pd.Series) -> pd.DataFrame:
++    """Group observations into recording sessions separated by at least a day."""
++    order = pd.to_datetime(timestamps, format="%d/%m/%Y %I:%M:%S %p")
++    unique = pd.Series(order.unique()).sort_values().reset_index(drop=True)
++    starts = unique.where(unique.diff().ge(CAPTURE_GAP)).ffill().fillna(unique.iloc[0])
++    by_timestamp = pd.Series(starts.dt.strftime("%Y-%m-%d").to_numpy(), index=unique)
++    return pd.DataFrame({"capture": order.map(by_timestamp), "order": order})
++
++
++def read_csv_positions(
++    path: Path, positions: np.ndarray, columns: list[str], chunksize: int = CSV_CHUNK_SIZE,
++) -> pd.DataFrame:
++    """Return projected CSV columns at sorted positions, streaming through the file."""
++    pieces = []
++    offset = 0
++    for frame in pd.read_csv(path, usecols=columns, chunksize=chunksize):
++        end = offset + len(frame)
++        start_idx, end_idx = np.searchsorted(positions, [offset, end])
++        if end_idx > start_idx:
++            pieces.append(frame.iloc[positions[start_idx:end_idx] - offset])
++        offset = end
++        if offset > positions[-1]:
++            break
++    if offset <= positions[-1]:
++        raise ValueError("Target CSV ended before its last sampled row")
++    return pd.concat(pieces, ignore_index=True)
++
++
++def feature_mapping(path: Path) -> dict[str, str]:
++    """Require a one-to-one mapping for the complete development schema."""
++    with path.open(encoding="utf-8-sig", newline="") as stream:
++        columns = next(csv.reader(stream))
++    wanted = set(canonical_features())
++    mapping = {column: UNSW_ALIASES.get(column, column) for column in columns
++               if UNSW_ALIASES.get(column, column) in wanted}
++    if len(mapping) != len(wanted) or set(mapping.values()) != wanted:
++        raise ValueError(f"Incomplete or ambiguous UNSW features: {sorted(wanted - set(mapping.values()))}")
++    return mapping
++
++
++def file_sha256(path: Path) -> str:
++    """Hash the input artifact without interpreting any CSV values."""
++    digest = hashlib.sha256()
++    with path.open("rb") as stream:
++        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
++            digest.update(chunk)
++    return digest.hexdigest()
++
++
++def main(argv: list[str] | None = None) -> int:
++    """Refit development models and score UNSW only after freezing target signals."""
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--input", type=Path, required=True)
++    parser.add_argument("--output", type=Path, required=True)
++    args = parser.parse_args(argv)
++    args.output.mkdir(parents=True, exist_ok=False)
++    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
++    mapping = feature_mapping(args.input)
++    timestamps = pd.read_csv(args.input, usecols=["Timestamp"])["Timestamp"]
++    metadata = capture_metadata(timestamps)
++    if metadata.isna().any().any():
++        raise ValueError("Missing timestamp or session assignment in UNSW data")
++    windows = capture_windows(metadata, WINDOW_COUNT, WINDOW_SAMPLE)
++    capture_stats = metadata.groupby("capture").order.agg(["size", "min", "max"])
++    del timestamps, metadata
++    positions = np.sort(np.concatenate(list(windows.values())))
++    ordered = list(canonical_features())
++    canonical = read_csv_positions(args.input, positions, list(mapping)).rename(columns=mapping)[ordered]
++    if not np.isfinite(canonical.to_numpy(dtype=float)).all():
++        raise ValueError("Non-finite UNSW values in selected frozen-model inputs")
++    logger.info("Verified %d features and sampled %d rows across %d windows",
++                len(ordered), len(positions), len(windows))
++
++    pa.set_cpu_count(CPU_THREADS)
++    lean_parquet_reads()
++    encoder = LabelEncoder().fit(SHARED_CLASSES)
++    benign_code = int(encoder.transform([BENIGN])[0])
++    signals = []
++    for name in ("ids2017", "ids2018"):
++        source = fit_source(name, TRAINING_SAMPLE, encoder)
++        signals.append(compute_window_signals(
++            source, name, TARGET, benign_code, canonical, positions, windows,
++        ))
++        logger.info("%s target signals complete", name)
++        del source
++
++    pd.concat([signal for signal, _ in signals], ignore_index=True).to_csv(
++        args.output / "unlabeled_signals.csv", index=False,
++    )
++    labels = read_csv_positions(args.input, positions, ["Label"])["Label"]
++    unexpected = set(labels.dropna().str.strip().str.casefold()) - UNSW_LABELS
++    if labels.isna().any() or unexpected:
++        raise ValueError(f"Missing or undocumented UNSW labels: {sorted(unexpected)}")
++    scored = pd.concat([score_windows(f, p, labels, positions, windows) for f, p in signals],
++                       ignore_index=True)
++    correlations, errors = summarize_pilot(scored)
++    scored.to_csv(args.output / "windows.csv", index=False)
++    correlations.to_csv(args.output / "correlations.csv", index=False)
++    errors.to_csv(args.output / "mae.csv", index=False)
++    capture_stats.to_csv(args.output / "captures.csv")
++    pd.DataFrame({"csv_row": positions}).to_csv(args.output / "sampled_positions.csv", index=False)
++    manifest = {
++        "target_file": args.input.name, "sha256": file_sha256(args.input),
++        "input_bytes": args.input.stat().st_size, "n_target_rows": int(capture_stats["size"].sum()),
++        "capture_gap_hours": CAPTURE_GAP.total_seconds() / 3600,
++        "n_unique_target_windows": len(windows), "n_unique_sampled_target_flows": len(positions),
++        "windows_per_capture": WINDOW_COUNT, "max_rows_per_window": WINDOW_SAMPLE,
++        "training_sample_per_corpus": TRAINING_SAMPLE, "random_state": RANDOM_STATE,
++        "feature_mapping": mapping,
++    }
++    (args.output / "run.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/scripts/write_testbed_audit_v4.py b/scripts/write_testbed_audit_v4.py
+new file mode 100644
+index 0000000..c1987c5
+--- /dev/null
++++ b/scripts/write_testbed_audit_v4.py
+@@ -0,0 +1,108 @@
++from pathlib import Path
++import sys
++import joblib
++import numpy as np
++import pandas as pd
++sys.path.insert(0,str(Path.cwd()))
++from scripts.audit_testbed_loto_v4 import OUT, WORK, CIC, NF
++
++def table(df):
++    header='| '+' | '.join(map(str,df.columns))+' |'
++    rule='| '+' | '.join('---' for _ in df.columns)+' |'
++    body=['| '+' | '.join(str(v).replace('|','/').replace('\n',' ') for v in r)+' |' for r in df.itertuples(index=False,name=None)]
++    return '\n'.join([header,rule,*body])
++
++data=pd.read_csv(OUT/'source_inputs.csv')
++geo=pd.read_csv(OUT/'window_geometry.csv')
++labels=pd.read_csv(OUT/'attack_label_mapping.csv')
++cols=pd.read_csv(OUT/'feature_harmonization.csv')
++shap=pd.read_csv(OUT/'shap_3_2_audit.csv')
++label_observed=labels[labels.evidence.eq('observed local file')]
++nf18=label_observed.query("dataset=='NF-CSE-CIC-IDS2018-v3'")
++assert set(nf18.audit_family)>= {'DoS','DDoS'}
++assert (nf18.groupby('audit_family')['count'].sum().loc[['DoS','DDoS']]>0).all()
++assert len(shap)==7
++checks=[]
++for name in CIC:
++    x,*_=joblib.load(WORK/f'{name}.cohort.joblib',mmap_mode='r')
++    duration=x['Flow Duration'].to_numpy()
++    packets=x['Total Fwd Packets'].to_numpy()+x['Total Backward Packets'].to_numpy()
++    rate=x['Flow Packets/s'].to_numpy()
++    selected=(duration>0)&(packets>0)&np.isfinite(rate)
++    implied=packets[selected]*1e6/duration[selected]
++    ratio=np.isclose(implied,rate[selected],rtol=1e-3,atol=1e-6).mean()
++    checks.append(dict(dataset=name,n=len(implied),fraction_agree=f'{ratio:.3%}'))
++    assert ratio>.9
++g=geo.groupby(['dataset','panel']).agg(windows=('n','size'),min_attack=('n_attack','min'),
++                                       max_attack=('n_attack','max'),min_extra=('extra','min'),max_extra=('extra','max')).reset_index()
++assert geo.n.eq(2000).all()
++for _,p in geo.query("panel=='mixed'").groupby('dataset'):
++    assert p.n_attack.value_counts().sort_index().to_dict()=={100:10,400:10,1000:10,1600:10}
++report=f"""# Audit ก่อนประเมิน cross-dataset IDS v4
++
++ตรวจและตรึงข้อมูลก่อนสร้าง Leave-One-Testbed-Out manifest และก่อน fit ตัวประมาณหรือรันการทำนาย v4
++
++## 1.1 Feature harmonization
++
++จับคู่เฉพาะภายใน exporter เดียวกัน CICFlowMeter กับ NetFlow ไม่ส่งฟีเจอร์ข้ามกลุ่ม แต่รวมสัญญาณระดับหน้าต่างใน estimator เดิม ชื่อ canonical ของ CIC อิง CIC17 และ map alias ของ CIC18/CIC-UNSW ส่วน NetFlow ใช้ชื่อใน CSV ตรงกันทั้งสี่ชุด โดยใช้รายการฟีเจอร์เดียวกันภายในกลุ่ม
++
++| การวัด | CICFlowMeter | NetFlow | ผลตรวจ |
++|---|---|---|---|
++| Flow duration | Flow Duration, μs | FLOW_DURATION_MILLISECONDS, ms | คงหน่วยเดิมภายในสคีมา ไม่จับคู่ข้าม exporter |
++| Inter-arrival time | Flow/Fwd/Bwd IAT, μs | SRC_TO_DST_IAT_* / DST_TO_SRC_IAT_* | พจนานุกรม NetFlow ที่แนบไม่ระบุหน่วย IAT อย่างชัดเจน จึงตัดแปดคอลัมน์ใน NetFlow ทุกชุด |
++| Active/Idle | CICFlowMeter เวลาสัมพัทธ์จาก implementation | ใช้ DURATION_IN/OUT, ms ใน NetFlow กับความหมาย native | ไม่ถือว่าฟีเจอร์เทียบกันข้ามสคีมา |
++| อัตราและขนาด | bytes/s, packets/s, bytes ตามคอลัมน์ | bytes/s หรือ bits/s ตามคอลัมน์ | คงหน่วยและนิยามของแต่ละ exporter |
++| identifiers และ labels | ตัด Destination Port, Src Port, IP, Flow ID, Timestamp และ Label | ตัดสอง IP, สอง port, สอง timestamp, DNS_QUERY_ID, L7_PROTO, Label และ Attack | L7_PROTO เป็นตัวแทน protocol/บริการที่อาจสัมพันธ์กับ port จึงตัดแบบอนุรักษ์นิยม |
++
++ตรวจ duration ของตัวอย่าง train CIC โดยคำนวณ packets/s ย้อนจากจำนวน packets และ duration หน่วย μs (% ที่สอดคล้อง ใช้ relative tolerance 0.001)
++
++{table(pd.DataFrame(checks))}
++
++จำนวนฟีเจอร์ก่อน train-only preprocessing และขนาดชุดข้อมูล
++
++{table(data.drop(columns=['sha256','file']))}
++
++[feature_harmonization.csv](feature_harmonization.csv) มีทุกคอลัมน์ดิบต่อ dataset พร้อม canonical name, หน่วยที่ทราบ, การ map และสถานะใช้ ค่าสถิติเครื่องมือ export อาจยังต่างกันแม้ใช้ชื่อและหน่วยเดียวกัน หลักฐานผู้พัฒนาและผู้เผยแพร่ [CICFlowMeter](https://github.com/ahlashkari/CICFlowMeter/blob/master/ReadMe.txt), [การคำนวณใน BasicFlow](https://github.com/ahlashkari/CICFlowMeter/blob/master/src/main/java/cic/cs/unb/ca/jnetpcap/BasicFlow.java), [CIC-UNSW-NB15](https://www.unb.ca/cic/datasets/cic-unsw-nb15.html) และพจนานุกรม CSV จากผู้เผยแพร่ NetFlow ในชุดข้อมูลที่ระบุใน [source_inputs.csv](source_inputs.csv)
++
++## 1.2 Attack label mapping
++
++อ่าน label จากไฟล์เต็มทั้งเจ็ดชุด NetFlow ตรวจทุกคู่ (Attack, Label) ว่าสอดคล้องกับ binary benign/attack โดยแยก DoS และ DDoS ชั้น audit แม้เทียบทั้งคู่เป็น Attack ในตัวประมาณ Recall/FPR CIC17 ตอนนี้มีไฟล์ parquet ที่รวม label แล้ว จึงแจกแจงทุกค่าที่สังเกตได้ใน parquet และเพิ่มทุกคีย์ normalized จาก mapping ท้องถิ่นแยกสถานะหลักฐาน ไม่ใส่จำนวนดิบต่อ variant ที่ไม่มีไฟล์ต้นฉบับให้ตรวจ
++
++{table(label_observed.groupby('dataset').agg(observed_values=('raw_value','size'),flows=('count','sum')).reset_index())}
++
++NF-2018 ยืนยันทั้ง DoS และ DDoS จาก label ดิบจริง โดยสรุปแยก variant ดังนี้ ชื่อไฟล์ในเครื่องคือ NF-CICIDS2018-v3.csv อ้างอิง [ทะเบียนผู้เผยแพร่ University of Queensland](https://researchdata.edu.au/nf-cse-cic-ids2018-v3/3485181)
++
++{table(nf18[['raw_value','count','audit_family','binary_class']])}
++
++ตารางเต็ม [attack_label_mapping.csv](attack_label_mapping.csv) แยกชื่อดิบ, family เพื่อ audit, binary target และ mapping ที่ใช้ฝึกจริง CIC17/CIC18 คงโมเดล LightGBM เจ็ดคลาสเดิม จึงไม่รวม Heartbleed/PortScan ใน cohort CIC17 ของรอบนี้ ไม่ตีความผล Recall นอกเจ็ดคลาสที่ครอบคลุม ส่วน CIC-UNSW และ NetFlow ใช้ LightGBM แบบ binary ตามเดิม
++
++## 1.3 Window construction
++
++- v3 เดิมของ CIC สุ่มแถวภายใน time intervals และไฟล์ CIC17 ที่มีในเครื่องไม่มี timestamp ใช้ลำดับการส่งออกที่ผ่าน chronology audit ของ repo ได้เพียง proxy จึงแยก CIC17 เป็น **row-order sensitivity** ไม่มีผล timestamp-verified ใน fold ที่มี CIC17 เป็นปลายทาง ส่วน CIC17 ยังใช้เป็นต้นทางในแผงหลัก และมีผลตามปกติในแผง mixed
++- แผง chronological ใหม่ใช้แถวติดกัน 2,000 แถวจาก test pool ที่เรียง timestamp จริงภายใน capture/วัน ไม่สุ่มสมาชิก ใช้ row ID เมื่อ timestamp ซ้ำ คัด block ตามตำแหน่งที่กำหนดไว้ ไม่ใช้ Attack prevalence คัดแผงนี้ แยก NS สำหรับ CIC กับ ms สำหรับ NetFlow กรอง 14 records ของ CIC18 นอกวัน capture ที่ระบุใน sidecar
++- ตรวจว่า split 70/30 ภายในกลุ่ม capture × class ไม่มีแถวซ้ำข้ามฝั่งและเวลาสูงสุดของ train ≤ เวลาต่ำสุดของ test ค่าเดียวกันที่ขอบเป็น timestamp collision และตัดสินลำดับด้วย row id ตารางด้านบนบันทึกจำนวน boundary เหล่านี้
++- Mixed สุ่ม seed 42 ครบสัดส่วน 5/20/50/80% อย่างละ 10 ช่วง ตรวจไม่ซ้ำภายในช่วง อนุญาตใช้แถวซ้ำข้ามช่วง NF-BoT เสริมเฉพาะ Benign นอกตัวอย่างเดิมจาก 30% ท้ายตามเวลาของ Benign ทั้งไฟล์ และหลังแถว Benign ฝึกสุดท้ายอย่างเคร่งครัด ผลเสริมนี้ใช้เฉพาะ mixed ความขึ้นต่อกันของหน้าต่างจัดการด้วย cluster bootstrap
++
++{table(g)}
++
++รายละเอียดเวลา สมาชิก และ prevalence อยู่ใน [window_membership.csv.gz](window_membership.csv.gz) และ [window_geometry.csv](window_geometry.csv)
++
++## 1.4 Target-label leakage
++
++พบว่า preprocessor และ checkpoint เก่าของ CIC ทั้งสามชุดยังรับ Destination Port จึงแก้แบบเดียวกันทั้งสามชุดและ fit **LightGBM สูตรเดิม** หลังตัดฟีเจอร์ ไม่ reuse checkpoint ที่ใช้คอลัมน์ต้องห้าม สำหรับ NetFlow ใช้สูตรเดิมเพื่อให้การตัด L7/IAT มีผลทั้งฝั่งฝึกและทดสอบ ไม่เพิ่มตระกูล classifier หรือเปลี่ยน hyperparameter เพื่อไล่ผล
++
++ป้ายกำกับปลายทางใช้เฉพาะตรวจ cohort, สร้าง mixed windows และให้คะแนนจริงภายหลัง การทำนายรับเฉพาะ predictor matrix และดัชนีสมาชิก โดย source calibration, rates, median และ scale ใช้ข้อมูลตามขอบเขตฝึกของแต่ละชั้นเท่านั้น Split manifest ต้องยืนยันว่าไม่มีทิศทางที่แตะ testbed ซึ่งกันออกจากชุด fit meta-estimator ทั้ง source และ target การสร้าง mixed แบบกำหนด prevalence เป็น controlled evaluation จึงรายงานแยกจาก chronological ปกติ
++
++## 1.5 ตรวจ SHAP 3.2 จากหลักฐานเดิม
++
++ตรวจ protocol, โค้ด และ n_shap ใน attributions ที่เก็บไว้ รวม cohort seed 42, model seeds 42–46, target คือคลาสจริงใน test ของ v1 ต่อโมเดลและชุดข้อมูล ส่วนภาคเสริม v3 มี LightGBM/CatBoost ขนาด nested 32/128 และ predicted-label อีกการทดลองแยก งานนี้ไม่รันหรือขยาย 3.2
++
++{table(shap)}
++
++SHAP ที่ใช้เป็น drift indicator ใน 3.1 ใช้โพรไฟล์ mean absolute TreeSHAP 500 แถวจาก source validation และ 500 แถวจากหน้าต่างโดยไม่ใช้ target label ประกอบการเทียบอันดับและ top-10
++
++## มติแก้ไขก่อนเปิดขั้น 2
++
++schema ใหม่ตัด identifiers และคอลัมน์ที่ยังยืนยันการเทียบหน่วยไม่ได้ สร้างหน้าต่าง chronological ใหม่แบบ contiguous และแยก CIC17 proxy เมื่อไม่มี timestamp เก็บแผน estimator/baseline/CI ไว้ใน config ที่มี SHA-256 และยังไม่คำนวณผลประสิทธิภาพ ณ เวลาสรุป audit นี้
++"""
++(OUT/'audit_report.md').write_text(report,encoding='utf-8')
+-- 
+2.53.0
+

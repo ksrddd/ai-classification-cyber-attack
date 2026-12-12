@@ -1,0 +1,15 @@
+{
+  "python": "3.13.18",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+  "packages": {
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.8.0",
+    "lightgbm": "4.6.0",
+    "xgboost-cpu": "3.2.0",
+    "catboost": "1.2.10",
+    "shap": "0.52.0",
+    "pyarrow": "24.0.0"
+  }
+}

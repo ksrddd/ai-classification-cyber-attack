@@ -1,0 +1,362 @@
+[
+  {
+    "heldout_testbed": "CIC17",
+    "panel": "chronological",
+    "training_datasets": [
+      "ids2018",
+      "cic_unsw_nb15",
+      "NF-BoT-IoT-v3",
+      "NF-CSE-CIC-IDS2018-v3",
+      "NF-ToN-IoT-v3",
+      "NF-UNSW-NB15-v3"
+    ],
+    "heldout_datasets": [
+      "ids2017"
+    ],
+    "training_directions": [
+      "ids2018->cic_unsw_nb15",
+      "cic_unsw_nb15->ids2018",
+      "NF-BoT-IoT-v3->NF-CSE-CIC-IDS2018-v3",
+      "NF-BoT-IoT-v3->NF-ToN-IoT-v3",
+      "NF-BoT-IoT-v3->NF-UNSW-NB15-v3",
+      "NF-CSE-CIC-IDS2018-v3->NF-BoT-IoT-v3",
+      "NF-CSE-CIC-IDS2018-v3->NF-ToN-IoT-v3",
+      "NF-CSE-CIC-IDS2018-v3->NF-UNSW-NB15-v3",
+      "NF-ToN-IoT-v3->NF-BoT-IoT-v3",
+      "NF-ToN-IoT-v3->NF-CSE-CIC-IDS2018-v3",
+      "NF-ToN-IoT-v3->NF-UNSW-NB15-v3",
+      "NF-UNSW-NB15-v3->NF-BoT-IoT-v3",
+      "NF-UNSW-NB15-v3->NF-CSE-CIC-IDS2018-v3",
+      "NF-UNSW-NB15-v3->NF-ToN-IoT-v3"
+    ],
+    "test_directions": []
+  },
+  {
+    "heldout_testbed": "CIC17",
+    "panel": "mixed",
+    "training_datasets": [
+      "ids2018",
+      "cic_unsw_nb15",
+      "NF-BoT-IoT-v3",
+      "NF-CSE-CIC-IDS2018-v3",
+      "NF-ToN-IoT-v3",
+      "NF-UNSW-NB15-v3"
+    ],
+    "heldout_datasets": [
+      "ids2017"
+    ],
+    "training_directions": [
+      "ids2018->cic_unsw_nb15",
+      "cic_unsw_nb15->ids2018",
+      "NF-BoT-IoT-v3->NF-CSE-CIC-IDS2018-v3",
+      "NF-BoT-IoT-v3->NF-ToN-IoT-v3",
+      "NF-BoT-IoT-v3->NF-UNSW-NB15-v3",
+      "NF-CSE-CIC-IDS2018-v3->NF-BoT-IoT-v3",
+      "NF-CSE-CIC-IDS2018-v3->NF-ToN-IoT-v3",
+      "NF-CSE-CIC-IDS2018-v3->NF-UNSW-NB15-v3",
+      "NF-ToN-IoT-v3->NF-BoT-IoT-v3",
+      "NF-ToN-IoT-v3->NF-CSE-CIC-IDS2018-v3",
+      "NF-ToN-IoT-v3->NF-UNSW-NB15-v3",
+      "NF-UNSW-NB15-v3->NF-BoT-IoT-v3",
+      "NF-UNSW-NB15-v3->NF-CSE-CIC-IDS2018-v3",
+      "NF-UNSW-NB15-v3->NF-ToN-IoT-v3"
+    ],
+    "test_directions": [
+      "ids2018->ids2017",
+      "cic_unsw_nb15->ids2017"
+    ]
+  },
+  {
+    "heldout_testbed": "CIC17",
+    "panel": "row_order_sensitivity",
+    "training_datasets": [
+      "ids2018",
+      "cic_unsw_nb15",
+      "NF-BoT-IoT-v3",
+      "NF-CSE-CIC-IDS2018-v3",
+      "NF-ToN-IoT-v3",
+      "NF-UNSW-NB15-v3"
+    ],
+    "heldout_datasets": [
+      "ids2017"
+    ],
+    "training_directions": [
+      "ids2018->cic_unsw_nb15",
+      "cic_unsw_nb15->ids2018",
+      "NF-BoT-IoT-v3->NF-CSE-CIC-IDS2018-v3",
+      "NF-BoT-IoT-v3->NF-ToN-IoT-v3",
+      "NF-BoT-IoT-v3->NF-UNSW-NB15-v3",
+      "NF-CSE-CIC-IDS2018-v3->NF-BoT-IoT-v3",
+      "NF-CSE-CIC-IDS2018-v3->NF-ToN-IoT-v3",
+      "NF-CSE-CIC-IDS2018-v3->NF-UNSW-NB15-v3",
+      "NF-ToN-IoT-v3->NF-BoT-IoT-v3",
+      "NF-ToN-IoT-v3->NF-CSE-CIC-IDS2018-v3",
+      "NF-ToN-IoT-v3->NF-UNSW-NB15-v3",
+      "NF-UNSW-NB15-v3->NF-BoT-IoT-v3",
+      "NF-UNSW-NB15-v3->NF-CSE-CIC-IDS2018-v3",
+      "NF-UNSW-NB15-v3->NF-ToN-IoT-v3"
+    ],
+    "test_directions": [
+      "ids2018->ids2017",
+      "cic_unsw_nb15->ids2017"
+    ]
+  },
+  {
+    "heldout_testbed": "CIC18",
+    "panel": "chronological",
+    "training_datasets": [
+      "ids2017",
+      "cic_unsw_nb15",
+      "NF-BoT-IoT-v3",
+      "NF-ToN-IoT-v3",
+      "NF-UNSW-NB15-v3"
+    ],
+    "heldout_datasets": [
+      "ids2018",
+      "NF-CSE-CIC-IDS2018-v3"
+    ],
+    "training_directions": [
+      "ids2017->cic_unsw_nb15",
+      "NF-BoT-IoT-v3->NF-ToN-IoT-v3",
+      "NF-BoT-IoT-v3->NF-UNSW-NB15-v3",
+      "NF-ToN-IoT-v3->NF-BoT-IoT-v3",
+      "NF-ToN-IoT-v3->NF-UNSW-NB15-v3",
+      "NF-UNSW-NB15-v3->NF-BoT-IoT-v3",
+      "NF-UNSW-NB15-v3->NF-ToN-IoT-v3"
+    ],
+    "test_directions": [
+      "ids2017->ids2018",
+      "cic_unsw_nb15->ids2018",
+      "NF-BoT-IoT-v3->NF-CSE-CIC-IDS2018-v3",
+      "NF-ToN-IoT-v3->NF-CSE-CIC-IDS2018-v3",
+      "NF-UNSW-NB15-v3->NF-CSE-CIC-IDS2018-v3"
+    ]
+  },
+  {
+    "heldout_testbed": "CIC18",
+    "panel": "mixed",
+    "training_datasets": [
+      "ids2017",
+      "cic_unsw_nb15",
+      "NF-BoT-IoT-v3",
+      "NF-ToN-IoT-v3",
+      "NF-UNSW-NB15-v3"
+    ],
+    "heldout_datasets": [
+      "ids2018",
+      "NF-CSE-CIC-IDS2018-v3"
+    ],
+    "training_directions": [
+      "ids2017->cic_unsw_nb15",
+      "cic_unsw_nb15->ids2017",
+      "NF-BoT-IoT-v3->NF-ToN-IoT-v3",
+      "NF-BoT-IoT-v3->NF-UNSW-NB15-v3",
+      "NF-ToN-IoT-v3->NF-BoT-IoT-v3",
+      "NF-ToN-IoT-v3->NF-UNSW-NB15-v3",
+      "NF-UNSW-NB15-v3->NF-BoT-IoT-v3",
+      "NF-UNSW-NB15-v3->NF-ToN-IoT-v3"
+    ],
+    "test_directions": [
+      "ids2017->ids2018",
+      "cic_unsw_nb15->ids2018",
+      "NF-BoT-IoT-v3->NF-CSE-CIC-IDS2018-v3",
+      "NF-ToN-IoT-v3->NF-CSE-CIC-IDS2018-v3",
+      "NF-UNSW-NB15-v3->NF-CSE-CIC-IDS2018-v3"
+    ]
+  },
+  {
+    "heldout_testbed": "UNSW",
+    "panel": "chronological",
+    "training_datasets": [
+      "ids2017",
+      "ids2018",
+      "NF-BoT-IoT-v3",
+      "NF-CSE-CIC-IDS2018-v3",
+      "NF-ToN-IoT-v3"
+    ],
+    "heldout_datasets": [
+      "cic_unsw_nb15",
+      "NF-UNSW-NB15-v3"
+    ],
+    "training_directions": [
+      "ids2017->ids2018",
+      "NF-BoT-IoT-v3->NF-CSE-CIC-IDS2018-v3",
+      "NF-BoT-IoT-v3->NF-ToN-IoT-v3",
+      "NF-CSE-CIC-IDS2018-v3->NF-BoT-IoT-v3",
+      "NF-CSE-CIC-IDS2018-v3->NF-ToN-IoT-v3",
+      "NF-ToN-IoT-v3->NF-BoT-IoT-v3",
+      "NF-ToN-IoT-v3->NF-CSE-CIC-IDS2018-v3"
+    ],
+    "test_directions": [
+      "ids2017->cic_unsw_nb15",
+      "ids2018->cic_unsw_nb15",
+      "NF-BoT-IoT-v3->NF-UNSW-NB15-v3",
+      "NF-CSE-CIC-IDS2018-v3->NF-UNSW-NB15-v3",
+      "NF-ToN-IoT-v3->NF-UNSW-NB15-v3"
+    ]
+  },
+  {
+    "heldout_testbed": "UNSW",
+    "panel": "mixed",
+    "training_datasets": [
+      "ids2017",
+      "ids2018",
+      "NF-BoT-IoT-v3",
+      "NF-CSE-CIC-IDS2018-v3",
+      "NF-ToN-IoT-v3"
+    ],
+    "heldout_datasets": [
+      "cic_unsw_nb15",
+      "NF-UNSW-NB15-v3"
+    ],
+    "training_directions": [
+      "ids2017->ids2018",
+      "ids2018->ids2017",
+      "NF-BoT-IoT-v3->NF-CSE-CIC-IDS2018-v3",
+      "NF-BoT-IoT-v3->NF-ToN-IoT-v3",
+      "NF-CSE-CIC-IDS2018-v3->NF-BoT-IoT-v3",
+      "NF-CSE-CIC-IDS2018-v3->NF-ToN-IoT-v3",
+      "NF-ToN-IoT-v3->NF-BoT-IoT-v3",
+      "NF-ToN-IoT-v3->NF-CSE-CIC-IDS2018-v3"
+    ],
+    "test_directions": [
+      "ids2017->cic_unsw_nb15",
+      "ids2018->cic_unsw_nb15",
+      "NF-BoT-IoT-v3->NF-UNSW-NB15-v3",
+      "NF-CSE-CIC-IDS2018-v3->NF-UNSW-NB15-v3",
+      "NF-ToN-IoT-v3->NF-UNSW-NB15-v3"
+    ]
+  },
+  {
+    "heldout_testbed": "NF-BoT",
+    "panel": "chronological",
+    "training_datasets": [
+      "ids2017",
+      "ids2018",
+      "cic_unsw_nb15",
+      "NF-CSE-CIC-IDS2018-v3",
+      "NF-ToN-IoT-v3",
+      "NF-UNSW-NB15-v3"
+    ],
+    "heldout_datasets": [
+      "NF-BoT-IoT-v3"
+    ],
+    "training_directions": [
+      "ids2017->ids2018",
+      "ids2017->cic_unsw_nb15",
+      "ids2018->cic_unsw_nb15",
+      "cic_unsw_nb15->ids2018",
+      "NF-CSE-CIC-IDS2018-v3->NF-ToN-IoT-v3",
+      "NF-CSE-CIC-IDS2018-v3->NF-UNSW-NB15-v3",
+      "NF-ToN-IoT-v3->NF-CSE-CIC-IDS2018-v3",
+      "NF-ToN-IoT-v3->NF-UNSW-NB15-v3",
+      "NF-UNSW-NB15-v3->NF-CSE-CIC-IDS2018-v3",
+      "NF-UNSW-NB15-v3->NF-ToN-IoT-v3"
+    ],
+    "test_directions": [
+      "NF-CSE-CIC-IDS2018-v3->NF-BoT-IoT-v3",
+      "NF-ToN-IoT-v3->NF-BoT-IoT-v3",
+      "NF-UNSW-NB15-v3->NF-BoT-IoT-v3"
+    ]
+  },
+  {
+    "heldout_testbed": "NF-BoT",
+    "panel": "mixed",
+    "training_datasets": [
+      "ids2017",
+      "ids2018",
+      "cic_unsw_nb15",
+      "NF-CSE-CIC-IDS2018-v3",
+      "NF-ToN-IoT-v3",
+      "NF-UNSW-NB15-v3"
+    ],
+    "heldout_datasets": [
+      "NF-BoT-IoT-v3"
+    ],
+    "training_directions": [
+      "ids2017->ids2018",
+      "ids2017->cic_unsw_nb15",
+      "ids2018->ids2017",
+      "ids2018->cic_unsw_nb15",
+      "cic_unsw_nb15->ids2017",
+      "cic_unsw_nb15->ids2018",
+      "NF-CSE-CIC-IDS2018-v3->NF-ToN-IoT-v3",
+      "NF-CSE-CIC-IDS2018-v3->NF-UNSW-NB15-v3",
+      "NF-ToN-IoT-v3->NF-CSE-CIC-IDS2018-v3",
+      "NF-ToN-IoT-v3->NF-UNSW-NB15-v3",
+      "NF-UNSW-NB15-v3->NF-CSE-CIC-IDS2018-v3",
+      "NF-UNSW-NB15-v3->NF-ToN-IoT-v3"
+    ],
+    "test_directions": [
+      "NF-CSE-CIC-IDS2018-v3->NF-BoT-IoT-v3",
+      "NF-ToN-IoT-v3->NF-BoT-IoT-v3",
+      "NF-UNSW-NB15-v3->NF-BoT-IoT-v3"
+    ]
+  },
+  {
+    "heldout_testbed": "NF-ToN",
+    "panel": "chronological",
+    "training_datasets": [
+      "ids2017",
+      "ids2018",
+      "cic_unsw_nb15",
+      "NF-BoT-IoT-v3",
+      "NF-CSE-CIC-IDS2018-v3",
+      "NF-UNSW-NB15-v3"
+    ],
+    "heldout_datasets": [
+      "NF-ToN-IoT-v3"
+    ],
+    "training_directions": [
+      "ids2017->ids2018",
+      "ids2017->cic_unsw_nb15",
+      "ids2018->cic_unsw_nb15",
+      "cic_unsw_nb15->ids2018",
+      "NF-BoT-IoT-v3->NF-CSE-CIC-IDS2018-v3",
+      "NF-BoT-IoT-v3->NF-UNSW-NB15-v3",
+      "NF-CSE-CIC-IDS2018-v3->NF-BoT-IoT-v3",
+      "NF-CSE-CIC-IDS2018-v3->NF-UNSW-NB15-v3",
+      "NF-UNSW-NB15-v3->NF-BoT-IoT-v3",
+      "NF-UNSW-NB15-v3->NF-CSE-CIC-IDS2018-v3"
+    ],
+    "test_directions": [
+      "NF-BoT-IoT-v3->NF-ToN-IoT-v3",
+      "NF-CSE-CIC-IDS2018-v3->NF-ToN-IoT-v3",
+      "NF-UNSW-NB15-v3->NF-ToN-IoT-v3"
+    ]
+  },
+  {
+    "heldout_testbed": "NF-ToN",
+    "panel": "mixed",
+    "training_datasets": [
+      "ids2017",
+      "ids2018",
+      "cic_unsw_nb15",
+      "NF-BoT-IoT-v3",
+      "NF-CSE-CIC-IDS2018-v3",
+      "NF-UNSW-NB15-v3"
+    ],
+    "heldout_datasets": [
+      "NF-ToN-IoT-v3"
+    ],
+    "training_directions": [
+      "ids2017->ids2018",
+      "ids2017->cic_unsw_nb15",
+      "ids2018->ids2017",
+      "ids2018->cic_unsw_nb15",
+      "cic_unsw_nb15->ids2017",
+      "cic_unsw_nb15->ids2018",
+      "NF-BoT-IoT-v3->NF-CSE-CIC-IDS2018-v3",
+      "NF-BoT-IoT-v3->NF-UNSW-NB15-v3",
+      "NF-CSE-CIC-IDS2018-v3->NF-BoT-IoT-v3",
+      "NF-CSE-CIC-IDS2018-v3->NF-UNSW-NB15-v3",
+      "NF-UNSW-NB15-v3->NF-BoT-IoT-v3",
+      "NF-UNSW-NB15-v3->NF-CSE-CIC-IDS2018-v3"
+    ],
+    "test_directions": [
+      "NF-BoT-IoT-v3->NF-ToN-IoT-v3",
+      "NF-CSE-CIC-IDS2018-v3->NF-ToN-IoT-v3",
+      "NF-UNSW-NB15-v3->NF-ToN-IoT-v3"
+    ]
+  }
+]
