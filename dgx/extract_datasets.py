@@ -149,7 +149,8 @@ def _safe_target(base: Path, member: str, flatten: str) -> Path | None:
     if name.startswith("/") or ".." in parts or (parts and ":" in parts[0]):
         raise DgxError(f"unsafe path in zip: {member!r}")
     target = (base / Path(*parts)).resolve()
-    if not str(target).startswith(str(base.resolve())):
+    # is_relative_to, not a string prefix: "/x/tmp" is a prefix of "/x/tmp2".
+    if not target.is_relative_to(base.resolve()):
         raise DgxError(f"unsafe path in zip: {member!r}")
     return target
 
@@ -204,7 +205,10 @@ def verify_bagit(folder: Path) -> int:
             if not line.strip():
                 continue
             expected, rel = line.split(maxsplit=1)
-            path = bag / rel.strip()
+            path = (bag / rel.strip()).resolve()
+            # The manifest comes from the zip: it may only name files in its bag.
+            if not path.is_relative_to(bag.resolve()):
+                raise DgxError(f"BagIt: {rel} in {manifest} points outside the bag")
             if not path.is_file():
                 raise DgxError(f"BagIt: {rel} listed in {manifest.name} is missing")
             h = hashlib.sha1()

@@ -378,6 +378,29 @@ def test_extract_verifies_bagit_sha1(tmp_path):
     assert ex.main(args + ["--force"]) == 1
 
 
+def test_bagit_manifest_cannot_point_outside_its_bag(tmp_path):
+    from dgx import extract_datasets as ex
+
+    bag = tmp_path / "bag"
+    bag.mkdir()
+    (tmp_path / "outside.txt").write_bytes(b"not part of the bag")
+    (bag / "manifest-sha1.txt").write_text("0" * 40 + "  ../outside.txt\n", encoding="utf-8")
+    with pytest.raises(DgxError, match="outside the bag"):
+        ex.verify_bagit(tmp_path)
+
+
+def test_safe_target_refuses_sibling_folder_with_same_prefix(tmp_path):
+    from dgx import extract_datasets as ex
+
+    base = tmp_path / "tmp"
+    base.mkdir()
+    (tmp_path / "tmp2").mkdir()
+    assert ex._safe_target(base, "a/b.csv", "") == (base / "a" / "b.csv").resolve()
+    for bad in ["../tmp2/x.csv", "/etc/x", "C:/x.csv", "a/../../tmp2/x.csv"]:
+        with pytest.raises(DgxError, match="unsafe path"):
+            ex._safe_target(base, bad, "")
+
+
 # ----------------------------------------------------------------------
 # Fixes from the 2026-12-01 recheck
 # ----------------------------------------------------------------------
