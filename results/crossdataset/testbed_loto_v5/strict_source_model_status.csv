@@ -1,0 +1,7 @@
+dataset,n_fit,n_calibration,fit_attack,cal_attack,model_available,calibration_available
+NF-BoT-IoT-v3,149183,29539,148332,29526,True,True
+NF-CSE-CIC-IDS2018-v3,149998,29987,32778,61,True,True
+NF-ToN-IoT-v3,150000,29999,35724,12542,True,True
+NF-UNSW-NB15-v3,149998,29999,2810,2516,True,True
+cic_unsw_nb15,149990,29988,4501,694,True,True
+ids2018,149296,29498,13656,899,True,True

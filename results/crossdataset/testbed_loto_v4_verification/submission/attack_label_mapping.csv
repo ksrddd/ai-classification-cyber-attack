@@ -1,0 +1,90 @@
+dataset,raw_value,count,audit_family,binary_class,classifier_mapping,evidence
+ids2017,BENIGN,2072254.0,Benign,Benign,Benign,observed local file
+ids2017,DoS,193730.0,DoS,Attack,DoS,observed local file
+ids2017,DDoS,128014.0,DDoS,Attack,DDoS,observed local file
+ids2017,PortScan,90694.0,PortScan,Attack,outside shared-seven,observed local file
+ids2017,Brute Force,9150.0,Brute Force,Attack,Brute Force,observed local file
+ids2017,Web Attack,2143.0,Web Attack,Attack,Web Attack,observed local file
+ids2017,Bot,1948.0,Bot,Attack,Bot,observed local file
+ids2017,Infiltration,36.0,Infiltration,Attack,Infiltration,observed local file
+ids2017,Heartbleed,11.0,Heartbleed,Attack,outside shared-seven,observed local file
+ids2017,benign,,BENIGN,Benign,Benign,normalized raw vocabulary in repository; parquet labels already grouped
+ids2017,dos hulk,,DoS,Attack,DoS,normalized raw vocabulary in repository; parquet labels already grouped
+ids2017,dos goldeneye,,DoS,Attack,DoS,normalized raw vocabulary in repository; parquet labels already grouped
+ids2017,dos slowloris,,DoS,Attack,DoS,normalized raw vocabulary in repository; parquet labels already grouped
+ids2017,dos slowhttptest,,DoS,Attack,DoS,normalized raw vocabulary in repository; parquet labels already grouped
+ids2017,ddos,,DDoS,Attack,DDoS,normalized raw vocabulary in repository; parquet labels already grouped
+ids2017,portscan,,PortScan,Attack,outside shared-seven,normalized raw vocabulary in repository; parquet labels already grouped
+ids2017,bot,,Bot,Attack,Bot,normalized raw vocabulary in repository; parquet labels already grouped
+ids2017,web attack brute force,,Web Attack,Attack,Web Attack,normalized raw vocabulary in repository; parquet labels already grouped
+ids2017,web attack xss,,Web Attack,Attack,Web Attack,normalized raw vocabulary in repository; parquet labels already grouped
+ids2017,web attack sql injection,,Web Attack,Attack,Web Attack,normalized raw vocabulary in repository; parquet labels already grouped
+ids2017,ftp-patator,,Brute Force,Attack,Brute Force,normalized raw vocabulary in repository; parquet labels already grouped
+ids2017,ssh-patator,,Brute Force,Attack,Brute Force,normalized raw vocabulary in repository; parquet labels already grouped
+ids2017,infiltration,,Infiltration,Attack,Infiltration,normalized raw vocabulary in repository; parquet labels already grouped
+ids2017,heartbleed,,Heartbleed,Attack,outside shared-seven,normalized raw vocabulary in repository; parquet labels already grouped
+ids2018,Benign,10095152.0,Benign,Benign,Benign,observed local file
+ids2018,DDoS attacks-LOIC-HTTP,575012.0,DDoS,Attack,DDoS,observed local file
+ids2018,DDOS attack-HOIC,198861.0,DDoS,Attack,DDoS,observed local file
+ids2018,DoS attacks-Hulk,145199.0,DoS,Attack,DoS,observed local file
+ids2018,Bot,144535.0,Bot,Attack,Bot,observed local file
+ids2018,Infilteration,139341.0,Infiltration,Attack,Infiltration,observed local file
+ids2018,SSH-Bruteforce,94048.0,SSH-Bruteforce,Attack,Brute Force,observed local file
+ids2018,DoS attacks-GoldenEye,41392.0,DoS,Attack,DoS,observed local file
+ids2018,DoS attacks-Slowloris,9712.0,DoS,Attack,DoS,observed local file
+ids2018,DDOS attack-LOIC-UDP,1730.0,DDoS,Attack,DDoS,observed local file
+ids2018,Brute Force -Web,553.0,Brute Force -Web,Attack,Web Attack,observed local file
+ids2018,Brute Force -XSS,228.0,Brute Force -XSS,Attack,Web Attack,observed local file
+ids2018,SQL Injection,84.0,SQL Injection,Attack,Web Attack,observed local file
+ids2018,DoS attacks-SlowHTTPTest,55.0,DoS,Attack,DoS,observed local file
+ids2018,FTP-BruteForce,53.0,FTP-BruteForce,Attack,Brute Force,observed local file
+cic_unsw_nb15,Benign,3450658.0,Benign,Benign,Benign,observed local file
+cic_unsw_nb15,Exploits,30951.0,Exploits,Attack,Attack,observed local file
+cic_unsw_nb15,Fuzzers,29613.0,Fuzzers,Attack,Attack,observed local file
+cic_unsw_nb15,Reconnaissance,16735.0,Reconnaissance,Attack,Attack,observed local file
+cic_unsw_nb15,Generic,4632.0,Generic,Attack,Attack,observed local file
+cic_unsw_nb15,DoS,4467.0,DoS,Attack,Attack,observed local file
+cic_unsw_nb15,Shellcode,2102.0,Shellcode,Attack,Attack,observed local file
+cic_unsw_nb15,Backdoor,452.0,Backdoor,Attack,Attack,observed local file
+cic_unsw_nb15,Analysis,385.0,Analysis,Attack,Attack,observed local file
+cic_unsw_nb15,Worms,246.0,Worms,Attack,Attack,observed local file
+NF-BoT-IoT-v3,Benign,51989.0,Benign,Benign,Benign,observed local file
+NF-BoT-IoT-v3,DDoS,7150882.0,DDoS,Attack,Attack,observed local file
+NF-BoT-IoT-v3,DoS,8034190.0,DoS,Attack,Attack,observed local file
+NF-BoT-IoT-v3,Reconnaissance,1695132.0,Reconnaissance,Attack,Attack,observed local file
+NF-BoT-IoT-v3,Theft,1615.0,Theft,Attack,Attack,observed local file
+NF-CSE-CIC-IDS2018-v3,Benign,17514626.0,Benign,Benign,Benign,observed local file
+NF-CSE-CIC-IDS2018-v3,FTP-BruteForce,386720.0,FTP-BruteForce,Attack,Attack,observed local file
+NF-CSE-CIC-IDS2018-v3,SSH-Bruteforce,188474.0,SSH-Bruteforce,Attack,Attack,observed local file
+NF-CSE-CIC-IDS2018-v3,DoS_attacks-GoldenEye,61300.0,DoS,Attack,Attack,observed local file
+NF-CSE-CIC-IDS2018-v3,DoS_attacks-Slowloris,36040.0,DoS,Attack,Attack,observed local file
+NF-CSE-CIC-IDS2018-v3,DoS_attacks-SlowHTTPTest,105550.0,DoS,Attack,Attack,observed local file
+NF-CSE-CIC-IDS2018-v3,DoS_attacks-Hulk,100076.0,DoS,Attack,Attack,observed local file
+NF-CSE-CIC-IDS2018-v3,DDoS_attacks-LOIC-HTTP,288589.0,DDoS,Attack,Attack,observed local file
+NF-CSE-CIC-IDS2018-v3,DDOS_attack-LOIC-UDP,3450.0,DDoS,Attack,Attack,observed local file
+NF-CSE-CIC-IDS2018-v3,DDOS_attack-HOIC,1032311.0,DDoS,Attack,Attack,observed local file
+NF-CSE-CIC-IDS2018-v3,Brute_Force_-Web,1618.0,Brute_Force_-Web,Attack,Attack,observed local file
+NF-CSE-CIC-IDS2018-v3,Brute_Force_-XSS,480.0,Brute_Force_-XSS,Attack,Attack,observed local file
+NF-CSE-CIC-IDS2018-v3,SQL_Injection,440.0,SQL_Injection,Attack,Attack,observed local file
+NF-CSE-CIC-IDS2018-v3,Infilteration,188152.0,Infiltration,Attack,Attack,observed local file
+NF-CSE-CIC-IDS2018-v3,Bot,207703.0,Bot,Attack,Attack,observed local file
+NF-ToN-IoT-v3,Benign,16792214.0,Benign,Benign,Benign,observed local file
+NF-ToN-IoT-v3,scanning,1358977.0,scanning,Attack,Attack,observed local file
+NF-ToN-IoT-v3,dos,203456.0,DoS,Attack,Attack,observed local file
+NF-ToN-IoT-v3,injection,381777.0,injection,Attack,Attack,observed local file
+NF-ToN-IoT-v3,ddos,4141256.0,DDoS,Attack,Attack,observed local file
+NF-ToN-IoT-v3,password,1594777.0,password,Attack,Attack,observed local file
+NF-ToN-IoT-v3,xss,2834435.0,xss,Attack,Attack,observed local file
+NF-ToN-IoT-v3,Backdoor,203384.0,Backdoor,Attack,Attack,observed local file
+NF-ToN-IoT-v3,ransomware,3971.0,ransomware,Attack,Attack,observed local file
+NF-ToN-IoT-v3,mitm,6013.0,mitm,Attack,Attack,observed local file
+NF-UNSW-NB15-v3,Analysis,1226.0,Analysis,Attack,Attack,observed local file
+NF-UNSW-NB15-v3,Backdoor,4659.0,Backdoor,Attack,Attack,observed local file
+NF-UNSW-NB15-v3,Benign,2237731.0,Benign,Benign,Benign,observed local file
+NF-UNSW-NB15-v3,DoS,5980.0,DoS,Attack,Attack,observed local file
+NF-UNSW-NB15-v3,Exploits,42748.0,Exploits,Attack,Attack,observed local file
+NF-UNSW-NB15-v3,Fuzzers,33816.0,Fuzzers,Attack,Attack,observed local file
+NF-UNSW-NB15-v3,Generic,19651.0,Generic,Attack,Attack,observed local file
+NF-UNSW-NB15-v3,Reconnaissance,17074.0,Reconnaissance,Attack,Attack,observed local file
+NF-UNSW-NB15-v3,Shellcode,2381.0,Shellcode,Attack,Attack,observed local file
+NF-UNSW-NB15-v3,Worms,158.0,Worms,Attack,Attack,observed local file

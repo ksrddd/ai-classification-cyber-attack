@@ -1,0 +1,19 @@
+........................................................................ [ 16%]
+........................................................................ [ 33%]
+........................................................................ [ 50%]
+........................................................................ [ 67%]
+........................................................................ [ 84%]
+..................................................................       [100%]
+=============================== warnings summary ===============================
+tests/test_eda.py::test_plot_class_distribution_writes_png
+tests/test_eda.py::test_run_eda_writes_all_four_figures
+tests/test_eda.py::test_run_eda_writes_all_four_figures
+  /home/psrct/Downloads/Works/ai-classification-cyber-attack/ai-classification-cyber-attack/src/visualization/plots.py:39: UserWarning: Glyph 150 (\x96) missing from font(s) DejaVu Sans.
+    fig.savefig(path)
+
+tests/test_eda.py::test_run_eda_writes_all_four_figures
+  /home/psrct/Downloads/Works/ai-classification-cyber-attack/ai-classification-cyber-attack/.venv-crossdataset/lib/python3.13/site-packages/seaborn/matrix.py:243: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.
+    self.cmap.set_bad(bad)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+426 passed, 4 warnings in 13.64s

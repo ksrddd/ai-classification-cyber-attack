@@ -1,0 +1,9 @@
+window_id,n_attack,n_benign,n_directions,n_pred_attack_lt_1pct
+time#01,1999,1,3,2
+time#02,1999,1,3,2
+time#03,1999,1,3,3
+time#04,2000,0,3,3
+time#05,2000,0,3,3
+time#06,1999,1,3,3
+time#07,2000,0,3,3
+time#08,2000,0,3,3

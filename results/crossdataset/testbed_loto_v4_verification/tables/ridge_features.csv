@@ -1,0 +1,11 @@
+variant,feature,definition_th,original_code
+Ridge และ Ridge + drift,raw_attack_recall / raw_fpr,ใช้ p = 1 − P(Benign) เป็นความน่าจะเป็น Attack ใน soft confusion counts แล้วคำนวณ Recall หรือ FPR,"run_testbed_loto_v4.py:108–118, 124–130, 154"
+Ridge และ Ridge + drift,sigmoid_attack_recall / sigmoid_fpr,ใช้ p หลังปรับด้วย LogisticRegression บน logit(p) ที่ fit บน source validation ใช้ hard decision ชุดเดิม,"run_testbed_loto_v4.py:124–136, 154"
+Ridge และ Ridge + drift,bbse_attack_recall / bbse_fpr,ใช้ source TPR/FPR และ prevalence จาก BBSE คำนวณ rates ถ้า denominator เป็นศูนย์ให้ N/A,"run_testbed_loto_v4.py:108–112, 150–155"
+Ridge และ Ridge + drift,pred_attack_rate,สัดส่วน hard decisions ที่ p ≥ 0.5,"run_testbed_loto_v4.py:124–130, 150–160"
+Ridge + drift,domain_auc,ROC AUC ของตัวจำแนก source/target จากข้อมูลตัวอย่างขนาดเท่ากันและแยกประเมิน origin label,run_explanation_drift.py:261–276
+Ridge + drift,mmd2,MMD² แบบ biased ใช้ RBF kernel และ median ของระยะกำลังสองที่เป็นบวกจากตัวอย่างรวม,run_explanation_drift.py:248–258
+Ridge + drift,mean_conf,"ค่าเฉลี่ย max(p, 1 − p) ในหน้าต่าง",run_testbed_loto_v4.py:159–162
+Ridge + drift,atc,สัดส่วน confidence ที่ถึง threshold ซึ่งใช้ quantile ระดับ 1 − accuracy ของ source validation,"run_testbed_loto_v4.py:136, 159–162"
+Ridge + drift,shap_rank_dist,1 − Spearman ของโปรไฟล์ค่าเฉลี่ย |SHAP| ที่ฝั่งต้นทางและฝั่งหน้าต่าง,run_testbed_loto_v4.py:139–164; run_explanation_drift.py:84–93
+Ridge + drift,shap_top10_dist,1 − Jaccard ระหว่างชุดฟีเจอร์ SHAP ที่มีค่าเฉลี่ยเป็นบวกและติดอันดับสูงสุดไม่เกิน 10 ตัว,run_testbed_loto_v4.py:139–164; run_explanation_drift.py:84–100

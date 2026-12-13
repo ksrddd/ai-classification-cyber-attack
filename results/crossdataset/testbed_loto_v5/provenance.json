@@ -1,0 +1,24 @@
+{
+  "checkout_commit": "6631a2e0e6e78cc4f86f57b30217350b8c05ba90",
+  "v4_source_commit": "43163033cc0a8fdeea46e50ea6a174b92c3b54d1",
+  "python": "3.13.18",
+  "versions": {
+    "lightgbm": "4.6.0",
+    "scikit-learn": "1.8.0",
+    "scipy": "1.17.1",
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "joblib": "1.6.0",
+    "pyarrow": "24.0.0",
+    "shap": "0.52.0"
+  },
+  "working_code_sha256": {
+    "scripts/audit_testbed_loto_v5.py": "d81750d721cbd7f22dae9e3349373fe382ce364626ddbfa1ffcb6ba16dd69336",
+    "scripts/evaluate_testbed_loto_v5.py": "d2e2469f9b7601af677db447c38927677f32384edd0cada13853c32051a8f414",
+    "scripts/prepare_testbed_loto_v5.py": "21a21c230c2c7f08f1db5b26e5c5f39e069dac0213d963e254139c2578836c8f",
+    "scripts/run_testbed_loto_v5.sh": "52597b3989dccd69a3277c16a91beb4dc15f589aeb39fb0ee4a0aa3a29431048",
+    "scripts/score_testbed_loto_v5.py": "e16111585672d372aefb16943caf1e93babd79383691e42ddcc5f81cee889401",
+    "PLAN_v5.md": "a36351a448169d27df1e12ec949dc55d18725bd321dfce0e8576d89317c43284",
+    "configs/crossdataset_testbed_loto_v5.json": "1257ca67a877503ebe032c69498876e7e421f709737e7b102c8c48471fcef9de"
+  }
+}

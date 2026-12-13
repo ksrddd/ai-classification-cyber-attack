@@ -1,0 +1,16 @@
+INFO fit complete for ids2017
+INFO Dropping 8 uninformative column(s) (all-NaN or constant on train): Bwd Avg Bulk Rate, Bwd Avg Bytes/Bulk, Bwd Avg Packets/Bulk, Bwd PSH Flags, Bwd URG Flags, Fwd Avg Bulk Rate, Fwd Avg Bytes/Bulk, Fwd Avg Packets/Bulk
+INFO Preprocessor fitted: 68 features, scaler=standard
+INFO Dropping 9 uninformative column(s) (all-NaN or constant on train): Bwd PSH Flags, Bwd URG Flags, CWE Flag Count, ECE Flag Count, Fwd Avg Bulk Rate, Fwd Avg Bytes/Bulk, Fwd Avg Packets/Bulk, Fwd URG Flags, URG Flag Count
+INFO Preprocessor fitted: 67 features, scaler=standard
+INFO Preprocessor fitted: 37 features, scaler=standard
+INFO fit complete for NF-BoT-IoT-v3
+INFO fit complete for cic_unsw_nb15
+INFO Dropping 1 uninformative column(s) (all-NaN or constant on train): FTP_COMMAND_RET_CODE
+INFO Preprocessor fitted: 36 features, scaler=standard
+INFO Preprocessor fitted: 37 features, scaler=standard
+INFO fit complete for NF-CSE-CIC-IDS2018-v3
+INFO fit complete for NF-ToN-IoT-v3
+INFO Preprocessor fitted: 37 features, scaler=standard
+INFO fit complete for NF-UNSW-NB15-v3
+INFO fit complete for ids2018

@@ -1,0 +1,16 @@
+INFO sampled 300000 rows (target 300000) across 7 classes with seed 42
+INFO chronological split: {'mode': 'chronological', 'seed': 42, 'n_train': 210000, 'n_test': 90000}
+INFO Prepared ids2017
+INFO chronological split: {'mode': 'chronological', 'seed': 42, 'n_train': 209999, 'n_test': 90001}
+INFO sampled 300000 rows (target 300000) across 7 classes with seed 42
+INFO chronological split: {'mode': 'chronological', 'seed': 42, 'n_train': 210000, 'n_test': 90000}
+INFO Prepared cic_unsw_nb15
+INFO chronological split: {'mode': 'chronological', 'seed': 42, 'n_train': 210000, 'n_test': 90000}
+INFO Prepared ids2018
+INFO chronological split: {'mode': 'chronological', 'seed': 42, 'n_train': 210000, 'n_test': 90000}
+INFO Prepared NF-BoT-IoT-v3
+INFO chronological split: {'mode': 'chronological', 'seed': 42, 'n_train': 210000, 'n_test': 90000}
+INFO Prepared NF-UNSW-NB15-v3
+INFO Prepared NF-CSE-CIC-IDS2018-v3
+INFO chronological split: {'mode': 'chronological', 'seed': 42, 'n_train': 210000, 'n_test': 90000}
+INFO Prepared NF-ToN-IoT-v3

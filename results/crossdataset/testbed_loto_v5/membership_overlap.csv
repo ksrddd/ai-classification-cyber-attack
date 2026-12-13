@@ -1,0 +1,8 @@
+dataset,v4_windows,strict_windows,same_membership_windows,v4_rows,strict_rows,shared_rows,v4_only_rows,strict_only_rows,jaccard,status
+NF-BoT-IoT-v3,45,30.0,0.0,90000.0,60000.0,60000.0,30000.0,0.0,0.6666666666666666,compared
+NF-CSE-CIC-IDS2018-v3,45,30.0,0.0,90000.0,60000.0,60000.0,30000.0,0.0,0.6666666666666666,compared
+NF-ToN-IoT-v3,45,30.0,18.0,90000.0,60000.0,60000.0,30000.0,0.0,0.6666666666666666,compared
+NF-UNSW-NB15-v3,45,30.0,1.0,90000.0,60000.0,59625.0,30375.0,375.0,0.6597510373443983,compared
+cic_unsw_nb15,44,29.0,0.0,88000.0,58000.0,56952.0,31048.0,1048.0,0.6395651783307879,compared
+ids2017,42,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,strict_unavailable
+ids2018,41,25.0,0.0,82000.0,50000.0,1299.0,80701.0,48701.0,0.009938715082516583,compared
